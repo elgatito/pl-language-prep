@@ -13,6 +13,24 @@ String _file(String dir, bool Function(String) match) => p.join(
   Directory(dir).listSync().map((e) => p.basename(e.path)).firstWhere(match),
 );
 
+/// Loads the TTS engine of installed voice [voiceId]; the caller frees it.
+sherpa.OfflineTts loadTts(String modelsDir, String voiceId) {
+  final dir = p.join(modelsDir, voiceId);
+  return sherpa.OfflineTts(
+    sherpa.OfflineTtsConfig(
+      model: sherpa.OfflineTtsModelConfig(
+        vits: sherpa.OfflineTtsVitsModelConfig(
+          model: _file(dir, (f) => f.endsWith('.onnx')),
+          tokens: p.join(dir, 'tokens.txt'),
+          dataDir: p.join(dir, 'espeak-ng-data'),
+        ),
+        numThreads: 2,
+        debug: false,
+      ),
+    ),
+  );
+}
+
 /// Synthesizes Polish [text] with the installed voice [voiceId] into [out] (WAV).
 Future<File> tts(
   Directory modelsDir,
@@ -20,22 +38,10 @@ Future<File> tts(
   String voiceId,
   File out,
 ) async {
-  final dir = p.join(modelsDir.path, voiceId);
+  final path = modelsDir.path;
   await Isolate.run(() {
     sherpa.initBindings();
-    final engine = sherpa.OfflineTts(
-      sherpa.OfflineTtsConfig(
-        model: sherpa.OfflineTtsModelConfig(
-          vits: sherpa.OfflineTtsVitsModelConfig(
-            model: _file(dir, (f) => f.endsWith('.onnx')),
-            tokens: p.join(dir, 'tokens.txt'),
-            dataDir: p.join(dir, 'espeak-ng-data'),
-          ),
-          numThreads: 2,
-          debug: false,
-        ),
-      ),
-    );
+    final engine = loadTts(path, voiceId);
     try {
       final audio = engine.generate(text: text);
       if (audio.samples.isEmpty ||

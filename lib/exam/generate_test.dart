@@ -1,4 +1,4 @@
-// Generates a full written test (reading + grammar) into the profile DB.
+// Generates a full written test (listening + reading + grammar) into the profile DB.
 
 import 'dart:convert';
 import 'dart:math';
@@ -7,9 +7,9 @@ import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 
 import '../ai/generation.dart';
+import '../ai/listening_generation.dart';
 import '../ai/llm.dart';
 import '../storage/database.dart';
-import 'content.dart';
 import 'spec.dart';
 
 /// Inserts a `generating` test row, fills it and marks it `ready`; on any
@@ -44,8 +44,19 @@ Future<String> generateWrittenTest(
         ),
       );
   try {
-    final modules = <ModuleContent>[];
+    final modules = <Json>[];
     final topics = <String>[];
+    final listening = await generateListening(
+      spec: spec,
+      provider: provider,
+      apiKey: apiKey,
+      model: model,
+      avoidTopics: seen,
+      random: random,
+      llm: llm,
+    );
+    modules.add(listening.content.toJson());
+    topics.addAll(listening.topics);
     for (final moduleId in const ['reading', 'grammar']) {
       final r = await generateModule(
         spec: spec,
@@ -57,14 +68,14 @@ Future<String> generateWrittenTest(
         random: random,
         llm: llm,
       );
-      modules.add(r.content);
+      modules.add(r.content.toJson());
       topics.addAll(r.topics);
     }
     await (db.update(db.test)..where((t) => t.id.equals(id))).write(
       TestCompanion(
         status: const Value('ready'),
         topicsJson: Value(jsonEncode(topics)),
-        contentJson: Value(jsonEncode(WrittenContent(modules).toJson())),
+        contentJson: Value(jsonEncode({'modules': modules})),
       ),
     );
   } catch (_) {

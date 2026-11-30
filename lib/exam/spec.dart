@@ -32,7 +32,10 @@ class Module {
     : id = j['id'] as String,
       minutes = j['minutes'] as int?,
       maxPoints = (j['maxPoints'] as num?)?.toDouble(),
-      tasks = j['tasks'] == null ? const [] : _list(j['tasks'], Task.fromJson);
+      tasks = j['tasks'] == null ? const [] : _list(j['tasks'], Task.fromJson),
+      readAheadSeconds = j['readAheadSeconds'] as int?,
+      pauseBetweenPlaysSeconds = j['pauseBetweenPlaysSeconds'] as int?,
+      timingVerified = j['timingVerified'] as bool? ?? false;
 
   final String id;
   // Null where SPEC §1.1 gives no figure (incomplete specs).
@@ -40,6 +43,10 @@ class Module {
   final double? maxPoints;
   // Empty for writing, which is described by [WritingSpec].
   final List<Task> tasks;
+  // Listening only. Not stated in the official paper while timingVerified is false.
+  final int? readAheadSeconds;
+  final int? pauseBetweenPlaysSeconds;
+  final bool timingVerified;
 }
 
 class WritingTask {
