@@ -38,7 +38,20 @@ Index pages, if a link below has moved:
 | ☐ | `B1_przykladowy_test_2020_03.pdf` | https://certyfikatpolski.pl/wp-content/uploads/2020/12/B1_przykladowy_test_2020_03.pdf | Sample test |
 | ☐ | `B1_przykladowy_transkrypcje_i_klucz_2020_03.pdf` | https://certyfikatpolski.pl/wp-content/uploads/2020/12/B1_przykladowy_transkrypcje_i_klucz_2020_03.pdf | **Answer key** format |
 
-### Priority 3 — if found anywhere on the site
+### Priority 3 — C1, A2, C2 (needed to complete those levels)
+
+| ✓ | File name | URL | Gives us |
+|---|---|---|---|
+| ☐ | `20-21.04.2024-C1_arkusz_egzaminacyjny.pdf` | https://certyfikatpolski.pl/wp-content/uploads/2025/02/20-21.04.2024-C1_arkusz_egzaminacyjny.pdf | Current C1 tasks, points, timing |
+| ☐ | `20-21.04.2024-C1_transkrypcja.pdf` | https://certyfikatpolski.pl/wp-content/uploads/2025/02/20-21.04.2024-C1_transkrypcja.pdf | C1 listening scripts |
+| ☐ | `C1_przykladowy_transkrypcje-i-klucz_marzec-2020.pdf` | https://certyfikatpolski.pl/wp-content/uploads/2020/11/C1_przykladowy_transkrypcje-i-klucz_marzec-2020.pdf | C1 answer key format |
+| ☐ | `2023_11_18_19_C2_arkusz_egzaminacyjny.pdf` | https://certyfikatpolski.pl/wp-content/uploads/2025/07/2023_11_18_19_C2_arkusz_egzaminacyjny.pdf | Current C2 tasks, points, timing |
+| ☐ | `2023_11_18_19_C2_transkrypcja.pdf` | https://certyfikatpolski.pl/wp-content/uploads/2025/07/2023_11_18_19_C2_transkrypcja.pdf | C2 listening scripts |
+| ☐ | `t_a2.pdf` (A2 sample test, 2018) | https://certyfikatpolski.pl/wp-content/uploads/2018/10/t_a2.pdf | A2 tasks and points; the only A2 paper found |
+| ☐ | `tr_klucz_a2.pdf` | https://certyfikatpolski.pl/wp-content/uploads/2018/10/tr_klucz_a2.pdf | A2 transcripts and answer key |
+| ☐ | Any newer A2 exam paper, or any A1 material | the past-papers page | A2 checked against a current paper; A1 has nothing published yet |
+
+### Priority 4 — if found anywhere on the site
 
 | ✓ | What | Gives us |
 |---|---|---|
