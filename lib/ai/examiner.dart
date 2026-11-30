@@ -8,6 +8,8 @@ import '../exam/oral_content.dart';
 import '../exam/spec.dart';
 import 'llm.dart';
 
+export '../exam/oral_content.dart' show closingPhrase;
+
 /// The shape of [generateText]; tests inject their own.
 typedef TextCall = Future<String> Function({
   required String provider,
@@ -17,7 +19,6 @@ typedef TextCall = Future<String> Function({
   required List<Map<String, String>> messages,
 });
 
-const closingPhrase = 'Dziękuję, przejdźmy do następnego zadania.';
 
 String _phaseRules(OralPhase phase, OralTest test, OralSet set) {
   switch (phase) {

@@ -58,6 +58,28 @@ class OralAssessment {
   final List<String> missing; // "criterion: what", what in the native language
   final String comment; // Polish, ends with a verbal grade
   final String commentTranslation;
+
+  OralAssessment.fromJson(Json j)
+    : scores = {
+        for (final e in (j['scores'] as Json).entries)
+          e.key: (e.value as num).toDouble(),
+      },
+      reasons = Map<String, String>.from(j['reasons'] as Map),
+      errors = [
+        for (final e in j['errors'] as List) WritingError.fromJson(e as Json),
+      ],
+      missing = List<String>.from(j['missing'] as List),
+      comment = j['comment'] as String,
+      commentTranslation = j['commentTranslation'] as String;
+
+  Json toJson() => {
+    'scores': scores,
+    'reasons': reasons,
+    'errors': [for (final e in errors) e.toJson()],
+    'missing': missing,
+    'comment': comment,
+    'commentTranslation': commentTranslation,
+  };
 }
 
 class OralGrade {
@@ -66,6 +88,19 @@ class OralGrade {
   final OralAssessment a;
   final OralAssessment b;
   final List<WritingError> errors; // A + B, duplicates removed
+
+  OralGrade.fromJson(Json j)
+    : a = OralAssessment.fromJson(j['a'] as Json),
+      b = OralAssessment.fromJson(j['b'] as Json),
+      errors = [
+        for (final e in j['errors'] as List) WritingError.fromJson(e as Json),
+      ];
+
+  Json toJson() => {
+    'a': a.toJson(),
+    'b': b.toJson(),
+    'errors': [for (final e in errors) e.toJson()],
+  };
 
   /// Criterion id -> A + B, assessed criteria only.
   Map<String, double> perCriterion() => {

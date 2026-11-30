@@ -9,6 +9,7 @@ import 'package:uuid/uuid.dart';
 import '../ai/generation.dart';
 import '../ai/listening_generation.dart';
 import '../ai/llm.dart';
+import '../ai/oral_generation.dart';
 import '../ai/writing_generation.dart';
 import '../storage/database.dart';
 import 'spec.dart';
@@ -84,6 +85,18 @@ Future<String> generateWrittenTest(
             llm: llm,
           );
     if (writing != null) topics.addAll(writing.topics);
+    final oral = spec.oral.tasks.isEmpty
+        ? null
+        : await generateOralTest(
+            spec: spec,
+            provider: provider,
+            apiKey: apiKey,
+            model: model,
+            avoidTopics: [...seen, ...topics],
+            random: random,
+            llm: llm,
+          );
+    if (oral != null) topics.addAll(oral.topics);
     await (db.update(db.test)..where((t) => t.id.equals(id))).write(
       TestCompanion(
         status: const Value('ready'),
@@ -93,6 +106,7 @@ Future<String> generateWrittenTest(
             'modules': modules,
             if (writing != null)
               'writing': [for (final s in writing.sets) s.toJson()],
+            if (oral != null) 'oral': oral.test.toJson(),
           }),
         ),
       ),

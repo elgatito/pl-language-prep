@@ -5,15 +5,20 @@ import 'dart:math';
 import 'dart:io';
 
 import 'package:drift/drift.dart';
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as path;
 
 import '../ai/generation.dart';
+import '../ai/images.dart';
 import '../ai/llm.dart';
+import '../ai/photo_pack.dart';
 import '../ai/transcription.dart';
 import '../exam/content.dart';
 import '../exam/generate_test.dart';
 import '../exam/listening_content.dart';
+import '../exam/oral_content.dart';
+import '../exam/test_images.dart';
 import '../exam/spec.dart';
 import '../speech/listening_audio.dart';
 import '../speech/model_download.dart';
@@ -77,8 +82,12 @@ class GenerationNotifier extends Notifier<AsyncValue<void>> {
         llm: ref.read(llmProvider),
       );
       state = const AsyncData(null);
-      // Not awaited: the card shows its own "Preparing audio…".
-      unawaited(ref.read(audioPrepProvider.notifier).prepare(id));
+      // Not awaited: the card shows its own "Preparing audio…" and "Preparing
+      // images…". One after the other: both rewrite the test's content.
+      unawaited(() async {
+        await ref.read(audioPrepProvider.notifier).prepare(id);
+        await ref.read(imagePrepProvider.notifier).prepare(id);
+      }());
     } catch (e, st) {
       state = AsyncError(e, st);
     }
@@ -98,6 +107,89 @@ ListeningContent? listeningOf(String contentJson) {
   );
   return m == null ? null : ListeningContent.fromJson(m as Json);
 }
+
+/// The oral test of a test's contentJson; null if it has none.
+OralTest? oralOf(String contentJson) {
+  final o = (jsonDecode(contentJson) as Json)['oral'];
+  return o == null ? null : OralTest.fromJson(o as Json);
+}
+
+/// Every oral photo is in place (generated or from the pack).
+bool oralReady(OralTest o) => o.sets.every((s) => s.photo.imagePath != null);
+
+final photoPackProvider = FutureProvider<List<PackPhoto>>(
+  (ref) async =>
+      parsePhotoPack(await rootBundle.loadString('assets/photos/photos.json')),
+);
+
+/// Picture preparation per test id, like [audioPrepProvider]. Generates when
+/// the profile has "Generate photos" on and an OpenAI key; else the oral
+/// photos come from the pack and the other pictures stay text placeholders.
+class ImagePrepNotifier extends Notifier<Map<String, AsyncValue<void>>> {
+  @override
+  Map<String, AsyncValue<void>> build() => {};
+
+  Future<void> prepare(String testId) async {
+    if (state[testId]?.isLoading ?? false) return;
+    state = {...state, testId: const AsyncLoading()};
+    try {
+      final store = ref.read(profileStoreProvider);
+      final prof = ref.read(activeProfileProvider).value!;
+      final db = await ref.read(activeDbProvider.future);
+      final test = await (db.select(
+        db.test,
+      )..where((t) => t.id.equals(testId))).getSingle();
+      final spec = (await ref.read(specsProvider.future))[test.level]!;
+      final openAi =
+          await ref.read(apiKeyProvider((prof.id, 'openai')).future) ?? '';
+      final llmKey =
+          await ref.read(apiKeyProvider((prof.id, prof.provider)).future) ?? '';
+      MakeImage? make;
+      if (prof.generatePhotos && openAi.isNotEmpty && llmKey.isNotEmpty) {
+        make = (description, path) => producePhoto(
+          generate: (prompt) =>
+              generateImage(apiKey: openAi, model: imageModel, prompt: prompt),
+          check:
+              ({
+                required system,
+                required prompt,
+                required schemaName,
+                required schema,
+                attachments = const [],
+              }) => ref.read(visionProvider)(
+                provider: prof.provider,
+                apiKey: llmKey,
+                model: prof.model,
+                system: system,
+                prompt: prompt,
+                schemaName: schemaName,
+                schema: schema,
+                attachments: attachments,
+              ),
+          sceneDescription: description,
+          path: path,
+        );
+      }
+      await prepareTestImages(
+        db,
+        testId,
+        spec: spec,
+        media: profileMedia(store, prof.id),
+        pack: await ref.read(photoPackProvider.future),
+        random: Random(),
+        make: make,
+      );
+      state = {...state}..remove(testId);
+    } catch (e, st) {
+      state = {...state, testId: AsyncError(e, st)};
+    }
+  }
+}
+
+final imagePrepProvider =
+    NotifierProvider<ImagePrepNotifier, Map<String, AsyncValue<void>>>(
+      ImagePrepNotifier.new,
+    );
 
 /// The profile's media folder: recordings and illustrations.
 Directory profileMedia(ProfileStore store, String profileId) =>
@@ -173,8 +265,15 @@ final audioPrepProvider =
 
 /// An attempt with the content and spec it was taken on.
 class AttemptBundle {
-  AttemptBundle(this.attempt, this.content, this.spec, this.listening);
+  AttemptBundle(
+    this.attempt,
+    this.content,
+    this.spec,
+    this.listening, [
+    this.oral,
+  ]);
   final AttemptData attempt;
+  final OralTest? oral; // null if the test has none
   final WrittenContent content;
   final ListeningContent? listening; // recordings, images; null if none
   final ExamSpec spec;
@@ -201,6 +300,7 @@ final attemptBundleProvider = FutureProvider.autoDispose
         WrittenContent.fromJson(jsonDecode(t.contentJson) as Json),
         specs[t.level]!,
         listeningOf(t.contentJson),
+        oralOf(t.contentJson),
       );
     });
 

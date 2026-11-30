@@ -7,6 +7,9 @@ import 'spec.dart';
 const photoInstruction =
     'Proszę opisać fotografię i przedstawioną na niej sytuację.';
 
+/// What the examiner says when a task runs out of time.
+const closingPhrase = 'Dziękuję, przejdźmy do następnego zadania.';
+
 const monologueVariants = ['topic', 'topic_plan', 'topic_questions', 'opinion'];
 
 const dialogueRegisters = ['formal', 'informal'];
@@ -221,24 +224,30 @@ class OralTurn {
     required this.examiner,
     required this.text,
     required this.seconds,
+    this.audio,
   });
 
   OralTurn.fromJson(Json j)
     : phase = OralPhase.values.byName(j['phase'] as String),
       examiner = j['examiner'] as bool,
       text = j['text'] as String,
-      seconds = j['seconds'] as int;
+      seconds = j['seconds'] as int,
+      audio = j['audio'] as String?;
 
   final OralPhase phase;
   final bool examiner; // else the candidate
   final String text;
   final int seconds;
+  // The candidate's recording, relative to media/; an empty [text] with an
+  // audio path is a recording still to be transcribed.
+  final String? audio;
 
   Json toJson() => {
     'phase': phase.name,
     'examiner': examiner,
     'text': text,
     'seconds': seconds,
+    if (audio != null) 'audio': audio,
   };
 }
 

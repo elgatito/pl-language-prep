@@ -333,5 +333,46 @@
   "saveExample": "Save to My examples",
   "exampleSaved": "Saved",
   "myExamples": "My examples",
-  "noExamples": "No saved examples yet. Save a model answer from your writing feedback."
+  "noExamples": "No saved examples yet. Save a model answer from your writing feedback.",
+  "oralExam": "Oral exam",
+  "oralIntro": "About 15 minutes with an AI examiner: preparation, a warm-up and three tasks (photo, monologue, role-play). Everything is spoken in Polish.",
+  "oralNeedsModels": "Offline speech needs the Whisper base model and the Gosia voice. Download them first.",
+  "oralNeedsOpenAiKey": "Speech through OpenAI needs an OpenAI API key (Settings).",
+  "imagesPreparing": "Preparing images…",
+  "imagesPrepare": "Prepare images",
+  "imagesFailed": "Images failed: {error}",
+  "@imagesFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "oralStart": "Start oral exam",
+  "resumeOral": "Resume oral exam",
+  "oralDrawHint": "Choose one of three sets. You cannot change it.",
+  "oralDrawRandom": "Draw at random",
+  "oralPrepHint": "Preparation: look at the photo and the cards. You can start earlier.",
+  "oralStartNow": "Start now",
+  "oralThinking": "The examiner is thinking…",
+  "oralExaminerSpeaking": "Examiner speaking",
+  "oralYourTurn": "Your turn",
+  "oralRecording": "Recording…",
+  "oralTranscribing": "Transcribing…",
+  "oralRetry": "Try again",
+  "oralFeedback": "Oral feedback",
+  "oralStatusPending": "Speaking: grading pending",
+  "oralGradeFailed": "Grading failed: {reason}. Your recordings are saved.",
+  "@oralGradeFailed": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "pronNotAssessed": "Pronunciation and intonation: not assessed (needs audio analysis). Left out of the percentage.",
+  "transcriptTitle": "Transcript",
+  "playRecording": "Play recording",
+  "examinerLabel": "Examiner",
+  "youLabel": "You"
 }

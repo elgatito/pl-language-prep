@@ -2,10 +2,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:uuid/uuid.dart';
 
+import '../ai/generation.dart' show LlmCall;
 import '../ai/model_answer.dart';
 import '../ai/writing_grading.dart';
 import '../exam/spec.dart';
-import '../exam/writing_content.dart';
 import '../exam/writing_feedback.dart';
 import '../l10n/app_localizations.dart';
 import '../storage/database.dart';
@@ -190,24 +190,32 @@ class WritingFeedback extends ConsumerWidget {
                   style: theme.textTheme.bodyMedium,
                 ),
                 _Highlighted(text: texts[id] as String, spans: m.spans),
-                _ModelAnswer(
+                ModelAnswerBox(
                   attemptId: attemptId,
+                  section: 'writing',
                   id: id,
-                  task: task,
+                  title: task.instruction,
                   w: w,
-                  spec: spec,
+                  generate: (p, key, llm) => generateModelAnswer(
+                    spec: spec,
+                    task: task,
+                    provider: p.provider,
+                    apiKey: key,
+                    model: p.model,
+                    llm: llm,
+                  ),
                 ),
               ],
             ),
           if (inB.unmatched.isNotEmpty)
             SectionCard(
               title: l10n.notFoundInText,
-              children: [for (final e in inB.unmatched) _ErrorRow(e)],
+              children: [for (final e in inB.unmatched) ErrorRow(e)],
             ),
           if (grade.errors.isNotEmpty)
             SectionCard(
               title: l10n.errorsTitle,
-              children: [for (final e in grade.errors) _ErrorRow(e)],
+              children: [for (final e in grade.errors) ErrorRow(e)],
             ),
           if (missing.isNotEmpty)
             SectionCard(
@@ -294,8 +302,8 @@ class _Highlighted extends StatelessWidget {
   }
 }
 
-class _ErrorRow extends StatelessWidget {
-  const _ErrorRow(this.e);
+class ErrorRow extends StatelessWidget {
+  const ErrorRow(this.e, {super.key});
   final WritingError e;
 
   @override
@@ -348,25 +356,28 @@ class _ErrorRow extends StatelessWidget {
 }
 
 /// "Show a model answer" for one task; cached in the attempt, savable.
-class _ModelAnswer extends ConsumerStatefulWidget {
-  const _ModelAnswer({
+class ModelAnswerBox extends ConsumerStatefulWidget {
+  const ModelAnswerBox({
+    super.key,
     required this.attemptId,
+    required this.section,
     required this.id,
-    required this.task,
+    required this.title,
     required this.w,
-    required this.spec,
+    required this.generate,
   });
 
-  final String attemptId, id;
-  final WritingTaskContent task;
-  final Json w;
-  final ExamSpec spec;
+  final String attemptId, id, title;
+  final String section; // the result key: writing | oral
+  final Json w; // that section of the result
+  final Future<String> Function(ProfileData p, String key, LlmCall llm)
+  generate;
 
   @override
-  ConsumerState<_ModelAnswer> createState() => _ModelAnswerState();
+  ConsumerState<ModelAnswerBox> createState() => _ModelAnswerState();
 }
 
-class _ModelAnswerState extends ConsumerState<_ModelAnswer> {
+class _ModelAnswerState extends ConsumerState<ModelAnswerBox> {
   bool _busy = false;
 
   String? get _cached =>
@@ -389,19 +400,13 @@ class _ModelAnswerState extends ConsumerState<_ModelAnswer> {
     }
     setState(() => _busy = true);
     try {
-      final text = await generateModelAnswer(
-        spec: widget.spec,
-        task: widget.task,
-        provider: p.provider,
-        apiKey: key,
-        model: p.model,
-        llm: ref.read(llmProvider),
-      );
+      final text = await widget.generate(p, key, ref.read(llmProvider));
       await patchResult(
         ref,
         widget.attemptId,
         (r) =>
-            (((r['writing'] as Json)['modelAnswers'] ??= <String, dynamic>{})
+            (((r[widget.section] as Json)['modelAnswers'] ??=
+                        <String, dynamic>{})
                     as Json)[widget.id] =
                 text,
       );
@@ -422,9 +427,9 @@ class _ModelAnswerState extends ConsumerState<_ModelAnswer> {
           SavedExampleCompanion.insert(
             id: const Uuid().v4(),
             attemptId: widget.attemptId,
-            taskRef: 'writing/${widget.id}',
-            kind: 'writing',
-            title: widget.task.instruction,
+            taskRef: '${widget.section}/${widget.id}',
+            kind: widget.section == 'oral' ? 'speaking' : 'writing',
+            title: widget.title,
             content: text,
             createdAt: DateTime.now(),
           ),
@@ -455,7 +460,7 @@ class _ModelAnswerState extends ConsumerState<_ModelAnswer> {
     final saved = (ref.watch(savedExamplesProvider).value ?? const []).any(
       (e) =>
           e.attemptId == widget.attemptId &&
-          e.taskRef == 'writing/${widget.id}',
+          e.taskRef == '${widget.section}/${widget.id}',
     );
     return Container(
       padding: const EdgeInsets.all(12),

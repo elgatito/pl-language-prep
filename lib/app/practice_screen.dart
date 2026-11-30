@@ -180,7 +180,14 @@ class _TestCard extends ConsumerWidget {
     final audioReady =
         listening == null || listeningRendered(listening, _media(ref));
     final prep = ref.watch(audioPrepProvider)[test.id];
-    final open = attempts.where((a) => a.finishedAt == null).firstOrNull;
+    final open = attempts
+        .where((a) => a.finishedAt == null && a.mode != 'oral')
+        .firstOrNull;
+    final openOral = attempts
+        .where((a) => a.finishedAt == null && a.mode == 'oral')
+        .firstOrNull;
+    final oral = test.status == 'ready' ? oralOf(test.contentJson) : null;
+    final images = ref.watch(imagePrepProvider)[test.id];
     // A 'generating' row nobody is working on (app was killed) is stale.
     final stale = test.status == 'generating' && !generating;
     final failed = test.status == 'failed' || stale;
@@ -262,6 +269,23 @@ class _TestCard extends ConsumerWidget {
               ],
             ),
           ],
+        if (oral != null && images != null)
+          if (images.isLoading)
+            Row(
+              children: [
+                const SizedBox.square(
+                  dimension: 16,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                ),
+                const SizedBox(width: 8),
+                Text(l10n.imagesPreparing),
+              ],
+            )
+          else if (images.hasError)
+            Text(
+              l10n.imagesFailed(errorText(l10n, images.error!)),
+              style: TextStyle(color: scheme.error),
+            ),
         if (test.status == 'ready')
           Wrap(
             spacing: 8,
@@ -276,6 +300,17 @@ class _TestCard extends ConsumerWidget {
                 onPressed: () => _choose(context, ref),
                 child: Text(l10n.startTest),
               ),
+              if (oral != null)
+                OutlinedButton(
+                  onPressed: () => context.push(
+                    openOral == null
+                        ? '/oral-start/${test.id}'
+                        : '/oral/${openOral.id}',
+                  ),
+                  child: Text(
+                    openOral == null ? l10n.oralExam : l10n.resumeOral,
+                  ),
+                ),
             ],
           ),
       ],

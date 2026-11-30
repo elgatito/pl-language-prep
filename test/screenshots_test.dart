@@ -36,6 +36,14 @@ import 'package:pl_test_prep/storage/database.dart';
 import 'package:pl_test_prep/storage/profile_store.dart';
 import 'package:pl_test_prep/storage/providers.dart';
 
+import 'package:pl_test_prep/ai/oral_grading.dart';
+import 'package:pl_test_prep/app/oral_runner.dart';
+import 'package:pl_test_prep/app/oral_screen.dart';
+import 'package:pl_test_prep/exam/oral_content.dart';
+import 'package:pl_test_prep/exam/oral_session.dart';
+
+import 'ai/oral_test.dart' show validOral;
+import 'app/oral_fakes.dart';
 import 'exam/fixture.dart';
 
 const _out =
@@ -261,6 +269,81 @@ final _shotContent = WrittenContent([
   ),
 ], _shotSets);
 
+// An oral test whose first set is real Polish and has a pack photo.
+Json _shotOral() {
+  final j = validOral();
+  final sets = j['sets'] as List;
+  for (final (i, set) in sets.indexed) {
+    set['photo']['imagePath'] = 'asset:assets/photos/p0${i + 1}.jpg';
+  }
+  sets[0]['monologue'] = {
+    'instruction':
+        'Proszę opowiedzieć o tym, jak najchętniej spędza Pani/Pan wolny czas.',
+    'variant': 'topic_plan',
+    'points': [
+      'co Pani/Pan robi w wolnym czasie',
+      'z kim Pani/Pan spędza ten czas',
+      'dlaczego lubi Pani/Pan takie zajęcia',
+    ],
+  };
+  sets[0]['dialogue'] = {
+    'situation':
+        'Dzwoni Pani/Pan do szkoły językowej. Chce Pani/Pan zapisać się na '
+        'kurs polskiego. Zapytaj o termin, cenę i godziny zajęć.',
+    'candidateRole': 'klient',
+    'examinerRole': 'pracownik sekretariatu',
+    'register': 'formal',
+    'goals': ['zapytać o termin kursu', 'zapytać o cenę', 'umówić się na lekcję'],
+  };
+  return j;
+}
+
+OralTurn _ot(OralPhase p, bool ex, String text, int sec, [String? audio]) =>
+    OralTurn(phase: p, examiner: ex, text: text, seconds: sec, audio: audio);
+
+OralAssessment _oa(Map<String, double> sc, String comment) => OralAssessment(
+  scores: sc,
+  reasons: {
+    'communication': 'Реагує на запитання, але робить довгі паузи.',
+    'task_completion': 'Фото описано загалом, бракує деталей заднього плану.',
+    'grammar': 'Кілька помилок у відмінках.',
+    'vocabulary': 'Лексика достатня, але небагата.',
+  },
+  errors: [],
+  missing: ['task_completion: опишіть погоду та пору року на фото.'],
+  comment: comment,
+  commentTranslation: 'Відповідь зрозуміла, тема розкрита, є помилки у відмінках. Оцінка: dobra.',
+);
+
+final _oralGrade = OralGrade(
+  a: _oa({
+    'communication': 3.0,
+    'task_completion': 2.75,
+    'grammar': 2.5,
+    'vocabulary': 2.5,
+  }, 'Wypowiedź jest zrozumiała i dobrze zorganizowana. Ocena: dobra.'),
+  b: _oa({
+    'communication': 2.75,
+    'task_completion': 2.5,
+    'grammar': 2.25,
+    'vocabulary': 2.5,
+  }, 'Zdający radzi sobie z zadaniami, popełnia błędy fleksyjne. Ocena: dobra.'),
+  errors: [
+    WritingError(
+      quote: 'na zdjęcie widzę',
+      category: 'grammar',
+      correction: 'na zdjęciu widzę',
+      explanation: 'Після «na» у місцевому відмінку: «na zdjęciu».',
+    ),
+    WritingError(
+      quote: 'dwa kobiety',
+      category: 'grammar',
+      correction: 'dwie kobiety',
+      explanation: 'Для жіночого роду: «dwie kobiety».',
+    ),
+  ],
+);
+
 /// Seeds the profile DB for a screen and returns nothing; see the cases below.
 Future<void> _seed(String screen, ProfileDatabase db, Directory media) async {
   // Listening shots start at the top of the paper; the clock is set per shot.
@@ -277,7 +360,12 @@ Future<void> _seed(String screen, ProfileDatabase db, Directory media) async {
   if (listening != null) {
     await writeFixtureAudio(media, listening);
   }
-  await insertFixtureTest(db, content: _shotContent, listening: listening);
+  await insertFixtureTest(
+    db,
+    content: _shotContent,
+    listening: listening,
+    oral: screen.startsWith('oral-') ? _shotOral() : null,
+  );
   Future<void> extra(String id, String status, int day, {bool audio = true}) =>
       db
           .into(db.test)
@@ -351,6 +439,74 @@ Future<void> _seed(String screen, ProfileDatabase db, Directory media) async {
   }
 
   switch (screen) {
+    case 'oral-draw' ||
+        'oral-prep' ||
+        'oral-photo' ||
+        'oral-dialogue' ||
+        'oral-feedback' ||
+        'oral-feedback-transcript':
+      _at(0);
+      final o = spec.oral;
+      final s = OralSession.start(
+        _clock,
+        minutes: {
+          'prep': o.prepMinutes!,
+          'warmup': o.warmupMinutes!,
+          for (final t in o.tasks) t.id: t.minutes,
+        },
+      );
+      String? result;
+      if (screen != 'oral-draw') s.draw(0);
+      if (screen == 'oral-prep') _at(2);
+      if (screen != 'oral-draw' && screen != 'oral-prep') {
+        for (final (m, ph) in [(5, OralPhase.warmup), (6, OralPhase.photo)]) {
+          _at(m);
+          s.advance();
+          s.add(_ot(ph, true, ph == OralPhase.warmup
+              ? 'Dzień dobry. Proszę się krótko przedstawić. Skąd Pani/Pan jest?'
+              : 'Proszę opisać fotografię i przedstawioną na niej sytuację.', 2));
+          s.add(_ot(ph, false, ph == OralPhase.warmup
+              ? 'Dzień dobry. Nazywam się Anna, jestem z Ukrainy, z Lwowa.'
+              : 'Na zdjęciu widzę dwie kobiety w parku. Siedzą na ławce i rozmawiają.', 8,
+              'a1/oral/turn_${s.turns.length}.wav'));
+        }
+        if (screen == 'oral-photo') {
+          s.turns.removeLast(); // the candidate's description is still to come
+          _at(8);
+        } else {
+          _at(11);
+          s.advance();
+          s.add(_ot(OralPhase.monologue, true, 'Proszę opowiedzieć o tym, jak spędza Pani/Pan wolny czas.', 2));
+          s.add(_ot(OralPhase.monologue, false, 'W wolnym czasie lubię czytać książki i chodzić na spacery z przyjaciółmi.', 20, 'a1/oral/turn_${s.turns.length}.wav'));
+          _at(16);
+          s.advance();
+          s.add(_ot(OralPhase.dialogue, true, 'Szkoła językowa „Lingua”, dzień dobry. W czym mogę pomóc?', 2));
+          if (screen == 'oral-dialogue') {
+            _at(18);
+          } else {
+            s.add(_ot(OralPhase.dialogue, false, 'Dzień dobry, chciałbym zapisać się na kurs polskiego. Kiedy zaczyna się następny?', 9, 'a1/oral/turn_${s.turns.length}.wav'));
+            _at(21);
+            s.advance();
+            result = jsonEncode({
+              'modules': [],
+              'oral': {
+                'status': 'graded',
+                'set': 0,
+                'grade': _oralGrade.toJson(),
+                'score': _oralGrade.total(),
+                'max': _oralGrade.maxPoints(o),
+                'modelAnswers': {
+                  'monologue':
+                      'Na początku powiem, że w wolnym czasie najchętniej czytam książki. '
+                      'Po drugie, często spotykam się z przyjaciółmi i chodzimy na spacery. '
+                      'Na końcu dodam, że takie zajęcia pozwalają mi odpocząć.',
+                },
+              },
+            });
+          }
+        }
+      }
+      await insertOralAttempt(db, 'a1', s.toJson(), resultJson: result);
     case 'practice':
       await extra('t2', 'ready', 2, audio: false);
       await extra('t3', 'failed', 3);
@@ -531,6 +687,12 @@ Future<void> _seed(String screen, ProfileDatabase db, Directory media) async {
 }
 
 const _b1 = {
+  'oral-draw',
+  'oral-prep',
+  'oral-photo',
+  'oral-dialogue',
+  'oral-feedback',
+  'oral-feedback-transcript',
   'practice',
   'exam-listening-read',
   'exam-listening-play',
@@ -596,6 +758,12 @@ void main() {
     'writing-feedback': const WritingScreen(attemptId: 'a1'),
     'writing-feedback-text': const WritingScreen(attemptId: 'a1'),
     'writing-feedback-errors': const WritingScreen(attemptId: 'a1'),
+    'oral-draw': OralScreen(attemptId: 'a1', now: _clock),
+    'oral-prep': OralScreen(attemptId: 'a1', now: _clock),
+    'oral-photo': OralScreen(attemptId: 'a1', now: _clock),
+    'oral-dialogue': OralScreen(attemptId: 'a1', now: _clock),
+    'oral-feedback': OralScreen(attemptId: 'a1', now: _clock),
+    'oral-feedback-transcript': OralScreen(attemptId: 'a1', now: _clock),
     'examples': const ExamplesScreen(),
     'profiles': const ProfilesScreen(),
     'settings': const SettingsScreen(),
@@ -662,6 +830,7 @@ void main() {
                   audioPrepProvider.overrideWith(_Preparing.new),
                 ],
                 listeningOutProvider.overrideWithValue(_NoSound()),
+                oralAudioProvider.overrideWithValue(FakeOralAudio()),
               ],
               child: RepaintBoundary(
                 key: key,
@@ -691,6 +860,7 @@ void main() {
           final scrollTo = {
             'writing-feedback-text': 'Ваш текст',
             'writing-feedback-errors': 'Помилки',
+            'oral-feedback-transcript': 'Запис розмови',
           }[s.key];
           if (scrollTo != null) {
             await Scrollable.ensureVisible(

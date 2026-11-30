@@ -5,12 +5,14 @@ import 'dart:math';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pl_test_prep/ai/generation.dart';
+import 'package:pl_test_prep/app/exam_providers.dart' show oralOf, oralReady;
 import 'package:pl_test_prep/exam/content.dart';
 import 'package:pl_test_prep/exam/generate_test.dart';
 import 'package:pl_test_prep/exam/spec.dart';
 import 'package:pl_test_prep/storage/database.dart';
 
 import 'listening_fixture.dart';
+import 'oral_test.dart' show validOral;
 import 'writing_test.dart' show validSets;
 
 final spec = ExamSpec.fromJson(
@@ -112,6 +114,8 @@ void main() {
         ? validListening(mod('listening'))
         : n == 'writing_sets'
         ? validSets()
+        : n == 'oral_test'
+        ? validOral()
         : valid(n),
   );
 
@@ -334,7 +338,11 @@ void main() {
       expect((jsonDecode(row.contentJson) as Json).keys, [
         'modules',
         'writing',
+        'oral',
       ]);
+      // The oral test is stored without photos; the image pipeline adds them.
+      expect(oralOf(row.contentJson)!.sets, hasLength(3));
+      expect(oralReady(oralOf(row.contentJson)!), isFalse);
     });
 
     test('a test stored without writing has no writing module', () {

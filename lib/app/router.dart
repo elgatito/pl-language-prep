@@ -4,6 +4,7 @@ import 'create_profile_screen.dart';
 import 'exam_screen.dart';
 import 'home_screen.dart';
 import 'practice_screen.dart';
+import 'oral_screen.dart';
 import 'profiles_screen.dart';
 import 'results_screen.dart';
 import 'examples_screen.dart';
@@ -49,6 +50,16 @@ final router = GoRouter(
       path: '/writing/:id',
       builder: (context, state) =>
           WritingScreen(attemptId: state.pathParameters['id']!),
+    ),
+    GoRoute(
+      path: '/oral-start/:id',
+      builder: (context, state) =>
+          OralStartScreen(testId: state.pathParameters['id']!),
+    ),
+    GoRoute(
+      path: '/oral/:id',
+      builder: (context, state) =>
+          OralScreen(attemptId: state.pathParameters['id']!),
     ),
     GoRoute(
       path: '/examples',

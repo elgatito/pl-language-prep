@@ -87,3 +87,7 @@ const speechModels = <SpeechModel>[
 ];
 
 SpeechModel modelById(String id) => speechModels.firstWhere((m) => m.id == id);
+
+// shortcut: fixed models for the oral exam; both should become settings.
+const oralVoiceId = 'vits-piper-pl_PL-gosia-medium-int8';
+const oralWhisperId = 'sherpa-onnx-whisper-base';

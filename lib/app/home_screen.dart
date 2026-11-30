@@ -168,6 +168,12 @@ class _AttemptRow extends StatelessWidget {
               '${moduleName(m['id'] as String)}: '
                   '${fmtScore((m['score'] as num).toDouble())} / '
                   '${fmtScore((m['max'] as num).toDouble())}',
+            if ((jsonDecode(attempt.resultJson!) as Map)['oral'] case final Map o)
+              if (o['status'] == 'graded')
+                'Mówienie: ${fmtScore((o['score'] as num).toDouble())} / '
+                    '${fmtScore((o['max'] as num).toDouble())}'
+              else
+                l10n.oralStatusPending,
             // Writing waits for its pages or its grade.
             if ((jsonDecode(attempt.resultJson!) as Map)['writing']
                 case final Map w)
@@ -181,8 +187,13 @@ class _AttemptRow extends StatelessWidget {
         : [l10n.inProgress];
     return InkWell(
       borderRadius: BorderRadius.circular(8),
-      onTap: () =>
-          context.push(done ? '/results/${attempt.id}' : '/exam/${attempt.id}'),
+      onTap: () => context.push(
+        attempt.mode == 'oral'
+            ? '/oral/${attempt.id}'
+            : done
+            ? '/results/${attempt.id}'
+            : '/exam/${attempt.id}',
+      ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -192,7 +203,11 @@ class _AttemptRow extends StatelessWidget {
               children: [
                 Text(
                   '${MaterialLocalizations.of(context).formatMediumDate(attempt.startedAt)}'
-                  ' · ${attempt.mode == 'full_written' ? l10n.modeFull : l10n.modeSection}',
+                  ' · ${switch (attempt.mode) {
+                    'full_written' => l10n.modeFull,
+                    'oral' => l10n.oralExam,
+                    _ => l10n.modeSection,
+                  }}',
                   style: theme.textTheme.titleSmall,
                 ),
                 for (final s in scores)

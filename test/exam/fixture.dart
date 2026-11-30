@@ -7,6 +7,7 @@ import 'package:drift/drift.dart' show Value;
 import 'package:path/path.dart' as p;
 import 'package:pl_test_prep/exam/content.dart';
 import 'package:pl_test_prep/exam/listening_content.dart';
+import 'package:pl_test_prep/exam/spec.dart' show Json;
 import 'package:pl_test_prep/exam/session.dart';
 import 'package:pl_test_prep/speech/listening_audio.dart';
 import 'package:pl_test_prep/storage/database.dart';
@@ -310,6 +311,7 @@ Future<String> insertFixtureTest(
   ProfileDatabase db, {
   WrittenContent? content,
   ListeningContent? listening,
+  Json? oral,
 }) async {
   await db
       .into(db.test)
@@ -329,6 +331,7 @@ Future<String> insertFixtureTest(
             ],
             if (content != null && content.writing.isNotEmpty)
               'writing': [for (final w in content.writing) w.toJson()],
+            'oral': ?oral,
           }),
         ),
       );
@@ -351,6 +354,25 @@ Future<void> insertAttempt(
         startedAt: DateTime(2026, 3, 2),
         stateJson: jsonEncode(session.toJson()),
         finishedAt: Value(finished ? DateTime(2026, 3, 2, 10) : null),
+        resultJson: Value(resultJson),
+      ),
+    );
+
+Future<void> insertOralAttempt(
+  ProfileDatabase db,
+  String id,
+  Json state, {
+  String? resultJson,
+}) => db
+    .into(db.attempt)
+    .insert(
+      AttemptCompanion.insert(
+        id: id,
+        testId: 't1',
+        mode: 'oral',
+        startedAt: DateTime(2026, 3, 2),
+        stateJson: jsonEncode(state),
+        finishedAt: Value(resultJson == null ? null : DateTime(2026, 3, 2, 10)),
         resultJson: Value(resultJson),
       ),
     );
