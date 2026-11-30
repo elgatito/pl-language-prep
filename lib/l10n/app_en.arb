@@ -1,0 +1,120 @@
+{
+  "@@locale": "en",
+  "appTitle": "PL Test Preparation",
+  "homePlaceholder": "Practice for the Polish certificate exam",
+  "profilesTitle": "Profiles",
+  "settingsTitle": "Settings",
+  "newProfile": "New profile",
+  "profileName": "Name",
+  "nativeLanguage": "Native language",
+  "targetLevel": "Target level",
+  "createProfile": "Create",
+  "homeLevel": "Target level: {level}",
+  "daysLeft": "{count, plural, one{{count} day left} other{{count} days left}}",
+  "deleteProfile": "Delete profile",
+  "deleteProfileBody": "Delete \"{name}\"? Its history, recordings and API keys will be permanently deleted.",
+  "exportProfile": "Export profile",
+  "importProfile": "Import profile",
+  "profileExported": "Profile exported",
+  "profileImported": "Profile imported",
+  "importFailed": "Import failed: {reason}",
+  "@importFailed": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "exportFailed": "Export failed: {reason}",
+  "@exportFailed": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "cancel": "Cancel",
+  "delete": "Delete",
+  "examDate": "Exam date",
+  "examDateNotSet": "Not set",
+  "clearDate": "Clear date",
+  "provider": "AI provider",
+  "model": "Model",
+  "claudeApiKey": "Claude API key",
+  "openaiApiKey": "OpenAI API key",
+  "showKey": "Show key",
+  "hideKey": "Hide key",
+  "speechBackend": "Speech recognition",
+  "speechOffline": "Offline",
+  "generatePhotos": "Generate photos",
+  "needsOpenAiKey": "Requires an OpenAI API key",
+  "nameRequired": "Enter a name",
+  "@homeLevel": {
+    "placeholders": {
+      "level": {
+        "type": "String"
+      }
+    }
+  },
+  "@daysLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@deleteProfileBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "testConnection": "Test connection",
+  "connectedModels": "Connected — {count} models",
+  "@connectedModels": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chooseModel": "Choose a model",
+  "modelHelper": "Use Test connection to choose a model",
+  "errInvalidKey": "Invalid API key",
+  "errForbidden": "This key has no access",
+  "errRateLimited": "Rate limit reached, try again later",
+  "errUnavailable": "Service unavailable, try again later",
+  "errNetwork": "Network error",
+  "errUnexpected": "Unexpected response",
+  "speechTest": "Speech test",
+  "download": "Download",
+  "installed": "Installed",
+  "downloadFailed": "Download failed",
+  "textToSpeech": "Text to speech",
+  "sampleText": "Polish text",
+  "voice": "Voice",
+  "speak": "Speak",
+  "synthTime": "Synthesis: {ms} ms",
+  "@synthTime": {
+    "placeholders": {
+      "ms": {
+        "type": "int"
+      }
+    }
+  },
+  "speechToText": "Speech to text",
+  "whisperModel": "Whisper model",
+  "record": "Record",
+  "stopRecording": "Stop",
+  "recognitionTime": "Recognition: {ms} ms",
+  "@recognitionTime": {
+    "placeholders": {
+      "ms": {
+        "type": "int"
+      }
+    }
+  },
+  "micDenied": "Microphone permission denied",
+  "pickImage": "Pick image"
+}

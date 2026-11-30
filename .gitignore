@@ -1,0 +1,42 @@
+# Official sample tests: reference only, never committed (docs/SPEC.md §1.6)
+reference/
+
+# Flutter / Dart
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+.pub-cache/
+.pub/
+build/
+pubspec_overrides.yaml
+*.iml
+.idea/
+.metadata
+.DS_Store
+*.log
+*.class
+*.pyc
+*.swp
+.history
+.svn/
+migrate_working_dir/
+coverage/
+*.exe
+
+# Android
+android/.gradle/
+android/captures/
+android/gradlew
+android/gradlew.bat
+android/local.properties
+android/key.properties
+android/app/debug
+android/app/profile
+android/app/release
+*.jks
+*.keystore
+GeneratedPluginRegistrant.*
+
+# gen-l10n output (regenerated on build)
+lib/l10n/app_localizations*.dart
