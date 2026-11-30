@@ -118,3 +118,10 @@ flutter:
   #
   # For details regarding fonts from package dependencies,
   # see https://flutter.dev/to/font-from-package
+
+# flutter_soloud: we only play WAV, so build without the Opus/Ogg/Vorbis/FLAC libraries.
+# This also stops its build hook from downloading unpinned prebuilt binaries at build time.
+hooks:
+  user_defines:
+    flutter_soloud:
+      no_xiph_libs: true
