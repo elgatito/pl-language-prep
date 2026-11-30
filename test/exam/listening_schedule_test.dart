@@ -89,4 +89,54 @@ void main() {
     final s = listeningSchedule(Module.fromJson({'id': 'listening'}), c, audio);
     expect(show(s), 'R30 play0.null P10 play0.null');
   });
+
+  group('position from elapsed time (fake clock, as after an app restart)', () {
+    // R30 play(4 s) P10 play(4 s) R30 play(1 s): 79 s in all.
+    final steps = listeningSchedule(
+      spec,
+      ListeningContent([
+        task('true_false', 2, rec('abcd'), [rec('x')]),
+        task('true_false', 1, rec('c'), [rec('x')]),
+      ]),
+      audio,
+    );
+    final start = DateTime.utc(2026, 3, 2, 9);
+    var now = start;
+    void at(int s) => now = start.add(Duration(seconds: s));
+    ({int index, Duration offset}) pos() =>
+        schedulePosition(steps, now.difference(start));
+
+    test('mid read-ahead', () {
+      at(12);
+      expect(pos(), (index: 0, offset: const Duration(seconds: 12)));
+    });
+
+    test('mid play: the offset to seek to', () {
+      at(32);
+      expect(pos(), (index: 1, offset: const Duration(seconds: 2)));
+      expect(playNumber(steps, 1), (n: 1, of: 2));
+      at(46);
+      expect(pos(), (index: 3, offset: const Duration(seconds: 2)));
+      expect(playNumber(steps, 3), (n: 2, of: 2));
+    });
+
+    test('step boundaries belong to the next step', () {
+      at(34);
+      expect(pos().index, 2);
+      at(44);
+      expect(pos(), (index: 3, offset: Duration.zero));
+    });
+
+    test('after the end', () {
+      at(79);
+      expect(pos().index, steps.length);
+      at(5000);
+      expect(pos().index, steps.length);
+    });
+
+    test('a clock before the start stays on the first step', () {
+      at(-3);
+      expect(pos(), (index: 0, offset: Duration.zero));
+    });
+  });
 }

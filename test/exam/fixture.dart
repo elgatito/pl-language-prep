@@ -1,9 +1,14 @@
 // A small written test (4 tasks per module) shared by the UI tests and screenshots.
 import 'dart:convert';
+import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:drift/drift.dart' show Value;
+import 'package:path/path.dart' as p;
 import 'package:pl_test_prep/exam/content.dart';
+import 'package:pl_test_prep/exam/listening_content.dart';
 import 'package:pl_test_prep/exam/session.dart';
+import 'package:pl_test_prep/speech/listening_audio.dart';
 import 'package:pl_test_prep/storage/database.dart';
 
 Item _i(
@@ -128,9 +133,172 @@ final fixtureContent = WrittenContent([
   ),
 ]);
 
+/// A tiny listening module, one task per type, plays as in the B1 spec
+/// (1, 2, 2, 2, 2). [rendered] false leaves the recordings without files;
+/// [order] picks and orders the tasks (screenshots).
+ListeningContent fixtureListening({
+  bool rendered = true,
+  List<int> order = const [0, 1, 2, 3, 4],
+}) {
+  Recording rec(String name, String text) => Recording([
+    Segment(speaker: 'a', gender: 'f', text: text),
+  ], path: rendered ? 't1/listening/$name.wav' : null);
+  ListeningItem own(
+    String name,
+    String prompt,
+    List<String> answers, [
+    List<String> options = const [],
+  ]) => ListeningItem(
+    prompt: prompt,
+    options: options,
+    answers: answers,
+    recording: rec(name, prompt),
+  );
+  ListeningItem shared(
+    String prompt,
+    List<String> answers, [
+    List<String> options = const [],
+  ]) => ListeningItem(
+    prompt: prompt,
+    options: options,
+    answers: answers,
+    recording: Recording([]),
+  );
+  ListeningTask task(
+    String type,
+    int plays,
+    String instruction, {
+    required ListeningItem example,
+    required List<ListeningItem> items,
+    Recording? recording,
+    List<String> box = const [],
+    List<String> imageSpecs = const [],
+  }) => ListeningTask(
+    type: type,
+    instruction: instruction,
+    plays: plays,
+    recording: recording ?? Recording([]),
+    box: box,
+    imageSpecs: imageSpecs,
+    example: example,
+    items: items,
+  );
+  const abc = ['dla ogłoszenia', 'dla rozmowy w sklepie', 'dla wiadomości'];
+  final tasks = [
+    task(
+      'mc_situation',
+      1,
+      'Usłyszysz 14 wypowiedzi. Wybierz właściwą odpowiedź.',
+      example: own('s_ex', 'Poproszę dwa bilety.', ['1'], abc),
+      items: [
+        own('s_1', 'Uwaga, pociąg do Gdyni.', ['0'], abc),
+      ],
+    ),
+    task(
+      'mc_dialogue',
+      2,
+      'Usłyszysz 8 dialogów. Wybierz właściwą odpowiedź.',
+      example: own(
+        'd_ex',
+        'Gdzie jest dworzec?',
+        ['2'],
+        ['Dworzec jest blisko.', 'Dworzec jest zamknięty.', 'Nie wiadomo.'],
+      ),
+      items: [
+        own(
+          'd_1',
+          'Kupiłam nowy płaszcz.',
+          ['0'],
+          [
+            'Kobieta kupiła płaszcz.',
+            'Kobieta sprzedała płaszcz.',
+            'Kobieta zgubiła płaszcz.',
+          ],
+        ),
+        own(
+          'd_2',
+          'Jutro będzie padać.',
+          ['1'],
+          ['Będzie słonecznie.', 'Będzie deszcz.', 'Będzie śnieg.'],
+        ),
+      ],
+    ),
+    task(
+      'true_false',
+      2,
+      'Usłyszysz tekst. Zdecyduj, czy zdania są prawdziwe.',
+      recording: rec('t_main', 'Audycja o Krakowie.'),
+      example: shared('Kraków leży nad morzem.', ['NIE']),
+      items: [
+        shared('Kraków jest dawną stolicą Polski.', ['TAK']),
+        shared('W Krakowie nie ma uniwersytetu.', ['NIE']),
+      ],
+    ),
+    task(
+      'match_columns',
+      2,
+      'Usłyszysz tekst. Dopasuj miejsca do opisów.',
+      recording: rec('c_main', 'Przewodnik o mieście.'),
+      box: ['Rynek', 'Dworzec', 'Park', 'Muzeum'],
+      example: shared('Tu można kupić bilety.', ['1']),
+      items: [
+        shared('Tu spacerują turyści.', ['0']),
+        shared('Tu oglądamy obrazy.', ['3']),
+      ],
+    ),
+    task(
+      'match_images',
+      2,
+      'Usłyszysz krótkie teksty. Dopasuj do nich ilustracje.',
+      imageSpecs: [
+        'Rodzina je obiad w kuchni.',
+        'Mężczyzna czeka na przystanku autobusowym.',
+        'Dziewczyna gra na gitarze w parku.',
+        'Dwoje ludzi kupuje chleb w piekarni.',
+        'Chłopiec jedzie na rowerze.',
+        'Kobieta czyta książkę nad jeziorem.',
+        'Turyści oglądają zamek.',
+        'Lekarz rozmawia z pacjentem.',
+        'Dzieci lepią bałwana.',
+        'Kucharz przygotowuje zupę.',
+        'Studenci uczą się w bibliotece.',
+      ],
+      example: own('i_ex', 'Tekst 1', ['2']),
+      items: [
+        own('i_1', 'Tekst 2', ['0']),
+        own('i_2', 'Tekst 3', ['5']),
+      ],
+    ),
+  ];
+  return ListeningContent([for (final i in order) tasks[i]]);
+}
+
+/// Writes every recording of [c] under [media] as a silent WAV of [seconds].
+Future<void> writeFixtureAudio(
+  Directory media,
+  ListeningContent c, {
+  int seconds = 12,
+}) async {
+  // 1 kHz keeps the files tiny.
+  final wav = encodeWav(Clip(Int16List(1000 * seconds), 1000));
+  for (final t in c.tasks) {
+    for (final r in [
+      t.recording,
+      t.example.recording,
+      ...t.items.map((i) => i.recording),
+    ]) {
+      if (r.path == null) continue;
+      final f = File(p.join(media.path, r.path!));
+      await f.parent.create(recursive: true);
+      await f.writeAsBytes(wav);
+    }
+  }
+}
+
 Future<String> insertFixtureTest(
   ProfileDatabase db, {
   WrittenContent? content,
+  ListeningContent? listening,
 }) async {
   await db
       .into(db.test)
@@ -143,7 +311,12 @@ Future<String> insertFixtureTest(
           createdAt: DateTime(2026, 3, 1),
           status: 'ready',
           topicsJson: jsonEncode(['Praca', 'Zdrowie']),
-          contentJson: jsonEncode((content ?? fixtureContent).toJson()),
+          contentJson: jsonEncode({
+            'modules': [
+              if (listening != null) listening.toJson(),
+              for (final m in (content ?? fixtureContent).modules) m.toJson(),
+            ],
+          }),
         ),
       );
   return 't1';

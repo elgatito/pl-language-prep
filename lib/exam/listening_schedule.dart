@@ -60,3 +60,30 @@ List<Step> listeningSchedule(
   }
   return steps;
 }
+
+/// Where the schedule stands [elapsed] after the module started: the step
+/// index (steps.length once everything has played) and how far into it.
+/// Time-based, so an app restart lands on the same step as one that stayed open.
+({int index, Duration offset}) schedulePosition(
+  List<Step> steps,
+  Duration elapsed,
+) {
+  var left = elapsed.isNegative ? Duration.zero : elapsed;
+  for (var i = 0; i < steps.length; i++) {
+    if (left < steps[i].duration) return (index: i, offset: left);
+    left -= steps[i].duration;
+  }
+  return (index: steps.length, offset: Duration.zero);
+}
+
+/// "Odtwarzanie n/of" for the play step [index]: the recording's play number
+/// among all plays of the same recording.
+({int n, int of}) playNumber(List<Step> steps, int index) {
+  final s = steps[index];
+  bool same(Step o) =>
+      o.kind == StepKind.play && o.task == s.task && o.item == s.item;
+  return (
+    n: steps.take(index + 1).where(same).length,
+    of: steps.where(same).length,
+  );
+}

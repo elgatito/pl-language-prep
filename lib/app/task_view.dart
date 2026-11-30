@@ -1,14 +1,19 @@
+import 'dart:io';
+
 import 'package:material_ui/material_ui.dart';
+import 'package:path/path.dart' as p;
 
 import '../ai/generation.dart';
 import '../ai/llm.dart';
 import '../exam/answer_text.dart';
 import '../exam/content.dart';
+import '../exam/listening_content.dart';
 import '../l10n/app_localizations.dart';
 import 'layout.dart';
 
 // Exam chrome is Polish whatever the UI language (SPEC F2).
 const _moduleNames = {
+  'listening': 'Rozumienie ze słuchu',
   'reading': 'Rozumienie tekstów pisanych',
   'grammar': 'Poprawność gramatyczna',
 };
@@ -40,8 +45,19 @@ String errorText(AppLocalizations l10n, Object e) => e is GenerationException
       }
     : l10n.errUnexpected;
 
-const _byOption = {'mc', 'choose_form', 'lexical_choice'};
-const _byBox = {'matching', 'insert_fragments'};
+const _byOption = {
+  'mc',
+  'choose_form',
+  'lexical_choice',
+  'mc_situation',
+  'mc_dialogue',
+};
+const _byBox = {
+  'matching',
+  'insert_fragments',
+  'match_columns',
+  'match_images',
+};
 
 /// One task of the paper: instruction, passage, box, example and the items.
 class TaskView extends StatelessWidget {
@@ -52,6 +68,9 @@ class TaskView extends StatelessWidget {
     required this.task,
     required this.answers,
     required this.onAnswer,
+    this.listening,
+    this.mediaDir,
+    this.activeItem,
   });
 
   final String moduleId;
@@ -60,10 +79,16 @@ class TaskView extends StatelessWidget {
   final Map<String, String> answers;
   // [typed]: free text, so the owner should debounce saving.
   final void Function(String ref, String value, {required bool typed}) onAnswer;
+  // Listening only: the task's illustrations, the folder their files are in,
+  // and the item whose recording is playing now (-1 = the example).
+  final ListeningTask? listening;
+  final Directory? mediaDir;
+  final int? activeItem;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final images = listening?.type == 'match_images' ? listening! : null;
     return SectionCard(
       title: 'Zadanie ${index + 1}',
       children: [
@@ -75,7 +100,8 @@ class TaskView extends StatelessWidget {
         ),
         if (task.passage.isNotEmpty) _Panel(child: _Passage(task.passage)),
         if (task.box.isNotEmpty) _Panel(child: _Box(task)),
-        _Example(task),
+        if (images != null) _Images(images, mediaDir!),
+        _Example(task, active: activeItem == -1),
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -86,6 +112,8 @@ class TaskView extends StatelessWidget {
                 task: task,
                 item: task.items[i],
                 number: i + 1,
+                boxLength: images?.imageSpecs.length ?? task.box.length,
+                active: listening == null ? null : activeItem == i,
                 value: answers[itemRef(moduleId, index, i)],
                 onChanged: (v) => onAnswer(
                   itemRef(moduleId, index, i),
@@ -191,9 +219,87 @@ class _Box extends StatelessWidget {
   }
 }
 
+/// Illustrations A, B, ...: the image file when the pipeline made one, else a
+/// neutral card with the scene description.
+class _Images extends StatelessWidget {
+  const _Images(this.task, this.mediaDir);
+  final ListeningTask task;
+  final Directory mediaDir;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: [
+        for (var i = 0; i < task.imageSpecs.length; i++)
+          Container(
+            width: 136,
+            height: 128,
+            clipBehavior: Clip.antiAlias,
+            decoration: BoxDecoration(
+              color: scheme.surfaceContainerHighest.withValues(alpha: 0.6),
+              border: Border.all(color: scheme.outlineVariant),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                if (task.imagePaths[i] != null)
+                  Image.file(
+                    File(p.join(mediaDir.path, task.imagePaths[i]!)),
+                    fit: BoxFit.cover,
+                  )
+                else
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(10, 34, 10, 8),
+                    child: Text(
+                      task.imageSpecs[i],
+                      maxLines: 4,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: scheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ),
+                Positioned(
+                  left: 8,
+                  top: 6,
+                  child: Text(
+                    letter(i),
+                    style: theme.textTheme.titleLarge?.copyWith(
+                      fontWeight: FontWeight.w700,
+                      color: task.imagePaths[i] != null ? Colors.white : null,
+                      shadows: task.imagePaths[i] != null
+                          ? const [Shadow(blurRadius: 4)]
+                          : null,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// Marks the item whose recording is playing. Border only: a background
+/// colour would hide the ink of the radio tiles inside.
+BoxDecoration _playing(BuildContext context, bool on) => BoxDecoration(
+  border: Border.all(
+    color: on ? Theme.of(context).colorScheme.primary : Colors.transparent,
+    width: 2,
+  ),
+  borderRadius: BorderRadius.circular(12),
+);
+
 class _Example extends StatelessWidget {
-  const _Example(this.task);
+  const _Example(this.task, {this.active = false});
   final TaskContent task;
+  final bool active;
 
   @override
   Widget build(BuildContext context) {
@@ -202,10 +308,12 @@ class _Example extends StatelessWidget {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        border: Border.all(color: scheme.outlineVariant),
-        borderRadius: BorderRadius.circular(12),
-      ),
+      decoration: active
+          ? _playing(context, true)
+          : BoxDecoration(
+              border: Border.all(color: scheme.outlineVariant),
+              borderRadius: BorderRadius.circular(12),
+            ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -241,6 +349,8 @@ class _ItemInput extends StatelessWidget {
     required this.task,
     required this.item,
     required this.number,
+    required this.boxLength,
+    required this.active,
     required this.value,
     required this.onChanged,
   });
@@ -248,6 +358,8 @@ class _ItemInput extends StatelessWidget {
   final TaskContent task;
   final Item item;
   final int number;
+  final int boxLength; // choices of a dropdown by letter
+  final bool? active; // null: not a listening item
   final String? value;
   final ValueChanged<String> onChanged;
 
@@ -294,7 +406,7 @@ class _ItemInput extends StatelessWidget {
           isExpanded: true,
           decoration: const InputDecoration(hintText: '—'),
           items: [
-            for (var i = 0; i < task.box.length; i++)
+            for (var i = 0; i < boxLength; i++)
               DropdownMenuItem(
                 value: words ? task.box[i] : '$i',
                 child: Text(words ? task.box[i] : letter(i)),
@@ -306,7 +418,7 @@ class _ItemInput extends StatelessWidget {
     } else {
       input = _TextAnswer(initial: value ?? '', onChanged: onChanged);
     }
-    return Column(
+    final column = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
@@ -319,6 +431,14 @@ class _ItemInput extends StatelessWidget {
         input,
       ],
     );
+    return active == null
+        ? column
+        : Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(8),
+            decoration: _playing(context, active!),
+            child: column,
+          );
   }
 }
 

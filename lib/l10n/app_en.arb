@@ -151,6 +151,18 @@
   "noTests": "No tests yet. Generate your first one.",
   "testGenerating": "Generating…",
   "testFailed": "Generation failed",
+  "audioPreparing": "Preparing audio…",
+  "audioNeedsVoices": "Audio needs the offline voices",
+  "audioPrepare": "Prepare audio",
+  "audioFailed": "Audio failed: {error}",
+  "@audioFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "audioNotReady": "Prepare the audio first",
   "bestScore": "Best: {percent}%",
   "@bestScore": {
     "placeholders": {
@@ -208,7 +220,7 @@
       }
     }
   },
-  "resultsNote": "Listening, writing and speaking are not included yet.",
+  "resultsNote": "Writing and speaking are not included yet.",
   "reviewAnswers": "Review answers",
   "reviewTitle": "Review",
   "yourAnswer": "Your answer",

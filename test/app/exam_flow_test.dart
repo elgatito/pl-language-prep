@@ -7,8 +7,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pl_test_prep/app/exam_providers.dart';
 import 'package:pl_test_prep/app/exam_screen.dart';
+import 'package:pl_test_prep/app/listening_panel.dart';
+import 'package:pl_test_prep/app/practice_screen.dart';
 import 'package:pl_test_prep/app/levels.dart';
 import 'package:pl_test_prep/app/results_screen.dart';
+import 'package:path/path.dart' as p;
+import 'package:pl_test_prep/exam/listening_content.dart';
 import 'package:pl_test_prep/exam/result.dart';
 import 'package:pl_test_prep/exam/session.dart';
 import 'package:pl_test_prep/exam/spec.dart';
@@ -18,6 +22,21 @@ import 'package:pl_test_prep/storage/profile_store.dart';
 import 'package:pl_test_prep/storage/providers.dart';
 
 import '../exam/fixture.dart';
+
+/// Records what the exam would play instead of using the audio plugin.
+class _FakeOut implements ListeningOut {
+  final calls = <String>[];
+
+  @override
+  Future<void> play(String path, Duration from) async =>
+      calls.add('${p.basename(path)}@${from.inSeconds}');
+
+  @override
+  Future<void> stop() async => calls.add('stop');
+
+  @override
+  void dispose() {}
+}
 
 void main() {
   late Directory root;
@@ -38,11 +57,21 @@ void main() {
     await Future<void>.delayed(Duration.zero);
   });
 
-  Future<void> prepare(WidgetTester tester) => tester.runAsync(() async {
+  Future<void> prepare(
+    WidgetTester tester, {
+    ListeningContent? listening,
+    bool audioFiles = true,
+  }) => tester.runAsync(() async {
     profileId = await store.create(name: 'Anna', nativeLang: 'en');
     await store.setActive(profileId);
     db = await store.open(profileId);
-    await insertFixtureTest(db);
+    await insertFixtureTest(db, listening: listening);
+    if (listening != null && audioFiles) {
+      await writeFixtureAudio(
+        Directory(p.join(store.profileDir(profileId).path, 'media')),
+        listening,
+      );
+    }
   });
 
   // Real file IO does not progress under the fake clock.
@@ -299,5 +328,172 @@ void main() {
       });
     });
     await close(tester);
+  });
+
+  testWidgets('listening cannot start before its audio is rendered', (
+    tester,
+  ) async {
+    await prepare(
+      tester,
+      listening: fixtureListening(rendered: false),
+      audioFiles: false,
+    );
+    await show(tester, const PracticeScreen());
+    expect(find.text('Prepare audio'), findsOneWidget);
+
+    await tester.tap(find.text('Start test'));
+    await settle(tester);
+    bool enabled(String title) => tester
+        .widget<ListTile>(
+          find.ancestor(of: find.text(title), matching: find.byType(ListTile)),
+        )
+        .enabled;
+    expect(enabled('Full written exam'), isFalse);
+    expect(enabled('Rozumienie ze słuchu'), isFalse);
+    expect(enabled('Rozumienie tekstów pisanych'), isTrue);
+    await tester.tapAt(const Offset(5, 5)); // dismiss
+    await settle(tester);
+
+    await tester.runAsync(() async {
+      final test = await db.select(db.test).getSingle();
+      final spec = ExamSpec.fromJson(
+        jsonDecode(File('assets/specs/b1.json').readAsStringSync()) as Json,
+      );
+      expect(startAttempt(db, test, spec, null), throwsStateError);
+      expect(startAttempt(db, test, spec, 'listening'), throwsStateError);
+      await startAttempt(db, test, spec, 'reading');
+    });
+
+    // The offline voices are not installed: say so, and offer the way out.
+    await tester.tap(find.text('Prepare audio'));
+    await settle(tester);
+    expect(find.text('Audio needs the offline voices'), findsOneWidget);
+    expect(find.text('Speech test'), findsOneWidget);
+    await close(tester);
+  });
+
+  group('listening follows the schedule from the module start', () {
+    final listening = fixtureListening();
+    final listeningPlan = [
+      ModulePlan('listening', 30),
+      ModulePlan('reading', 40),
+      ModulePlan('grammar', 45),
+    ];
+    // Task 1 (plays once): read-ahead 0-30 s, example 30-42, pause, item 52-64.
+    void atSec(int s) =>
+        now = DateTime.utc(2026, 3, 2, 9).add(Duration(seconds: s));
+
+    Future<_FakeOut> run(WidgetTester tester, int seconds) async {
+      await prepare(tester, listening: listening);
+      await tester.runAsync(
+        () => insertAttempt(db, 'a1', start(listeningPlan)),
+      );
+      atSec(seconds);
+      final out = _FakeOut();
+      await show(
+        tester,
+        ExamScreen(attemptId: 'a1', now: () => now),
+        overrides: [listeningOutProvider.overrideWithValue(out)],
+      );
+      return out;
+    }
+
+    testWidgets('resume mid read-ahead: countdown, nothing playing', (
+      tester,
+    ) async {
+      final out = await run(tester, 12);
+      expect(
+        find.text('Zadanie 1 · Czas na zapoznanie się z zadaniem'),
+        findsOneWidget,
+      );
+      expect(find.text('0:18'), findsOneWidget);
+      expect(out.calls, ['stop']);
+      await close(tester);
+    });
+
+    testWidgets('resume mid play: seeks into the recording, then moves on', (
+      tester,
+    ) async {
+      final out = await run(tester, 35);
+      expect(find.text('Zadanie 1 · Odtwarzanie 1/1'), findsOneWidget);
+      expect(out.calls, ['s_ex.wav@5']);
+      // 42 s: the pause; 53 s: the item's recording from its start.
+      atSec(43);
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.text('Zadanie 1 · Przerwa'), findsOneWidget);
+      atSec(53);
+      await tester.pump(const Duration(seconds: 1));
+      expect(out.calls, ['s_ex.wav@5', 'stop', 's_1.wav@1']);
+      // Answering is allowed while it plays.
+      await tester.tap(find.text('A. dla ogłoszenia').last);
+      await tester.pump();
+      await close(tester);
+    });
+
+    testWidgets('resume after the last recording: end of recordings', (
+      tester,
+    ) async {
+      final out = await run(tester, 600);
+      expect(find.text('Koniec nagrań'), findsOneWidget);
+      expect(out.calls, ['stop']);
+      expect(find.text('Zakończ moduł'), findsOneWidget);
+      await close(tester);
+    });
+
+    testWidgets('full exam: listening, break, reading, break, grammar', (
+      tester,
+    ) async {
+      await prepare(tester, listening: listening);
+      await tester.runAsync(
+        () => insertAttempt(db, 'a1', start(listeningPlan)),
+      );
+      final out = _FakeOut();
+      await show(
+        tester,
+        ExamScreen(attemptId: 'a1', now: () => now),
+        overrides: [listeningOutProvider.overrideWithValue(out)],
+      );
+      expect(find.text('Rozumienie ze słuchu'), findsOneWidget);
+      expect(find.text('30:00'), findsOneWidget);
+      expect(find.text('PRZYKŁAD'), findsNWidgets(5));
+      // Placeholder cards for the illustrations: letter and description.
+      expect(find.text('K'), findsOneWidget);
+      expect(find.text('Studenci uczą się w bibliotece.'), findsOneWidget);
+
+      await tester.tap(find.text('A. dla ogłoszenia').last); // right
+      await pick(tester, 3, 'F'); // images item 2, right
+      await tick(tester, 1);
+      await tester.runAsync(() async {
+        final row = await db.select(db.attempt).getSingle();
+        expect((jsonDecode(row.stateJson) as Map)['answers'], {
+          'listening/0/0': '0',
+          'listening/4/1': '5',
+        });
+      });
+
+      for (final next in [
+        'Rozumienie tekstów pisanych',
+        'Poprawność gramatyczna',
+      ]) {
+        await tester.tap(find.text('Zakończ moduł'));
+        await tester.pump(const Duration(milliseconds: 400));
+        await tester.tap(find.text('Finish'));
+        await settle(tester);
+        expect(find.text('Przerwa'), findsOneWidget);
+        expect(find.text(next), findsOneWidget);
+        await tester.tap(find.text('Rozpocznij następny moduł teraz'));
+        await settle(tester);
+      }
+      await tester.tap(find.text('Zakończ moduł'));
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.tap(find.text('Finish'));
+      await settle(tester);
+
+      expect(find.text('Results'), findsOneWidget);
+      expect(find.text('Rozumienie ze słuchu'), findsOneWidget);
+      // 1 of 7.5: 0.5 for the mc_situation item, 0.5 for the picture.
+      expect(find.text('1 / 7.5'), findsOneWidget);
+      await close(tester);
+    });
   });
 }

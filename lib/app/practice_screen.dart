@@ -25,7 +25,13 @@ Future<String> startAttempt(
   String? moduleId,
 ) async {
   final content = WrittenContent.fromJson(jsonDecode(test.contentJson) as Json);
-  // Spec order, only modules the content has (listening/writing come later).
+  final l = listeningOf(test.contentJson);
+  if (l != null &&
+      !listeningRendered(l) &&
+      (moduleId == null || moduleId == 'listening')) {
+    throw StateError('listening audio is not rendered');
+  }
+  // Spec order, only modules the content has (writing comes later).
   final plan = [
     for (final m in spec.written.modules)
       if (content.modules.any((c) => c.id == m.id) &&
@@ -155,6 +161,11 @@ class _TestCard extends ConsumerWidget {
       }
       if (m > 0 && s / m > best) best = s / m;
     }
+    final listening = test.status == 'ready'
+        ? listeningOf(test.contentJson)
+        : null;
+    final audioReady = listening == null || listeningRendered(listening);
+    final prep = ref.watch(audioPrepProvider)[test.id];
     final open = attempts.where((a) => a.finishedAt == null).firstOrNull;
     // A 'generating' row nobody is working on (app was killed) is stale.
     final stale = test.status == 'generating' && !generating;
@@ -200,6 +211,43 @@ class _TestCard extends ConsumerWidget {
             ),
           ),
         if (best >= 0) Text(l10n.bestScore((best * 100).round().toString())),
+        if (!audioReady)
+          if (prep?.isLoading ?? false)
+            Row(
+              children: [
+                const SizedBox.square(
+                  dimension: 16,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                ),
+                const SizedBox(width: 8),
+                Text(l10n.audioPreparing),
+              ],
+            )
+          else ...[
+            if (prep?.hasError ?? false)
+              Text(
+                prep!.error is AudioNeedsVoices
+                    ? l10n.audioNeedsVoices
+                    : l10n.audioFailed('${prep.error}'),
+                style: TextStyle(color: scheme.error),
+              ),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                if (prep?.error is AudioNeedsVoices)
+                  OutlinedButton(
+                    onPressed: () => context.push('/speech-test'),
+                    child: Text(l10n.speechTest),
+                  ),
+                OutlinedButton(
+                  onPressed: () =>
+                      ref.read(audioPrepProvider.notifier).prepare(test.id),
+                  child: Text(l10n.audioPrepare),
+                ),
+              ],
+            ),
+          ],
         if (test.status == 'ready')
           Wrap(
             spacing: 8,
@@ -230,6 +278,10 @@ class _TestCard extends ConsumerWidget {
       for (final m in spec.written.modules)
         if (content.modules.any((c) => c.id == m.id)) m,
     ];
+    // Without its recordings the listening module cannot run, so neither can
+    // the full exam; reading and grammar practice still can.
+    final l = listeningOf(test.contentJson);
+    final noAudio = l != null && !listeningRendered(l);
     if (!context.mounted) return;
     final pick = await showDialog<String>(
       context: context,
@@ -239,16 +291,24 @@ class _TestCard extends ConsumerWidget {
           ListTile(
             title: Text(l10n.fullWrittenExam),
             subtitle: Text(
-              l10n.fullExamHint('${modules.fold(0, (s, m) => s + m.minutes!)}'),
+              noAudio
+                  ? l10n.audioNotReady
+                  : l10n.fullExamHint(
+                      '${modules.fold(0, (s, m) => s + m.minutes!)}',
+                    ),
             ),
+            enabled: !noAudio,
             onTap: () => Navigator.pop(c, ''),
           ),
           const Divider(),
           for (final m in modules)
             ListTile(
+              enabled: !(noAudio && m.id == 'listening'),
               title: Text(moduleName(m.id)),
               subtitle: Text(
-                '${l10n.modeSection} · ${l10n.minutesShort('${m.minutes}')}',
+                noAudio && m.id == 'listening'
+                    ? l10n.audioNotReady
+                    : '${l10n.modeSection} · ${l10n.minutesShort('${m.minutes}')}',
               ),
               onTap: () => Navigator.pop(c, m.id),
             ),

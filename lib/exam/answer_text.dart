@@ -5,12 +5,20 @@ import 'content.dart';
 
 String letter(int i) => String.fromCharCode(65 + i);
 
-const _byOption = {'mc', 'choose_form', 'lexical_choice'};
-const _byBox = {'matching', 'insert_fragments'};
+const _byOption = {
+  'mc',
+  'choose_form',
+  'lexical_choice',
+  'mc_situation',
+  'mc_dialogue',
+};
+const _byBox = {'matching', 'insert_fragments', 'match_columns'};
 
 /// [value] as the user sees it: "B. text" for index answers, else as typed.
 String answerText(TaskContent t, Item item, String value) {
   final i = int.tryParse(value);
+  // The illustrations are named by their letter only.
+  if (t.type == 'match_images' && i != null) return letter(i);
   final pool = _byOption.contains(t.type)
       ? item.options
       : _byBox.contains(t.type)

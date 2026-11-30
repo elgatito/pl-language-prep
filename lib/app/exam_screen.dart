@@ -1,16 +1,22 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Step;
+import 'package:path/path.dart' as p;
 
+import '../exam/listening_schedule.dart';
 import '../exam/result.dart';
 import '../exam/session.dart';
 import '../l10n/app_localizations.dart';
+import '../speech/listening_audio.dart';
 import '../storage/database.dart';
+import '../storage/providers.dart';
 import 'exam_providers.dart';
 import 'layout.dart';
+import 'listening_panel.dart';
 import 'results_screen.dart';
 import 'task_view.dart';
 
@@ -35,6 +41,8 @@ class _ExamScreenState extends ConsumerState<ExamScreen> {
   ProfileDatabase? _db;
   ExamSession? _session;
   Timer? _ticker, _debounce;
+  Directory? _media; // the profile's media folder (recordings, images)
+  List<Step> _steps = const []; // the listening schedule, if the paper has one
 
   @override
   void initState() {
@@ -48,6 +56,33 @@ class _ExamScreenState extends ConsumerState<ExamScreen> {
     ref.listenManual(attemptBundleProvider(widget.attemptId), (_, _) {});
     final b = await ref.read(attemptBundleProvider(widget.attemptId).future);
     _db = await ref.read(activeDbProvider.future);
+    final id = await ref.read(activeIdProvider.future);
+    _media = Directory(
+      p.join(ref.read(profileStoreProvider).profileDir(id!).path, 'media'),
+    );
+    final l = b.listening;
+    if (l != null) {
+      final paths = {
+        for (final t in l.tasks)
+          for (final r in [
+            t.recording,
+            t.example.recording,
+            ...t.items.map((i) => i.recording),
+          ])
+            if (r.path != null) r.path!,
+      };
+      final lengths = {
+        for (final (i, bytes) in (await Future.wait([
+          for (final f in paths) File(p.join(_media!.path, f)).readAsBytes(),
+        ])).indexed)
+          paths.elementAt(i): decodeWav(bytes).duration,
+      };
+      _steps = listeningSchedule(
+        b.spec.written.modules.firstWhere((m) => m.id == 'listening'),
+        l,
+        (r) => lengths[r.path]!,
+      );
+    }
     if (!mounted) return;
     final s = ExamSession.fromJson(
       jsonDecode(b.attempt.stateJson) as Map<String, dynamic>,
@@ -173,6 +208,26 @@ class _ExamScreenState extends ConsumerState<ExamScreen> {
         color: urgent ? theme.colorScheme.error : null,
       ),
     );
+    // Listening follows its schedule from the module start, so a restart
+    // lands on the same step.
+    final listening = s.moduleId == 'listening' && s.phase == Phase.module;
+    final pos = listening
+        ? schedulePosition(
+            _steps,
+            widget.now().difference(
+              s.deadline!.subtract(
+                Duration(
+                  minutes: s.plan
+                      .firstWhere((m) => m.id == 'listening')
+                      .minutes,
+                ),
+              ),
+            ),
+          )
+        : null;
+    final playing = pos != null && pos.index < _steps.length
+        ? _steps[pos.index]
+        : null;
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) async {
@@ -232,6 +287,13 @@ class _ExamScreenState extends ConsumerState<ExamScreen> {
                         ],
                       ),
                     ),
+                    if (pos != null)
+                      ListeningPanel(
+                        steps: _steps,
+                        index: pos.index,
+                        offset: pos.offset,
+                        pathOf: (r) => p.join(_media!.path, r),
+                      ),
                     Expanded(
                       child: PageBody(
                         key: ValueKey(s.moduleId),
@@ -247,6 +309,13 @@ class _ExamScreenState extends ConsumerState<ExamScreen> {
                               task: t,
                               answers: s.answers,
                               onAnswer: _answer,
+                              listening: listening
+                                  ? _bundle!.listening!.tasks[i]
+                                  : null,
+                              mediaDir: _media,
+                              activeItem: playing?.task == i
+                                  ? playing!.item
+                                  : null,
                             ),
                         ],
                       ),

@@ -13,8 +13,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:pl_test_prep/app/create_profile_screen.dart';
 import 'package:pl_test_prep/app/exam_providers.dart';
 import 'package:pl_test_prep/app/exam_screen.dart';
+import 'package:pl_test_prep/app/listening_panel.dart';
 import 'package:pl_test_prep/app/practice_screen.dart';
 import 'package:pl_test_prep/app/results_screen.dart';
+import 'package:path/path.dart' as p;
 import 'package:pl_test_prep/exam/content.dart';
 import 'package:pl_test_prep/exam/result.dart';
 import 'package:pl_test_prep/exam/session.dart';
@@ -61,6 +63,24 @@ class _Running extends GenerationNotifier {
   AsyncValue<void> build() => const AsyncLoading();
 }
 
+// Practice list: one test preparing its audio, one waiting for the voices.
+class _Preparing extends AudioPrepNotifier {
+  @override
+  Map<String, AsyncValue<void>> build() => {
+    't2': const AsyncLoading(),
+    't5': AsyncError(AudioNeedsVoices(), StackTrace.empty),
+  };
+}
+
+class _NoSound implements ListeningOut {
+  @override
+  Future<void> play(String path, Duration from) async {}
+  @override
+  Future<void> stop() async {}
+  @override
+  void dispose() {}
+}
+
 // Exam screenshots run on this fixed clock; the attempt starts at 09:00.
 DateTime _t = DateTime.utc(2026, 3, 2, 9);
 DateTime _clock() => _t;
@@ -83,24 +103,44 @@ final _shotContent = WrittenContent([
 ]);
 
 /// Seeds the profile DB for a screen and returns nothing; see the cases below.
-Future<void> _seed(String screen, ProfileDatabase db) async {
-  await insertFixtureTest(db, content: _shotContent);
-  Future<void> extra(String id, String status, int day) => db
-      .into(db.test)
-      .insert(
-        TestCompanion.insert(
-          id: id,
-          source: 'generated',
-          level: 'B1',
-          specVersion: 1,
-          createdAt: DateTime(2026, 3, day),
-          status: status,
-          topicsJson: status == 'ready' ? '["Podróże","Sport"]' : '[]',
-          contentJson: status == 'ready'
-              ? jsonEncode(_shotContent.toJson())
-              : '{}',
-        ),
-      );
+Future<void> _seed(String screen, ProfileDatabase db, Directory media) async {
+  // Listening shots start at the top of the paper; the clock is set per shot.
+  final order = switch (screen) {
+    'exam-listening-play' => [1, 0, 2, 3, 4],
+    'exam-listening-images' => [4, 0, 1, 2, 3],
+    _ => [0, 1, 2, 3, 4],
+  };
+  final listening = screen.startsWith('exam-listening')
+      ? fixtureListening(order: order)
+      : screen == 'practice'
+      ? fixtureListening()
+      : null;
+  if (screen.startsWith('exam-listening')) {
+    await writeFixtureAudio(media, listening!);
+  }
+  await insertFixtureTest(db, content: _shotContent, listening: listening);
+  Future<void> extra(String id, String status, int day, {bool audio = true}) =>
+      db
+          .into(db.test)
+          .insert(
+            TestCompanion.insert(
+              id: id,
+              source: 'generated',
+              level: 'B1',
+              specVersion: 1,
+              createdAt: DateTime(2026, 3, day),
+              status: status,
+              topicsJson: status == 'ready' ? '["Podróże","Sport"]' : '[]',
+              contentJson: status == 'ready'
+                  ? jsonEncode({
+                      'modules': [
+                        fixtureListening(rendered: audio).toJson(),
+                        ..._shotContent.toJson()['modules'] as List,
+                      ],
+                    })
+                  : '{}',
+            ),
+          );
   final plan = [ModulePlan('reading', 40), ModulePlan('grammar', 45)];
   ExamSession start() {
     _at(0);
@@ -153,12 +193,34 @@ Future<void> _seed(String screen, ProfileDatabase db) async {
 
   switch (screen) {
     case 'practice':
-      await extra('t2', 'ready', 2);
+      await extra('t2', 'ready', 2, audio: false);
       await extra('t3', 'failed', 3);
       await extra('t4', 'generating', 4);
+      await extra('t5', 'ready', 5, audio: false);
       await attempt('a0', finished(), done: true);
       final s = start()..answer('reading/0/0', '1');
       await attempt('a1', s);
+    case 'exam-listening-read' ||
+        'exam-listening-play' ||
+        'exam-listening-images':
+      _at(0);
+      final s = ExamSession.start(
+        _clock,
+        plan: [
+          ModulePlan('listening', 30),
+          ModulePlan('reading', 40),
+          ModulePlan('grammar', 45),
+        ],
+        breakMinutes: 10,
+      );
+      await attempt('a1', s);
+      // Seconds into the recordings: the first read-ahead, or 2nd play of item 1.
+      _t = DateTime.utc(
+        2026,
+        3,
+        2,
+        9,
+      ).add(Duration(seconds: screen == 'exam-listening-read' ? 12 : 100));
     case 'home':
       await attempt('a0', finished(), done: true);
       await attempt('a1', start()..answer('reading/0/0', '1'));
@@ -189,6 +251,9 @@ Future<void> _seed(String screen, ProfileDatabase db) async {
 
 const _b1 = {
   'practice',
+  'exam-listening-read',
+  'exam-listening-play',
+  'exam-listening-images',
   'exam-reading',
   'exam-grammar',
   'break',
@@ -227,6 +292,9 @@ void main() {
     'create': const CreateProfileScreen(),
     'home': const HomeScreen(),
     'practice': const PracticeScreen(),
+    'exam-listening-read': ExamScreen(attemptId: 'a1', now: _clock),
+    'exam-listening-play': ExamScreen(attemptId: 'a1', now: _clock),
+    'exam-listening-images': ExamScreen(attemptId: 'a1', now: _clock),
     'exam-reading': ExamScreen(attemptId: 'a1', now: _clock),
     'exam-grammar': ExamScreen(attemptId: 'a1', now: _clock),
     'break': ExamScreen(attemptId: 'a1', now: _clock),
@@ -266,7 +334,11 @@ void main() {
                 key: apiKeyName(id, 'claude'),
                 value: 'k',
               );
-              await _seed(s.key, db);
+              await _seed(
+                s.key,
+                db,
+                Directory(p.join(store.profileDir(id).path, 'media')),
+              );
               await (db.update(db.profile)).write(
                 ProfileCompanion(
                   examDate: Value(DateTime.now().add(const Duration(days: 42))),
@@ -288,8 +360,11 @@ void main() {
               overrides: [
                 profileStoreProvider.overrideWithValue(store),
                 // A generation is running, so the 'generating' row is live.
-                if (s.key == 'practice')
+                if (s.key == 'practice') ...[
                   generationProvider.overrideWith(_Running.new),
+                  audioPrepProvider.overrideWith(_Preparing.new),
+                ],
+                listeningOutProvider.overrideWithValue(_NoSound()),
               ],
               child: RepaintBoundary(
                 key: key,

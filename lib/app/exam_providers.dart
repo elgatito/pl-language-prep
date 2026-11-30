@@ -1,14 +1,23 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
 
+import 'dart:io';
+
 import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:path/path.dart' as path;
 
 import '../ai/generation.dart';
 import '../ai/llm.dart';
 import '../exam/content.dart';
 import '../exam/generate_test.dart';
+import '../exam/listening_content.dart';
 import '../exam/spec.dart';
+import '../speech/listening_audio.dart';
+import '../speech/model_download.dart';
+import '../speech/models.dart';
+import '../speech/openai_tts.dart';
 import '../storage/database.dart';
 import '../storage/providers.dart';
 import 'levels.dart';
@@ -53,7 +62,7 @@ class GenerationNotifier extends Notifier<AsyncValue<void>> {
       final db = await ref.read(activeDbProvider.future);
       final spec = (await ref.read(specsProvider.future))[p.targetLevel]!;
       final key = await ref.read(apiKeyProvider((p.id, p.provider)).future);
-      await generateWrittenTest(
+      final id = await generateWrittenTest(
         db,
         spec,
         provider: p.provider,
@@ -63,6 +72,8 @@ class GenerationNotifier extends Notifier<AsyncValue<void>> {
         llm: ref.read(llmProvider),
       );
       state = const AsyncData(null);
+      // Not awaited: the card shows its own "Preparing audio…".
+      unawaited(ref.read(audioPrepProvider.notifier).prepare(id));
     } catch (e, st) {
       state = AsyncError(e, st);
     }
@@ -74,11 +85,85 @@ final generationProvider =
       GenerationNotifier.new,
     );
 
+/// The listening module of a test's contentJson; null if it has none.
+ListeningContent? listeningOf(String contentJson) {
+  final m = ((jsonDecode(contentJson) as Json)['modules'] as List).firstWhere(
+    (m) => m['id'] == 'listening',
+    orElse: () => null,
+  );
+  return m == null ? null : ListeningContent.fromJson(m as Json);
+}
+
+/// Every recording with a script has its audio file.
+bool listeningRendered(ListeningContent c) => [
+  for (final t in c.tasks)
+    for (final r in [
+      t.recording,
+      t.example.recording,
+      ...t.items.map((i) => i.recording),
+    ])
+      if (r.segments.isNotEmpty) r,
+].every((r) => r.path != null);
+
+class AudioNeedsVoices implements Exception {}
+
+/// shortcut: OpenAI announced the shutdown of this model for 2027-01-06;
+/// it should become a setting (and move to a successor) before then.
+const openAiTtsModel = 'gpt-4o-mini-tts';
+
+/// Listening audio rendering per test id: loading while it runs, an error
+/// afterwards if it failed; a finished test has no entry. In the app-wide
+/// container, so it keeps going while the user navigates.
+class AudioPrepNotifier extends Notifier<Map<String, AsyncValue<void>>> {
+  @override
+  Map<String, AsyncValue<void>> build() => {};
+
+  Future<void> prepare(String testId) async {
+    if (state[testId]?.isLoading ?? false) return;
+    state = {...state, testId: const AsyncLoading()};
+    try {
+      final store = ref.read(profileStoreProvider);
+      final prof = ref.read(activeProfileProvider).value!;
+      final db = await ref.read(activeDbProvider.future);
+      final Renderer render;
+      if (prof.speechBackend == 'openai') {
+        final key = await ref.read(apiKeyProvider((prof.id, 'openai')).future);
+        if (key == null || key.isEmpty) throw StateError('no OpenAI key');
+        render = openAiRenderer(apiKey: key, model: openAiTtsModel);
+      } else {
+        final models = Directory(path.join(store.root.path, 'models'));
+        final voices = {
+          for (final v in offlineVoices.values.expand((v) => v)) v.id,
+        };
+        if (!voices.every((id) => isModelInstalled(models, modelById(id)))) {
+          throw AudioNeedsVoices();
+        }
+        render = offlineRenderer(models);
+      }
+      await renderTestListening(
+        db,
+        testId,
+        mediaDir: Directory(path.join(store.profileDir(prof.id).path, 'media')),
+        render: render,
+      );
+      state = {...state}..remove(testId);
+    } catch (e, st) {
+      state = {...state, testId: AsyncError(e, st)};
+    }
+  }
+}
+
+final audioPrepProvider =
+    NotifierProvider<AudioPrepNotifier, Map<String, AsyncValue<void>>>(
+      AudioPrepNotifier.new,
+    );
+
 /// An attempt with the content and spec it was taken on.
 class AttemptBundle {
-  AttemptBundle(this.attempt, this.content, this.spec);
+  AttemptBundle(this.attempt, this.content, this.spec, this.listening);
   final AttemptData attempt;
   final WrittenContent content;
+  final ListeningContent? listening; // recordings, images; null if none
   final ExamSpec spec;
 
   Json? get result => attempt.resultJson == null
@@ -102,5 +187,6 @@ final attemptBundleProvider = FutureProvider.autoDispose
         a,
         WrittenContent.fromJson(jsonDecode(t.contentJson) as Json),
         specs[t.level]!,
+        listeningOf(t.contentJson),
       );
     });

@@ -88,6 +88,18 @@
   "noTests": "Brak testów. Wygeneruj pierwszy.",
   "testGenerating": "Generowanie…",
   "testFailed": "Generowanie nie powiodło się",
+  "audioPreparing": "Przygotowywanie nagrań…",
+  "audioNeedsVoices": "Nagrania wymagają głosów offline",
+  "audioPrepare": "Przygotuj nagrania",
+  "audioFailed": "Nie udało się przygotować nagrań: {error}",
+  "@audioFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "audioNotReady": "Najpierw przygotuj nagrania",
   "bestScore": "Najlepszy wynik: {percent}%",
   "resume": "Wznów",
   "startTest": "Rozpocznij test",
@@ -110,7 +122,7 @@
   "passed": "Zaliczono",
   "notPassed": "Niezaliczono",
   "pointsMissing": "Brakuje {points} pkt",
-  "resultsNote": "Słuchanie, pisanie i mówienie nie są jeszcze uwzględnione.",
+  "resultsNote": "Pisanie i mówienie nie są jeszcze uwzględnione.",
   "reviewAnswers": "Przejrzyj odpowiedzi",
   "reviewTitle": "Przegląd",
   "yourAnswer": "Twoja odpowiedź",

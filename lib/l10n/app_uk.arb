@@ -88,6 +88,18 @@
   "noTests": "Тестів ще немає. Згенеруйте перший.",
   "testGenerating": "Генерація…",
   "testFailed": "Не вдалося згенерувати",
+  "audioPreparing": "Підготовка аудіо…",
+  "audioNeedsVoices": "Для аудіо потрібні офлайн-голоси",
+  "audioPrepare": "Підготувати аудіо",
+  "audioFailed": "Не вдалося підготувати аудіо: {error}",
+  "@audioFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "audioNotReady": "Спочатку підготуйте аудіо",
   "bestScore": "Найкращий результат: {percent}%",
   "resume": "Продовжити",
   "startTest": "Почати тест",
@@ -110,7 +122,7 @@
   "passed": "Зараховано",
   "notPassed": "Не зараховано",
   "pointsMissing": "Не вистачає {points} балів",
-  "resultsNote": "Аудіювання, письмо та говоріння поки не враховано.",
+  "resultsNote": "Письмо та говоріння поки не враховано.",
   "reviewAnswers": "Переглянути відповіді",
   "reviewTitle": "Перегляд",
   "yourAnswer": "Ваша відповідь",

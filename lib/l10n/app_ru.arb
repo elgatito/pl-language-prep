@@ -88,6 +88,18 @@
   "noTests": "Тестов пока нет. Сгенерируйте первый.",
   "testGenerating": "Генерация…",
   "testFailed": "Не удалось сгенерировать",
+  "audioPreparing": "Подготовка аудио…",
+  "audioNeedsVoices": "Для аудио нужны офлайн-голоса",
+  "audioPrepare": "Подготовить аудио",
+  "audioFailed": "Не удалось подготовить аудио: {error}",
+  "@audioFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "audioNotReady": "Сначала подготовьте аудио",
   "bestScore": "Лучший результат: {percent}%",
   "resume": "Продолжить",
   "startTest": "Начать тест",
@@ -110,7 +122,7 @@
   "passed": "Зачтено",
   "notPassed": "Не зачтено",
   "pointsMissing": "Не хватает {points} баллов",
-  "resultsNote": "Аудирование, письмо и говорение пока не учтены.",
+  "resultsNote": "Письмо и говорение пока не учтены.",
   "reviewAnswers": "Просмотреть ответы",
   "reviewTitle": "Просмотр",
   "yourAnswer": "Ваш ответ",
