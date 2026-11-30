@@ -75,7 +75,7 @@ Every task starts with a worked example (PRZYKŁAD), and a generated test does t
 | II | 8 short dialogues → a)/b)/c) "Z tego dialogu dowiadujemy się, że…" | 2 | 8 × 1 = 8 |
 | III | an informational text (e.g. a radio report) → TAK/NIE | 2 | 5 × 1 = 5 |
 | IV | a text (e.g. a guide about a town) → match column I to column II | 2 | 5 × 1 = 5 |
-| V | several short texts → match each text number to an **illustration** (A–H) | 2 | 10 × 0.5 = 5 |
+| V | several short texts → match each text to an **illustration** (A–K: 10 items + 1 for the example, one-to-one) | 2 | 10 × 0.5 = 5 |
 
 **Reading** (5 tasks, 40 min, 30 pts):
 
@@ -244,7 +244,7 @@ These are the checklist for the audio-based pronunciation assessment, and for it
 - The scripts are rendered to audio **once** on the device, with distinct voices per speaker, and cached as files. For a generated test, this happens at generation time. For a bundled test, it happens when the test is first opened, because bundled tests ship as text only to keep the app small.
 - On-device rendering uses the user's speech backend: offline Polish voices by default, or OpenAI TTS if the user has a key and chooses it.
 - Playback follows the exam scheme: reading time before each recording, the number of plays set per task (B1: task I once, the others twice), pauses between plays and tasks. The user cannot seek or replay.
-- Picture-matching tasks (B1 listening V: 8 illustrations A–H) get their illustrations from the same image pipeline as the oral photos (F6): generated, or picked from the pack by tag.
+- Picture-matching tasks (B1 listening V: 11 illustrations A–K) get their illustrations from the same image pipeline as the oral photos (F6): generated, or picked from the pack by tag.
 
 ### F4 Reading & grammar
 - Auto-scored against the answer key.
