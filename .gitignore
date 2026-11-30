@@ -43,3 +43,6 @@ lib/l10n/app_localizations*.dart
 
 # Claude Code agent worktrees
 .claude/
+
+# Kotlin compiler caches (Gradle)
+android/.kotlin/
