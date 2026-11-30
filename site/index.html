@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PL Test Preparation</title>
+<meta name="description" content="Free, open-source exam simulator for the Polish state certificate exam (B1/B2).">
+<style>
+:root{--bg:#fafaf7;--fg:#1c1b1a;--muted:#5b5853;--card:#fff;--line:#dcd8d0;--accent:#b3202f;--accent-fg:#fff;--link:#8c1522}
+@media (prefers-color-scheme:dark){:root{--bg:#161514;--fg:#ece9e4;--muted:#a9a49c;--card:#1f1e1c;--line:#3a3834;--accent:#e0505e;--accent-fg:#160a0b;--link:#ff8c97}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:1rem/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:46rem;margin:0 auto;padding:0 16px}
+a{color:var(--link)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+header{padding:48px 0 32px;border-bottom:1px solid var(--line)}
+h1{font-size:2rem;line-height:1.2;margin:0 0 8px}
+h2{font-size:1.4rem;margin:0 0 12px}
+h3{font-size:1.05rem;margin:20px 0 6px}
+section{padding:28px 0;border-bottom:1px solid var(--line)}
+.lead{font-size:1.15rem;color:var(--muted);margin:0 0 20px}
+.btn{display:inline-block;background:var(--accent);color:var(--accent-fg);font-weight:600;text-decoration:none;padding:12px 20px;border-radius:8px;margin:0 8px 8px 0}
+.btn.alt{background:transparent;color:var(--link);border:2px solid var(--accent)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px;overflow-wrap:anywhere}
+.muted{color:var(--muted)}
+ul.assets{list-style:none;padding:0;margin:12px 0}
+ul.assets li{padding:6px 0;border-top:1px solid var(--line)}
+.notes{max-width:100%;overflow-x:auto}
+.notes img{max-width:100%;height:auto}
+code,pre{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9em}
+pre{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:10px;overflow-x:auto}
+footer{padding:24px 0 48px;color:var(--muted);font-size:.9rem}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>PL Test Preparation</h1>
+  <p class="lead">Practise for the Polish state certificate exam (B1/B2) with realistic timing, AI-generated tests and an AI examiner.</p>
+  <div id="cta"><a class="btn" href="https://github.com/elgatito/pl-language-prep/releases">Downloads</a></div>
+  <p class="muted">Free and open source. Early development: see <a href="#about">status</a>.</p>
+</div></header>
+
+<main class="wrap">
+<section id="latest" aria-labelledby="latest-h">
+  <h2 id="latest-h">Latest release</h2>
+  <div id="release" class="card" aria-live="polite">Loading…</div>
+</section>
+
+<section id="about" aria-labelledby="about-h">
+  <h2 id="about-h">About</h2>
+  <p>The app is being built to cover:</p>
+  <ul>
+    <li>Exam simulation with real timing and breaks</li>
+    <li>AI-generated tests in the style of the official exam</li>
+    <li>Handwriting scan grading for written tasks</li>
+    <li>An AI examiner for the speaking part</li>
+    <li>Offline Polish speech (text-to-speech and recognition)</li>
+    <li>Progress tracking</li>
+    <li>Several profiles, with export and import</li>
+    <li>Interface in English, Polish, Ukrainian, Belarusian and Russian</li>
+  </ul>
+  <p><strong>Status:</strong> early development. Phase 1 (app skeleton, profiles, speech test) is done. The exam modules come next; see the <a href="https://github.com/elgatito/pl-language-prep/blob/main/docs/PLAN.md">plan</a>.</p>
+</section>
+
+<section id="install" aria-labelledby="install-h">
+  <h2 id="install-h">Install</h2>
+  <h3>Android</h3>
+  <p>Download the <code>.apk</code>, open it, and allow installing from unknown sources for your browser or file manager when asked.</p>
+  <h3>Windows</h3>
+  <p>Unzip the archive and run <code>pl_test_prep.exe</code>. The app is not code-signed, so SmartScreen shows a warning: choose "More info", then "Run anyway".</p>
+  <h3>Linux</h3>
+  <p>Extract with <code>tar -xzf pl-test-prep-*-linux-x64.tar.gz</code> and run <code>bundle/pl_test_prep</code>. Needed on the system:</p>
+  <ul>
+    <li>GTK 3, libsecret (with a keyring such as GNOME Keyring or KWallet) and GStreamer</li>
+    <li><code>parecord</code> and <code>ffmpeg</code> for recording (PulseAudio, or PipeWire with <code>pipewire-pulse</code>)</li>
+    <li>An XDG desktop portal (<code>xdg-desktop-portal</code> plus a GTK or KDE backend) for file dialogs</li>
+  </ul>
+  <p>On Debian or Ubuntu: <code>sudo apt install libgtk-3-0 libsecret-1-0 gstreamer1.0-plugins-base gstreamer1.0-plugins-good pulseaudio-utils ffmpeg xdg-desktop-portal-gtk</code></p>
+</section>
+
+<section id="use" aria-labelledby="use-h">
+  <h2 id="use-h">How to use</h2>
+  <ol>
+    <li>Create a profile: name, native language, target level (B1 or B2) and, optionally, your exam date.</li>
+    <li>In Settings, add your own Claude or OpenAI API key and press "Test connection". Keys stay on your device.</li>
+    <li>Open the Speech test screen to download the offline Polish voices and Whisper, then try speaking and listening.</li>
+    <li>To move to another device, export your profile and import it there.</li>
+  </ol>
+</section>
+
+<section id="privacy" aria-labelledby="privacy-h">
+  <h2 id="privacy-h">Privacy</h2>
+  <p>Everything stays on your device. Content is sent only to the AI provider you choose, with your own key. There is no telemetry and no tracking, and this website loads no external scripts or fonts.</p>
+</section>
+
+<section id="license" aria-labelledby="license-h">
+  <h2 id="license-h">License and disclaimer</h2>
+  <p>Licensed under <a href="https://github.com/elgatito/pl-language-prep/blob/main/LICENSE">GPL-3.0</a>. <a href="https://github.com/elgatito/pl-language-prep">Source code on GitHub</a>.</p>
+  <p>This is an independent open-source project. It is not affiliated with or endorsed by the Państwowa Komisja ds. Poświadczania Znajomości Języka Polskiego jako Obcego, NAWA or certyfikatpolski.pl, and does not use their logos or styling.</p>
+</section>
+</main>
+
+<footer><div class="wrap">PL Test Preparation · <a href="https://github.com/elgatito/pl-language-prep">GitHub</a></div></footer>
+
+<script>
+(function () {
+  var repo = "elgatito/pl-language-prep";
+  var releasesUrl = "https://github.com/" + repo + "/releases";
+  var box = document.getElementById("release");
+  var cta = document.getElementById("cta");
+  var ua = navigator.userAgent;
+  var os = /Android/i.test(ua) ? "android" : /Windows/i.test(ua) ? "windows" : /Linux|X11/i.test(ua) ? "linux" : "";
+  var kinds = [
+    ["android", "Android", /-android\.apk$/],
+    ["windows", "Windows (x64)", /-windows-x64\.zip$/],
+    ["linux", "Linux (x64)", /-linux-x64\.tar\.gz$/]
+  ];
+
+  function el(tag, attrs, text) {
+    var e = document.createElement(tag);
+    for (var k in attrs || {}) e.setAttribute(k, attrs[k]);
+    if (text) e.textContent = text;
+    return e;
+  }
+  function size(n) {
+    return n >= 1048576 ? (n / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(n / 1024)) + " KB";
+  }
+  function fallback(msg) {
+    box.textContent = "";
+    box.appendChild(document.createTextNode(msg + " "));
+    box.appendChild(el("a", { href: releasesUrl }, "See all releases on GitHub"));
+    box.appendChild(document.createTextNode("."));
+  }
+
+  fetch("https://api.github.com/repos/" + repo + "/releases/latest", {
+    headers: { Accept: "application/vnd.github.html+json" }
+  }).then(function (r) {
+    if (r.status === 404) {
+      box.textContent = "No release yet. ";
+      box.appendChild(el("a", { href: "https://github.com/" + repo }, "See the source on GitHub"));
+      box.appendChild(document.createTextNode("."));
+      return null;
+    }
+    if (!r.ok) throw new Error(r.status);
+    return r.json();
+  }).then(function (rel) {
+    if (!rel) return;
+    var assets = rel.assets || [];
+    box.textContent = "";
+    var title = el("h3", null, (rel.name || rel.tag_name));
+    title.style.marginTop = "0";
+    box.appendChild(title);
+    var meta = rel.tag_name + " · " + new Date(rel.published_at).toLocaleDateString(undefined, { dateStyle: "medium" }) + (rel.prerelease ? " · pre-release" : "");
+    box.appendChild(el("p", { "class": "muted" }, meta));
+
+    var ul = el("ul", { "class": "assets" });
+    var primary = null;
+    assets.forEach(function (a) {
+      var label = a.name, kind = "";
+      kinds.forEach(function (k) { if (k[2].test(a.name)) { label = k[1]; kind = k[0]; } });
+      if (a.name === "SHA256SUMS.txt") label = "SHA256SUMS (checksums)";
+      if (kind && kind === os) primary = a;
+      var li = el("li");
+      li.appendChild(el("a", { href: a.browser_download_url }, label));
+      li.appendChild(el("span", { "class": "muted" }, " · " + a.name + " · " + size(a.size)));
+      ul.appendChild(li);
+    });
+    box.appendChild(ul);
+    box.appendChild(el("a", { href: releasesUrl }, "All releases"));
+
+    // Primary button: the visitor's OS, else every platform.
+    cta.textContent = "";
+    kinds.forEach(function (k) {
+      var a = assets.filter(function (x) { return k[2].test(x.name); })[0];
+      if (!a || (os && k[0] !== os)) return;
+      cta.appendChild(el("a", { "class": "btn", href: a.browser_download_url }, "Download for " + k[1]));
+    });
+    if (primary) cta.appendChild(el("a", { "class": "btn alt", href: "#latest" }, "Other platforms"));
+    else if (!cta.firstChild) cta.appendChild(el("a", { "class": "btn", href: releasesUrl }, "Downloads"));
+
+    if (rel.body_html) {
+      var notes = el("div", { "class": "notes" });
+      notes.appendChild(el("h3", null, "Release notes"));
+      var body = el("div");
+      body.innerHTML = rel.body_html; // GitHub-sanitized HTML
+      notes.appendChild(body);
+      box.appendChild(notes);
+    }
+  }).catch(function () {
+    fallback("Could not load the latest release (GitHub may be rate-limiting requests).");
+  });
+})();
+</script>
+</body>
+</html>
