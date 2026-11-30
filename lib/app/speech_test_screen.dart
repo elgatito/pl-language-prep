@@ -1,12 +1,13 @@
 import 'dart:io';
 
-import 'package:audioplayers/audioplayers.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:record/record.dart';
 
+import '../audio/audio.dart';
 import '../l10n/app_localizations.dart';
 import '../speech/model_download.dart';
 import '../speech/models.dart';
@@ -14,16 +15,15 @@ import '../speech/offline_speech.dart';
 import 'layout.dart';
 
 /// Developer spike screen: downloads models and times TTS / STT / pickers.
-class SpeechTestScreen extends StatefulWidget {
+class SpeechTestScreen extends ConsumerStatefulWidget {
   const SpeechTestScreen({super.key});
 
   @override
-  State<SpeechTestScreen> createState() => _SpeechTestScreenState();
+  ConsumerState<SpeechTestScreen> createState() => _SpeechTestScreenState();
 }
 
-class _SpeechTestScreenState extends State<SpeechTestScreen> {
+class _SpeechTestScreenState extends ConsumerState<SpeechTestScreen> {
   final _recorder = AudioRecorder();
-  final _player = AudioPlayer();
   final _text = TextEditingController(text: 'Dzień dobry, jak się Pan czuje?');
   final _progress = <String, double>{};
   Directory? _models;
@@ -52,7 +52,6 @@ class _SpeechTestScreenState extends State<SpeechTestScreen> {
   @override
   void dispose() {
     _recorder.dispose();
-    _player.dispose();
     _text.dispose();
     super.dispose();
   }
@@ -86,7 +85,7 @@ class _SpeechTestScreenState extends State<SpeechTestScreen> {
         File(p.join(_tmp!.path, 'tts.wav')),
       );
       setState(() => _synthMs = sw.elapsedMilliseconds);
-      await _player.play(DeviceFileSource(wav.path));
+      await ref.read(speakerProvider).play(wav.path);
     } catch (e) {
       if (mounted) _toast('$e');
     }
@@ -99,11 +98,7 @@ class _SpeechTestScreenState extends State<SpeechTestScreen> {
       if (!await _recorder.hasPermission()) return _toast(l10n.micDenied);
       // Whisper wants 16 kHz mono PCM16.
       await _recorder.start(
-        const RecordConfig(
-          encoder: AudioEncoder.wav,
-          sampleRate: 16000,
-          numChannels: 1,
-        ),
+        await ref.read(audioRouteProvider).recordConfig(),
         path: p.join(_tmp!.path, 'answer.wav'),
       );
       setState(() => _recording = true);

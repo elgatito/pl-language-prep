@@ -10,6 +10,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:pl_test_prep/audio/audio.dart';
+import 'package:pl_test_prep/storage/app_settings.dart';
 import 'package:pl_test_prep/app/about_screen.dart';
 import 'package:pl_test_prep/app/create_profile_screen.dart';
 import 'package:image/image.dart' as img;
@@ -893,6 +895,21 @@ const _b1 = {
   'examples',
 };
 
+class _Devices implements AudioBackend {
+  @override
+  bool get canChooseOutput => true;
+  @override
+  Future<List<AudioDevice>> inputs() async => const [
+    AudioDevice('1', 'Built-in Microphone'),
+    AudioDevice('2', 'USB Headset Microphone'),
+  ];
+  @override
+  Future<List<AudioDevice>> outputs() async => const [
+    AudioDevice('1', 'Built-in Speakers'),
+    AudioDevice('2', 'USB Headset'),
+  ];
+}
+
 void main() {
   final shoot = Platform.environment['SCREENSHOTS'] == '1';
   late Directory root;
@@ -906,9 +923,6 @@ void main() {
     // Plugins the Speech test screen creates; no platform side exists in tests.
     for (final c in [
       'com.llfbandit.record/messages',
-      'xyz.luan/audioplayers',
-      'xyz.luan/audioplayers.global',
-      'xyz.luan/audioplayers.global/events',
     ]) {
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
           .setMockMethodCallHandler(MethodChannel(c), (_) async => null);
@@ -1008,14 +1022,6 @@ void main() {
               );
             });
           }
-          if (name == 'speech') {
-            // audioplayers opens per-player event channels with no platform side here.
-            final old = FlutterError.onError;
-            FlutterError.onError = (d) {
-              if (d.exception is! MissingPluginException) old!(d);
-            };
-            addTearDown(() => FlutterError.onError = old);
-          }
           final key = GlobalKey();
           await tester.pumpWidget(
             ProviderScope(
@@ -1029,6 +1035,7 @@ void main() {
                   generationProvider.overrideWith(_Running.new),
                   audioPrepProvider.overrideWith(_Preparing.new),
                 ],
+                audioBackendProvider.overrideWithValue(_Devices()),
                 listeningOutProvider.overrideWithValue(_NoSound()),
                 oralAudioProvider.overrideWithValue(FakeOralAudio()),
               ],
@@ -1069,8 +1076,17 @@ void main() {
             'writing-feedback-text': 'Ваш текст',
             'writing-feedback-errors': 'Помилки',
             'oral-feedback-transcript': 'Запис розмови',
+            'settings': 'Звук',
           }[name];
           if (scrollTo != null) {
+            if (name == 'settings') {
+              // The list is lazy: the Audio card is not built until scrolled to.
+              await tester.scrollUntilVisible(
+                find.text(scrollTo),
+                200,
+                scrollable: find.byType(Scrollable).first,
+              );
+            }
             await Scrollable.ensureVisible(
               tester.element(find.textContaining(scrollTo).first),
               alignment: 0,

@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../ai/connection.dart';
+import 'audio_section.dart';
 import '../l10n/app_localizations.dart';
 import '../storage/database.dart';
 import '../storage/profile_store.dart';
@@ -152,6 +153,7 @@ class SettingsScreen extends ConsumerWidget {
               ),
             ],
           ),
+          const AudioSection(),
           SectionCard(
             title: l10n.sectionSpeech,
             children: [

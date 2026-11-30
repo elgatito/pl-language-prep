@@ -6,7 +6,6 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
@@ -14,6 +13,7 @@ import 'package:record/record.dart';
 
 import '../ai/examiner.dart' show TextCall;
 import '../ai/llm.dart';
+import '../audio/audio.dart';
 import '../exam/listening_content.dart' show Segment;
 import '../exam/oral_content.dart';
 import '../exam/oral_session.dart';
@@ -256,7 +256,6 @@ class DeviceAudio implements OralAudio {
   DeviceAudio(this._ref);
   final Ref _ref;
   final _rec = AudioRecorder();
-  final _player = AudioPlayer();
   Future<OralSpeechWorker>? _worker;
 
   // One worker per session: the voice and Whisper load once.
@@ -299,10 +298,7 @@ class DeviceAudio implements OralAudio {
     } else {
       await out.writeAsBytes(await (await _offline(c.models)).tts(text));
     }
-    final length = decodeWav(await out.readAsBytes()).duration;
-    final done = _player.onPlayerComplete.first;
-    await _player.play(DeviceFileSource(out.path));
-    await done.timeout(length + const Duration(seconds: 2), onTimeout: () {});
+    await _ref.read(speakerProvider).play(out.path, untilDone: true);
   }
 
   @override
@@ -310,11 +306,7 @@ class DeviceAudio implements OralAudio {
     if (!await _rec.hasPermission()) return false;
     await File(path).parent.create(recursive: true);
     await _rec.start(
-      const RecordConfig(
-        encoder: AudioEncoder.wav,
-        sampleRate: 16000,
-        numChannels: 1,
-      ),
+      await _ref.read(audioRouteProvider).recordConfig(),
       path: path,
     );
     return true;
@@ -324,7 +316,7 @@ class DeviceAudio implements OralAudio {
   Future<void> stopRecording() => _rec.stop();
 
   @override
-  Future<void> play(String path) => _player.play(DeviceFileSource(path));
+  Future<void> play(String path) => _ref.read(speakerProvider).play(path);
 
   @override
   Future<String> transcribe(File wav) async {
@@ -340,7 +332,6 @@ final oralAudioProvider = Provider<OralAudio>((ref) {
   ref.onDispose(() {
     a.close();
     a._rec.dispose();
-    a._player.dispose();
   });
   return a;
 });

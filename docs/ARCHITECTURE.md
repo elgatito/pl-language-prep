@@ -290,7 +290,7 @@ media/…
 
 ## 12. Key packages
 
-`material_ui` (Flutter 3.47+ replaces `flutter/material.dart`), `flutter_riverpod`, `go_router`, `drift` + `sqlite3_flutter_libs`, `flutter_secure_storage`, `http`, `record`, `audioplayers` (has built-in Android, Windows and Linux support; `just_audio` would need extra packages for desktop), `file_picker` (+ `image_picker` for the camera, Phase 4), `archive`, `crypto`, `sherpa_onnx`, `fl_chart`, `intl`, `path_provider`, `uuid`.
+`material_ui` (Flutter 3.47+ replaces `flutter/material.dart`), `flutter_riverpod`, `go_router`, `drift` + `sqlite3_flutter_libs`, `flutter_secure_storage`, `http`, `record`, `flutter_soloud` (MIT; plays local WAVs with seek on Android, Windows and Linux, and is the only candidate that can choose the output device on Windows and Linux; `audioplayers` cannot), `file_picker` (+ `image_picker` for the camera, Phase 4), `archive`, `crypto`, `sherpa_onnx`, `fl_chart`, `intl`, `path_provider`, `uuid`.
 
 **`sherpa_onnx` is pinned to 1.13.8.**
 - 2.x removed the bundled espeak-ng phonemizer, and Piper voices can't speak Polish without it.

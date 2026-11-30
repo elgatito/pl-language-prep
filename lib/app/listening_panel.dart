@@ -1,9 +1,9 @@
 import 'dart:async';
 
-import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart' hide Step;
 
+import '../audio/audio.dart';
 import '../exam/listening_schedule.dart';
 import 'task_view.dart';
 
@@ -16,27 +16,23 @@ abstract class ListeningOut {
 }
 
 class _PlayerOut implements ListeningOut {
-  AudioPlayer? _p;
-  AudioPlayer get _player => _p ??= AudioPlayer();
+  _PlayerOut(this._speaker);
+  final Speaker _speaker;
 
   @override
-  Future<void> play(String path, Duration from) => _player.play(
-    DeviceFileSource(path),
-    position: from > Duration.zero ? from : null,
-  );
+  Future<void> play(String path, Duration from) =>
+      _speaker.play(path, from: from);
 
   @override
-  Future<void> stop() => _p?.stop() ?? Future.value();
+  Future<void> stop() => _speaker.stop();
 
   @override
-  void dispose() => _p?.dispose();
+  void dispose() {}
 }
 
-final listeningOutProvider = Provider<ListeningOut>((ref) {
-  final out = _PlayerOut();
-  ref.onDispose(out.dispose);
-  return out;
-});
+final listeningOutProvider = Provider<ListeningOut>(
+  (ref) => _PlayerOut(ref.watch(speakerProvider)),
+);
 
 /// Shows the current schedule step and plays its recording. [index] and
 /// [offset] come from schedulePosition, so the panel only reacts to changes of
@@ -80,7 +76,7 @@ class _ListeningPanelState extends ConsumerState<ListeningPanel> {
     super.dispose();
   }
 
-  // shortcut: a recording resumed mid-play seeks via audioplayers' position; if
+  // shortcut: a recording resumed mid-play seeks via the engine; if
   // a platform fails to seek, that step stays silent and the next one plays.
   void _sync() {
     final i = widget.index;

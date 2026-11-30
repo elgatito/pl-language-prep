@@ -116,6 +116,22 @@
     }
   },
   "micDenied": "Microphone permission denied",
+  "sectionAudio": "Audio",
+  "microphone": "Microphone",
+  "speakerDevice": "Speaker / headset",
+  "systemDefault": "System default",
+  "testMicrophone": "Test microphone",
+  "testSpeaker": "Test speaker",
+  "recordingNow": "Recording for 3 seconds… speak now",
+  "audioTestFailed": "Audio test failed",
+  "deviceMissing": "Audio device \"{device}\" is not available. Using the system default.",
+  "@deviceMissing": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
   "pickImage": "Pick image",
   "welcome": "Welcome",
   "greeting": "Hello, {name}",
