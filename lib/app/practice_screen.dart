@@ -34,6 +34,7 @@ Future<String> startAttempt(
   ExamSpec spec,
   String? moduleId, {
   required Directory media,
+  bool exam = false, // the written day of a full exam
 }) async {
   final content = WrittenContent.fromJson(jsonDecode(test.contentJson) as Json);
   final l = listeningOf(test.contentJson);
@@ -58,7 +59,11 @@ Future<String> startAttempt(
         AttemptCompanion.insert(
           id: id,
           testId: test.id,
-          mode: moduleId == null ? 'full_written' : 'section',
+          mode: moduleId != null
+              ? 'section'
+              : exam
+              ? 'full_exam'
+              : 'full_written',
           moduleId: Value(moduleId),
           startedAt: DateTime.now(),
           stateJson: jsonEncode(session.toJson()),
@@ -324,6 +329,7 @@ class _TestCard extends ConsumerWidget {
       jsonDecode(test.contentJson) as Json,
     );
     final modules = presentModules(spec, content);
+    final hasOral = oralOf(test.contentJson) != null;
     // Without its recordings the listening module cannot run, so neither can
     // the full exam; reading and grammar practice still can.
     final l = listeningOf(test.contentJson);
@@ -346,6 +352,15 @@ class _TestCard extends ConsumerWidget {
             enabled: !noAudio,
             onTap: () => Navigator.pop(c, ''),
           ),
+          if (hasOral)
+            ListTile(
+              title: Text(l10n.fullExamOption),
+              subtitle: Text(
+                noAudio ? l10n.audioNotReady : l10n.fullExamOptionHint,
+              ),
+              enabled: !noAudio,
+              onTap: () => Navigator.pop(c, 'exam'),
+            ),
           const Divider(),
           for (final m in modules)
             ListTile(
@@ -367,8 +382,9 @@ class _TestCard extends ConsumerWidget {
       db,
       test,
       spec,
-      pick.isEmpty ? null : pick,
+      pick.isEmpty || pick == 'exam' ? null : pick,
       media: _media(ref),
+      exam: pick == 'exam',
     );
     if (context.mounted) context.push('/exam/$id');
   }

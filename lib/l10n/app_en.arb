@@ -140,7 +140,6 @@
   "examPassed": "Exam date has passed",
   "practiceBlurb": "Full written exam and section practice, with the real timers and scoring",
   "openPractice": "Open practice",
-  "recentAttempts": "Recent attempts",
   "modeFull": "Full exam",
   "modeSection": "Section practice",
   "inProgress": "In progress",
@@ -375,5 +374,39 @@
   "playRecording": "Play recording",
   "examinerLabel": "Examiner",
   "youLabel": "You",
-  "oralLeaveBody": "The clock keeps running while you are away. The exam resumes where the time says."
+  "oralLeaveBody": "The clock keeps running while you are away. The exam resumes where the time says.",
+  "fullExamOption": "Full exam (written + oral)",
+  "fullExamOptionHint": "Day 1: the written part now. Day 2: the oral part, started from the result page.",
+  "examResultTitle": "Exam result",
+  "examPending": "Result pending",
+  "oralNotTaken": "Oral part not taken yet",
+  "takeOral": "Take the oral part",
+  "reportWrongKey": "Report a wrong answer key",
+  "withdrawReport": "Withdraw report",
+  "disputedBadge": "Disputed",
+  "disputedNote": "Excluded from your score.",
+  "progressTitle": "Progress",
+  "noDataYet": "No attempts yet",
+  "weakSpotsTitle": "Weak spots",
+  "weakSpotsNone": "No weak spots so far.",
+  "practiseThis": "Practise this",
+  "weakSpotAvg": "Last 3 average: {percent}%",
+  "@weakSpotAvg": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "readinessTitle": "Readiness",
+  "readinessReady": "Ready",
+  "readinessBorderline": "Borderline",
+  "readinessNotReady": "Not ready",
+  "readinessNoData": "No data",
+  "readinessOverallReady": "On track: every section is above its threshold with a margin.",
+  "readinessOverallBorderline": "Close: some sections are only just above the threshold.",
+  "readinessOverallNotReady": "Not there yet: work on the sections marked red.",
+  "readinessOverallNoData": "Take a few tests to see how ready you are.",
+  "historyTitle": "History",
+  "noPracticeTest": "No ready test to practise with."
 }

@@ -8,6 +8,8 @@ import 'package:material_ui/material_ui.dart';
 import '../ai/explain.dart';
 import '../exam/answer_text.dart';
 import '../exam/content.dart';
+import '../exam/exam_result.dart';
+import '../exam/spec.dart' show Json;
 import '../exam/result.dart';
 import '../exam/scoring.dart';
 import '../l10n/app_localizations.dart';
@@ -38,11 +40,28 @@ class ResultsScreen extends ConsumerWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final threshold = b.spec.written.threshold;
+    // A full exam is judged together with its oral attempt (day 2).
+    final oralAttempt = b.attempt.mode == 'full_exam'
+        ? ref.watch(linkedOralProvider(attemptId))
+        : null;
+    final exam = b.attempt.mode == 'full_exam'
+        ? combineExam(
+            b.spec,
+            result,
+            oralAttempt?.resultJson == null
+                ? null
+                : jsonDecode(oralAttempt!.resultJson!) as Json,
+          )
+        : null;
+    final oralPending = exam?.pending.where((p) => p.id == 'speaking');
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.resultsTitle)),
+      appBar: AppBar(
+        title: Text(exam == null ? l10n.resultsTitle : l10n.examResultTitle),
+      ),
       body: PageBody(
         children: [
-          for (final v in verdicts(b.spec, result))
+          if (exam != null) _Banner(exam),
+          for (final v in exam?.verdicts ?? verdicts(b.spec, result))
             SectionCard(
               children: [
                 Row(
@@ -61,9 +80,24 @@ class ResultsScreen extends ConsumerWidget {
                     ),
                   ],
                 ),
-                Text(
-                  '${fmtScore(v.score)} / ${fmtScore(v.max)}',
-                  style: theme.textTheme.headlineMedium,
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.baseline,
+                  textBaseline: TextBaseline.alphabetic,
+                  children: [
+                    Text(
+                      '${fmtScore(v.score)} / ${fmtScore(v.max)}',
+                      style: theme.textTheme.headlineMedium,
+                    ),
+                    if (v.max > 0) ...[
+                      const SizedBox(width: 12),
+                      Text(
+                        '${(v.score / v.max * 100).round()}%',
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          color: scheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ],
                 ),
                 // The tick marks the pass threshold.
                 ScoreBar(
@@ -78,6 +112,31 @@ class ResultsScreen extends ConsumerWidget {
                       color: scheme.error,
                     ),
                   ),
+              ],
+            ),
+          if (oralPending != null && oralPending.isNotEmpty)
+            SectionCard(
+              title: moduleName('speaking'),
+              children: [
+                Text(
+                  oralPending.single.notTaken
+                      ? l10n.oralNotTaken
+                      : l10n.oralStatusPending,
+                ),
+                FilledButton(
+                  onPressed: () => context.push(
+                    oralAttempt != null
+                        ? '/oral/${oralAttempt.id}'
+                        : '/oral-start/${b.attempt.testId}?written=$attemptId',
+                  ),
+                  child: Text(
+                    oralAttempt == null
+                        ? l10n.takeOral
+                        : oralAttempt.finishedAt == null
+                        ? l10n.resumeOral
+                        : l10n.gradeAgain,
+                  ),
+                ),
               ],
             ),
           if (result['writing'] case final Map w)
@@ -116,6 +175,59 @@ class ResultsScreen extends ConsumerWidget {
             child: Text(l10n.reviewAnswers),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// The cover sheet verdict of a full exam (Polish whatever the UI language).
+class _Banner extends StatelessWidget {
+  const _Banner(this.exam);
+
+  final ExamResult exam;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final color = switch (exam.outcome) {
+      Outcome.positive => okColor(context),
+      Outcome.negative => scheme.error,
+      Outcome.pending => scheme.onSurfaceVariant,
+    };
+    return Card(
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: BorderSide(color: color, width: 2),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          children: [
+            Text(
+              switch (exam.outcome) {
+                Outcome.positive => 'POZYTYWNY',
+                Outcome.negative => 'NEGATYWNY',
+                Outcome.pending => l10n.examPending,
+              },
+              style: theme.textTheme.headlineMedium?.copyWith(
+                color: color,
+                fontWeight: FontWeight.w700,
+                letterSpacing: 1,
+              ),
+            ),
+            if (exam.pending.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              Text(
+                exam.pending.map((p) => moduleName(p.id)).join(' · '),
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: scheme.onSurfaceVariant,
+                ),
+              ),
+            ],
+          ],
+        ),
       ),
     );
   }
@@ -180,6 +292,7 @@ class ReviewScreen extends ConsumerWidget {
     final explanations = Map<String, dynamic>.from(
       result['explanations'] as Map,
     );
+    final disputed = {...?(result['disputed'] as List?)?.cast<String>()};
     return Scaffold(
       appBar: AppBar(title: Text(l10n.reviewTitle)),
       body: PageBody(
@@ -213,6 +326,17 @@ class ReviewScreen extends ConsumerWidget {
                         item: item,
                         number: i + 1,
                         answer: answers[itemRef(m['id'] as String, t, i)],
+                        disputed: disputed.contains(
+                          itemRef(m['id'] as String, t, i),
+                        ),
+                        onDispute: () {
+                          patchResult(ref, attemptId, (r) {
+                            final key = itemRef(m['id'] as String, t, i);
+                            final d = (r['disputed'] ??= <dynamic>[]) as List;
+                            d.contains(key) ? d.remove(key) : d.add(key);
+                            applyDisputes(b.spec, b.content, answers, r);
+                          });
+                        },
                         points: b.spec.written.modules
                             .firstWhere((s) => s.id == m['id'])
                             .tasks[t]
@@ -246,6 +370,8 @@ class _ReviewItem extends ConsumerStatefulWidget {
     required this.item,
     required this.number,
     required this.answer,
+    required this.disputed,
+    required this.onDispute,
     required this.points,
     required this.explanations,
     this.transcript,
@@ -256,6 +382,8 @@ class _ReviewItem extends ConsumerStatefulWidget {
   final Item item;
   final int number;
   final String? answer;
+  final bool disputed; // reported as a wrong key: not scored
+  final VoidCallback onDispute;
   final double points;
   final Map<String, dynamic> explanations;
   final String? transcript;
@@ -325,7 +453,11 @@ class _ReviewItemState extends ConsumerState<_ReviewItem> {
       activeProfileProvider.select((p) => p.value?.nativeLang ?? 'en'),
     );
     final ok = isCorrect(widget.item, widget.answer);
-    final color = ok ? okColor(context) : scheme.error;
+    final color = widget.disputed
+        ? scheme.onSurfaceVariant
+        : ok
+        ? okColor(context)
+        : scheme.error;
     final explanation = widget.explanations[_cacheKey(lang)] as String?;
     final answer = widget.answer == null || widget.answer!.trim().isEmpty
         ? null
@@ -350,11 +482,33 @@ class _ReviewItemState extends ConsumerState<_ReviewItem> {
                 ),
               ),
               const SizedBox(width: 8),
-              Text(
-                l10n.pointsShort(
-                  '${fmtScore(ok ? widget.points : 0)} / ${fmtScore(widget.points)}',
+              if (widget.disputed)
+                Text(
+                  l10n.disputedBadge,
+                  style: theme.textTheme.labelLarge?.copyWith(
+                    color: scheme.onSurfaceVariant,
+                  ),
+                )
+              else
+                Text(
+                  l10n.pointsShort(
+                    '${fmtScore(ok ? widget.points : 0)} / ${fmtScore(widget.points)}',
+                  ),
+                  style: theme.textTheme.labelLarge?.copyWith(color: color),
                 ),
-                style: theme.textTheme.labelLarge?.copyWith(color: color),
+              PopupMenuButton<bool>(
+                padding: EdgeInsets.zero,
+                onSelected: (_) => widget.onDispute(),
+                itemBuilder: (_) => [
+                  PopupMenuItem(
+                    value: true,
+                    child: Text(
+                      widget.disputed
+                          ? l10n.withdrawReport
+                          : l10n.reportWrongKey,
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
@@ -363,7 +517,9 @@ class _ReviewItemState extends ConsumerState<_ReviewItem> {
             '${l10n.yourAnswer}: ${answer ?? l10n.noAnswer}',
             style: theme.textTheme.bodyMedium?.copyWith(color: color),
           ),
-          if (!ok)
+          if (widget.disputed)
+            Text(l10n.disputedNote, style: theme.textTheme.bodySmall),
+          if (!ok || widget.disputed)
             Text(
               '${l10n.correctAnswer}: ${correctText(widget.task, widget.item)}',
               style: theme.textTheme.bodyMedium,

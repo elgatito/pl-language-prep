@@ -17,12 +17,13 @@ OralPhase? phaseOf(OralStage s) =>
     : null;
 
 class OralSession {
-  OralSession.start(this._now, {required this.minutes})
+  OralSession.start(this._now, {required this.minutes, this.writtenAttemptId})
     : _start = _now(),
       turns = [];
 
   OralSession.fromJson(Json j, this._now)
     : minutes = Map<String, int>.from(j['minutes'] as Map),
+      writtenAttemptId = j['writtenAttemptId'] as String?,
       _stage = OralStage.values.byName(j['stage'] as String),
       set = j['set'] as int?,
       _start = DateTime.parse(j['start'] as String),
@@ -34,6 +35,8 @@ class OralSession {
   // Minutes per stage name: prep, warmup, photo, monologue, dialogue.
   final Map<String, int> minutes;
   final List<OralTurn> turns;
+  // Set when this is day 2 of a full exam: the written attempt it completes.
+  final String? writtenAttemptId;
   OralStage _stage = OralStage.draw;
   DateTime _start;
   int? set; // the drawn set, fixed once drawn
@@ -61,6 +64,7 @@ class OralSession {
     'minutes': minutes,
     'stage': _stage.name,
     'set': set,
+    'writtenAttemptId': writtenAttemptId,
     'start': _start.toUtc().toIso8601String(),
     'turns': [for (final t in turns) t.toJson()],
   };

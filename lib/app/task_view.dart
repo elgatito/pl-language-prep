@@ -17,6 +17,9 @@ const _moduleNames = {
   'reading': 'Rozumienie tekstów pisanych',
   'grammar': 'Poprawność gramatyczna',
   'writing': 'Pisanie',
+  'speaking': 'Mówienie',
+  'written': 'Część pisemna',
+  'oral': 'Część ustna',
 };
 
 String moduleName(String id) => _moduleNames[id] ?? id;

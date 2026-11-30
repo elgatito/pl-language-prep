@@ -59,6 +59,21 @@ final attemptsProvider = StreamProvider<List<AttemptData>>((ref) async* {
   )..orderBy([(t) => OrderingTerm.desc(t.startedAt)])).watch();
 });
 
+/// The oral attempt that completes full-exam attempt [writtenId] (newest if
+/// the user started it more than once); null if none was started.
+final linkedOralProvider = Provider.family<AttemptData?, String>((
+  ref,
+  writtenId,
+) {
+  for (final a in ref.watch(attemptsProvider).value ?? const <AttemptData>[]) {
+    if (a.mode == 'oral' &&
+        (jsonDecode(a.stateJson) as Json)['writtenAttemptId'] == writtenId) {
+      return a;
+    }
+  }
+  return null;
+});
+
 /// Runs in the app-wide container, so it keeps going while the user navigates.
 class GenerationNotifier extends Notifier<AsyncValue<void>> {
   @override

@@ -35,19 +35,23 @@ class ModuleScore {
 }
 
 /// Scores [content] against [answers] (itemRef -> value); [spec] gives the
-/// points per task. Unanswered items score 0.
+/// points per task. Unanswered items score 0. [disputed] items (itemRefs the
+/// user reported as having a wrong key) count in neither score nor max.
 ModuleScore scoreModule(
   Module spec,
   ModuleContent content,
-  Map<String, String> answers,
-) {
+  Map<String, String> answers, [
+  Set<String> disputed = const {},
+]) {
   var score = 0.0, max = 0.0;
   for (var t = 0; t < content.tasks.length; t++) {
     final points = spec.tasks[t].points;
     final items = content.tasks[t].items;
     for (var i = 0; i < items.length; i++) {
+      final ref = itemRef(spec.id, t, i);
+      if (disputed.contains(ref)) continue;
       max += points;
-      if (isCorrect(items[i], answers[itemRef(spec.id, t, i)])) score += points;
+      if (isCorrect(items[i], answers[ref])) score += points;
     }
   }
   return ModuleScore(score, max);

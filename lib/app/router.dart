@@ -2,6 +2,7 @@ import 'package:go_router/go_router.dart';
 
 import 'create_profile_screen.dart';
 import 'exam_screen.dart';
+import 'history_screen.dart';
 import 'home_screen.dart';
 import 'practice_screen.dart';
 import 'oral_screen.dart';
@@ -32,6 +33,10 @@ final router = GoRouter(
       builder: (context, state) => const PracticeScreen(),
     ),
     GoRoute(
+      path: '/history',
+      builder: (context, state) => const HistoryScreen(),
+    ),
+    GoRoute(
       path: '/exam/:id',
       builder: (context, state) =>
           ExamScreen(attemptId: state.pathParameters['id']!),
@@ -53,8 +58,10 @@ final router = GoRouter(
     ),
     GoRoute(
       path: '/oral-start/:id',
-      builder: (context, state) =>
-          OralStartScreen(testId: state.pathParameters['id']!),
+      builder: (context, state) => OralStartScreen(
+        testId: state.pathParameters['id']!,
+        writtenId: state.uri.queryParameters['written'],
+      ),
     ),
     GoRoute(
       path: '/oral/:id',

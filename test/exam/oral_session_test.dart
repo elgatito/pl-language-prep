@@ -51,7 +51,9 @@ void main() {
     final s = start()..draw(0);
     at(5);
     s.advance(); // warmup 9:05-9:06
-    s.add(OralTurn(phase: OralPhase.warmup, examiner: true, text: 'x', seconds: 1));
+    s.add(
+      OralTurn(phase: OralPhase.warmup, examiner: true, text: 'x', seconds: 1),
+    );
     at(5, 30);
     final r = restore(s)..catchUp();
     expect(r.stage, OralStage.warmup);
@@ -92,5 +94,15 @@ void main() {
     expect(r.start, DateTime.utc(2026, 3, 2, 9, 5));
     expect(r.turns, isEmpty); // no closing words after a preparation
     expect(r.secondsLeft, 20);
+  });
+
+  test('the link to the written attempt survives a restart', () {
+    final s = OralSession.start(
+      () => now,
+      minutes: {'prep': 5},
+      writtenAttemptId: 'w1',
+    );
+    expect(restore(s).writtenAttemptId, 'w1');
+    expect(restore(start()).writtenAttemptId, isNull);
   });
 }

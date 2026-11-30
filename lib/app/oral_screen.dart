@@ -39,8 +39,9 @@ const phaseTitles = {
 Future<String> startOralAttempt(
   ProfileDatabase db,
   TestData test,
-  ExamSpec spec,
-) async {
+  ExamSpec spec, {
+  String? writtenAttemptId,
+}) async {
   final o = spec.oral;
   final session = OralSession.start(
     DateTime.now,
@@ -49,6 +50,7 @@ Future<String> startOralAttempt(
       'warmup': o.warmupMinutes ?? 1,
       for (final t in o.tasks) t.id: t.minutes,
     },
+    writtenAttemptId: writtenAttemptId,
   );
   final id = const Uuid().v4();
   await db
@@ -85,8 +87,9 @@ class OralPhoto extends StatelessWidget {
 }
 
 class OralStartScreen extends ConsumerWidget {
-  const OralStartScreen({super.key, required this.testId});
+  const OralStartScreen({super.key, required this.testId, this.writtenId});
   final String testId;
+  final String? writtenId; // day 2 of a full exam: the written attempt
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -121,7 +124,12 @@ class OralStartScreen extends ConsumerWidget {
     Future<void> start() async {
       final db = await ref.read(activeDbProvider.future);
       final spec = (await ref.read(specsProvider.future))[test.level]!;
-      final id = await startOralAttempt(db, test, spec);
+      final id = await startOralAttempt(
+        db,
+        test,
+        spec,
+        writtenAttemptId: writtenId,
+      );
       if (context.mounted) context.pushReplacement('/oral/$id');
     }
 
@@ -352,12 +360,22 @@ class _OralScreenState extends ConsumerState<OralScreen> {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
     if (result != null) {
+      final written =
+          (jsonDecode(b.attempt.stateJson) as Json)['writtenAttemptId']
+              as String?;
       return Scaffold(
         appBar: AppBar(title: Text(l10n.oralFeedback)),
         body: PageBody(
-          children: result['status'] == 'graded'
-              ? [OralFeedback(bundle: b, attemptId: _id, media: _media!)]
-              : _pending(l10n),
+          children: [
+            if (written != null)
+              OutlinedButton(
+                onPressed: () => context.push('/results/$written'),
+                child: Text(l10n.examResultTitle),
+              ),
+            ...result['status'] == 'graded'
+                ? [OralFeedback(bundle: b, attemptId: _id, media: _media!)]
+                : _pending(l10n),
+          ],
         ),
       );
     }

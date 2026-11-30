@@ -75,6 +75,17 @@ void main() {
     test('no answers score 0', () {
       expect(scoreModule(spec, content, {}).score, 0);
     });
+
+    test('disputed items leave both score and max', () {
+      final s = scoreModule(
+        spec,
+        content,
+        {'grammar/0/0': 'a0', 'grammar/1/0': 'wrong'},
+        {'grammar/0/1', 'grammar/1/0'},
+      );
+      expect(s.score, 0.5);
+      expect(s.max, 1.5);
+    });
   });
 
   group('evaluate', () {

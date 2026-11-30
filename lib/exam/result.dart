@@ -1,5 +1,6 @@
 // What is stored in attempt.resultJson once a session is done. Pure Dart.
-//   {"modules": [{"id", "score", "max"}], "explanations": {"<itemRef>|<lang>": text}}
+//   {"modules": [{"id", "score", "max"}], "explanations": {"<itemRef>|<lang>": text},
+//    "disputed": [itemRef]}  (items reported as having a wrong key; not scored)
 
 import 'content.dart';
 import 'scoring.dart';
@@ -31,6 +32,29 @@ Json buildResult(ExamSpec spec, WrittenContent content, ExamSession s) {
     if (taken && set != null) 'writing': writingStart(set),
     'explanations': <String, String>{},
   };
+}
+
+/// Scores of the closed modules again, after [result]'s "disputed" changed.
+/// Writing keeps its grade.
+void applyDisputes(
+  ExamSpec spec,
+  WrittenContent content,
+  Map<String, String> answers,
+  Json result,
+) {
+  final disputed = {...?(result['disputed'] as List?)?.cast<String>()};
+  for (final m in result['modules'] as List) {
+    if (m['id'] == 'writing') continue;
+    final r = scoreModule(
+      spec.written.modules.firstWhere((x) => x.id == m['id']),
+      content.modules.firstWhere((c) => c.id == m['id']),
+      answers,
+      disputed,
+    );
+    m
+      ..['score'] = r.score
+      ..['max'] = r.max;
+  }
 }
 
 /// Key of the chosen writing set in the session's answers.

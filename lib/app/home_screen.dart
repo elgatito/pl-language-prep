@@ -1,17 +1,13 @@
-import 'dart:convert';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_localizations.dart';
-import '../storage/database.dart';
 import '../storage/providers.dart';
 import 'create_profile_screen.dart';
+import 'dashboard.dart';
 import 'days_left.dart';
-import 'exam_providers.dart';
 import 'layout.dart';
-import 'task_view.dart';
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
@@ -33,7 +29,6 @@ class HomeScreen extends ConsumerWidget {
     final muted = theme.textTheme.bodyMedium?.copyWith(
       color: scheme.onSurfaceVariant,
     );
-    final recent = (ref.watch(attemptsProvider).value ?? const []).take(3);
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.appTitle),
@@ -140,87 +135,7 @@ class HomeScreen extends ConsumerWidget {
             icon: const Icon(Icons.bookmarks_outlined),
             label: Text(l10n.myExamples),
           ),
-          if (recent.isNotEmpty)
-            SectionCard(
-              title: l10n.recentAttempts,
-              children: [for (final a in recent) _AttemptRow(a)],
-            ),
-        ],
-      ),
-    );
-  }
-}
-
-class _AttemptRow extends StatelessWidget {
-  const _AttemptRow(this.attempt);
-
-  final AttemptData attempt;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    final done = attempt.resultJson != null;
-    final scores = done
-        ? [
-            for (final m
-                in (jsonDecode(attempt.resultJson!) as Map)['modules'] as List)
-              '${moduleName(m['id'] as String)}: '
-                  '${fmtScore((m['score'] as num).toDouble())} / '
-                  '${fmtScore((m['max'] as num).toDouble())}',
-            if ((jsonDecode(attempt.resultJson!) as Map)['oral'] case final Map o)
-              if (o['status'] == 'graded')
-                'Mówienie: ${fmtScore((o['score'] as num).toDouble())} / '
-                    '${fmtScore((o['max'] as num).toDouble())}'
-              else
-                l10n.oralStatusPending,
-            // Writing waits for its pages or its grade.
-            if ((jsonDecode(attempt.resultJson!) as Map)['writing']
-                case final Map w)
-              if (w['status'] != 'graded')
-                switch (w['status']) {
-                  'capture' => l10n.writingStatusCapture,
-                  'confirm' => l10n.writingStatusConfirm,
-                  _ => l10n.writingStatusPending,
-                },
-          ]
-        : [l10n.inProgress];
-    return InkWell(
-      borderRadius: BorderRadius.circular(8),
-      onTap: () => context.push(
-        attempt.mode == 'oral'
-            ? '/oral/${attempt.id}'
-            : done
-            ? '/results/${attempt.id}'
-            : '/exam/${attempt.id}',
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  '${MaterialLocalizations.of(context).formatMediumDate(attempt.startedAt)}'
-                  ' · ${switch (attempt.mode) {
-                    'full_written' => l10n.modeFull,
-                    'oral' => l10n.oralExam,
-                    _ => l10n.modeSection,
-                  }}',
-                  style: theme.textTheme.titleSmall,
-                ),
-                for (final s in scores)
-                  Text(
-                    s,
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-              ],
-            ),
-          ),
-          const Icon(Icons.chevron_right),
+          const Dashboard(),
         ],
       ),
     );

@@ -26,6 +26,7 @@ import 'package:pl_test_prep/exam/content.dart';
 import 'package:pl_test_prep/exam/result.dart';
 import 'package:pl_test_prep/exam/session.dart';
 import 'package:pl_test_prep/exam/spec.dart';
+import 'package:pl_test_prep/app/history_screen.dart';
 import 'package:pl_test_prep/app/home_screen.dart';
 import 'package:pl_test_prep/app/profiles_screen.dart';
 import 'package:pl_test_prep/app/settings_screen.dart';
@@ -293,7 +294,11 @@ Json _shotOral() {
     'candidateRole': 'klient',
     'examinerRole': 'pracownik sekretariatu',
     'register': 'formal',
-    'goals': ['zapytać o termin kursu', 'zapytać o cenę', 'umówić się na lekcję'],
+    'goals': [
+      'zapytać o termin kursu',
+      'zapytać o cenę',
+      'umówić się na lekcję',
+    ],
   };
   return j;
 }
@@ -322,12 +327,15 @@ final _oralGrade = OralGrade(
     'grammar': 2.5,
     'vocabulary': 2.5,
   }, 'Wypowiedź jest zrozumiała i dobrze zorganizowana. Ocena: dobra.'),
-  b: _oa({
-    'communication': 2.75,
-    'task_completion': 2.5,
-    'grammar': 2.25,
-    'vocabulary': 2.5,
-  }, 'Zdający radzi sobie z zadaniami, popełnia błędy fleksyjne. Ocena: dobra.'),
+  b: _oa(
+    {
+      'communication': 2.75,
+      'task_completion': 2.5,
+      'grammar': 2.25,
+      'vocabulary': 2.5,
+    },
+    'Zdający radzi sobie z zadaniami, popełnia błędy fleksyjne. Ocena: dobra.',
+  ),
   errors: [
     WritingError(
       quote: 'na zdjęcie widzę',
@@ -345,6 +353,27 @@ final _oralGrade = OralGrade(
 );
 
 /// Seeds the profile DB for a screen and returns nothing; see the cases below.
+Future<void> rawAttempt(
+  ProfileDatabase db,
+  String id,
+  String mode,
+  DateTime at,
+  Json result, {
+  Json state = const {},
+}) => db
+    .into(db.attempt)
+    .insert(
+      AttemptCompanion.insert(
+        id: id,
+        testId: 't1',
+        mode: mode,
+        startedAt: at,
+        stateJson: jsonEncode(state),
+        finishedAt: Value(at.add(const Duration(hours: 3))),
+        resultJson: Value(jsonEncode(result)),
+      ),
+    );
+
 Future<void> _seed(String screen, ProfileDatabase db, Directory media) async {
   // Listening shots start at the top of the paper; the clock is set per shot.
   final order = switch (screen) {
@@ -462,13 +491,27 @@ Future<void> _seed(String screen, ProfileDatabase db, Directory media) async {
         for (final (m, ph) in [(5, OralPhase.warmup), (6, OralPhase.photo)]) {
           _at(m);
           s.advance();
-          s.add(_ot(ph, true, ph == OralPhase.warmup
-              ? 'Dzień dobry. Proszę się krótko przedstawić. Skąd Pani/Pan jest?'
-              : 'Proszę opisać fotografię i przedstawioną na niej sytuację.', 2));
-          s.add(_ot(ph, false, ph == OralPhase.warmup
-              ? 'Dzień dobry. Nazywam się Anna, jestem z Ukrainy, z Lwowa.'
-              : 'Na zdjęciu widzę dwie kobiety w parku. Siedzą na ławce i rozmawiają.', 8,
-              'a1/oral/turn_${s.turns.length}.wav'));
+          s.add(
+            _ot(
+              ph,
+              true,
+              ph == OralPhase.warmup
+                  ? 'Dzień dobry. Proszę się krótko przedstawić. Skąd Pani/Pan jest?'
+                  : 'Proszę opisać fotografię i przedstawioną na niej sytuację.',
+              2,
+            ),
+          );
+          s.add(
+            _ot(
+              ph,
+              false,
+              ph == OralPhase.warmup
+                  ? 'Dzień dobry. Nazywam się Anna, jestem z Ukrainy, z Lwowa.'
+                  : 'Na zdjęciu widzę dwie kobiety w parku. Siedzą na ławce i rozmawiają.',
+              8,
+              'a1/oral/turn_${s.turns.length}.wav',
+            ),
+          );
         }
         if (screen == 'oral-photo') {
           s.turns.removeLast(); // the candidate's description is still to come
@@ -476,15 +519,45 @@ Future<void> _seed(String screen, ProfileDatabase db, Directory media) async {
         } else {
           _at(11);
           s.advance();
-          s.add(_ot(OralPhase.monologue, true, 'Proszę opowiedzieć o tym, jak spędza Pani/Pan wolny czas.', 2));
-          s.add(_ot(OralPhase.monologue, false, 'W wolnym czasie lubię czytać książki i chodzić na spacery z przyjaciółmi.', 20, 'a1/oral/turn_${s.turns.length}.wav'));
+          s.add(
+            _ot(
+              OralPhase.monologue,
+              true,
+              'Proszę opowiedzieć o tym, jak spędza Pani/Pan wolny czas.',
+              2,
+            ),
+          );
+          s.add(
+            _ot(
+              OralPhase.monologue,
+              false,
+              'W wolnym czasie lubię czytać książki i chodzić na spacery z przyjaciółmi.',
+              20,
+              'a1/oral/turn_${s.turns.length}.wav',
+            ),
+          );
           _at(16);
           s.advance();
-          s.add(_ot(OralPhase.dialogue, true, 'Szkoła językowa „Lingua”, dzień dobry. W czym mogę pomóc?', 2));
+          s.add(
+            _ot(
+              OralPhase.dialogue,
+              true,
+              'Szkoła językowa „Lingua”, dzień dobry. W czym mogę pomóc?',
+              2,
+            ),
+          );
           if (screen == 'oral-dialogue') {
             _at(18);
           } else {
-            s.add(_ot(OralPhase.dialogue, false, 'Dzień dobry, chciałbym zapisać się na kurs polskiego. Kiedy zaczyna się następny?', 9, 'a1/oral/turn_${s.turns.length}.wav'));
+            s.add(
+              _ot(
+                OralPhase.dialogue,
+                false,
+                'Dzień dobry, chciałbym zapisać się na kurs polskiego. Kiedy zaczyna się następny?',
+                9,
+                'a1/oral/turn_${s.turns.length}.wav',
+              ),
+            );
             _at(21);
             s.advance();
             result = jsonEncode({
@@ -559,8 +632,95 @@ Future<void> _seed(String screen, ProfileDatabase db, Directory media) async {
         ..answer('grammar/1/0', 'kot');
       await attempt('a1', s);
       _at(82);
-    case 'results' || 'review':
+    case 'results':
       await attempt('a1', finished(), done: true);
+    case 'review-disputed':
+      final s = finished();
+      final r = buildResult(spec, _shotContent, s)
+        ..['disputed'] = ['reading/1/0', 'grammar/0/0'];
+      applyDisputes(spec, _shotContent, s.answers, r);
+      await insertAttempt(
+        db,
+        'a1',
+        s,
+        finished: true,
+        resultJson: jsonEncode(r),
+      );
+    case 'review':
+      await attempt('a1', finished(), done: true);
+    case 'dashboard' || 'history':
+      await attempt('a9', start()..answer('reading/0/0', '1'));
+      // Percent per section and attempt, oldest first.
+      const runs = [
+        {'listening': 70, 'reading': 50, 'grammar': 40, 'writing': 60},
+        {
+          'listening': 65,
+          'reading': 55,
+          'grammar': 45,
+          'writing': 55,
+          'speaking': 70,
+        },
+        {'listening': 72, 'reading': 52, 'grammar': 42, 'writing': 62},
+        {'listening': 75, 'reading': 58, 'speaking': 75},
+      ];
+      for (final (i, run) in runs.indexed) {
+        await rawAttempt(
+          db,
+          'r$i',
+          i == 1 ? 'full_exam' : 'section',
+          DateTime(2026, 2, 2 + i * 9),
+          {
+            'modules': [
+              for (final e in run.entries)
+                if (e.key != 'speaking')
+                  {
+                    'id': e.key,
+                    'score': (e.value * 0.6).round() / 2,
+                    'max': 30.0,
+                  },
+            ],
+            if (run.containsKey('speaking'))
+              'oral': {
+                'status': 'graded',
+                'score': run['speaking']! * 0.4,
+                'max': 40.0,
+              },
+          },
+        );
+      }
+      await rawAttempt(db, 'rp', 'oral', DateTime(2026, 3, 1), {
+        'modules': [],
+        'oral': {'status': 'pending', 'set': 0},
+      });
+    case 'exam-result-pass' || 'exam-result-fail':
+      final pass = screen == 'exam-result-pass';
+      await rawAttempt(db, 'a1', 'full_exam', DateTime(2026, 3, 2), {
+        'modules': [
+          for (final (id, sc) in [
+            ('listening', 22.0),
+            ('reading', 18.0),
+            ('grammar', pass ? 20.0 : 12.0),
+            ('writing', 17.0),
+          ])
+            {'id': id, 'score': sc, 'max': 30.0},
+        ],
+        'writing': {'status': 'graded'},
+      });
+      await rawAttempt(
+        db,
+        'a2',
+        'oral',
+        DateTime(2026, 3, 3),
+        {
+          'modules': [],
+          'oral': {
+            'status': 'graded',
+            'score': pass ? 28.0 : 18.0,
+            'max': 40.0,
+          },
+        },
+        state: {'writtenAttemptId': 'a1'},
+      );
     case 'writing-sets' || 'writing-progress':
       _at(0);
       final s = ExamSession.start(
@@ -702,6 +862,12 @@ const _b1 = {
   'break',
   'results',
   'review',
+  'review-disputed',
+  'dashboard',
+  'dashboard-empty',
+  'history',
+  'exam-result-pass',
+  'exam-result-fail',
   'writing-sets',
   'writing-progress',
   'writing-capture',
@@ -751,6 +917,12 @@ void main() {
     'break': ExamScreen(attemptId: 'a1', now: _clock),
     'results': const ResultsScreen(attemptId: 'a1'),
     'review': const ReviewScreen(attemptId: 'a1'),
+    'review-disputed': const ReviewScreen(attemptId: 'a1'),
+    'dashboard': const HomeScreen(),
+    'dashboard-empty': const HomeScreen(),
+    'history': const HistoryScreen(),
+    'exam-result-pass': const ResultsScreen(attemptId: 'a1'),
+    'exam-result-fail': const ResultsScreen(attemptId: 'a1'),
     'writing-sets': ExamScreen(attemptId: 'a1', now: _clock),
     'writing-progress': ExamScreen(attemptId: 'a1', now: _clock),
     'writing-capture': const WritingScreen(attemptId: 'a1'),
@@ -782,7 +954,9 @@ void main() {
         testWidgets('${s.key}-${sz.key}-${b.name}', skip: !shoot, (
           tester,
         ) async {
-          tester.view.physicalSize = sz.value * 2;
+          tester.view.physicalSize = s.key.startsWith('dashboard')
+              ? Size(sz.value.width, 1900) * 2
+              : sz.value * 2;
           tester.view.devicePixelRatio = 2;
           addTearDown(tester.view.reset);
           if (s.key != 'create') {
