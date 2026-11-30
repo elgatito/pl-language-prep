@@ -1,5 +1,6 @@
 import 'package:go_router/go_router.dart';
 
+import 'about_screen.dart';
 import 'create_profile_screen.dart';
 import 'exam_screen.dart';
 import 'history_screen.dart';
@@ -28,6 +29,7 @@ final router = GoRouter(
       path: '/settings',
       builder: (context, state) => const SettingsScreen(),
     ),
+    GoRoute(path: '/about', builder: (context, state) => const AboutScreen()),
     GoRoute(
       path: '/practice',
       builder: (context, state) => const PracticeScreen(),

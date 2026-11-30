@@ -206,6 +206,60 @@ void main() {
     await settle(tester);
   });
 
+  testWidgets('PDF limits: 20 MB each, 25 MB per transcription request', (
+    tester,
+  ) async {
+    await prepare(tester, set: '0', submitted: true);
+    Uint8List pdf(int mb) =>
+        Uint8List(mb * 1024 * 1024)..setAll(0, '%PDF-1.7'.codeUnits);
+    var sent = false;
+    Future<Json> vision({
+      required String provider,
+      required String apiKey,
+      required String model,
+      required String system,
+      required String prompt,
+      required String schemaName,
+      required Json schema,
+      String effort = 'low',
+      List<Attachment> attachments = const [],
+    }) async {
+      sent = true;
+      return {'a': '', 'b': '', 'notes': []};
+    }
+
+    Future<void> run(Uint8List bytes) async {
+      await show(
+        tester,
+        const WritingScreen(attemptId: 'a1'),
+        overrides: [
+          pageSourceProvider.overrideWithValue(_Pages(bytes)),
+          visionProvider.overrideWithValue(vision),
+        ],
+      );
+    }
+
+    await run(pdf(21));
+    await tester.tap(find.text('Choose images or PDF'));
+    await settle(tester);
+    expect(find.textContaining('larger than 20 MB'), findsOneWidget);
+    expect((await writing(tester))['pages'], isEmpty);
+
+    await tester.pumpWidget(const SizedBox());
+    await run(pdf(9));
+    for (var i = 0; i < 3; i++) {
+      await tester.tap(find.text('Choose images or PDF'));
+      await settle(tester);
+    }
+    expect((await writing(tester))['pages'], hasLength(3));
+    await tester.tap(find.text('Read my handwriting'));
+    await settle(tester);
+    expect(find.textContaining('larger than 25 MB in total'), findsOneWidget);
+    expect(sent, isFalse);
+    await tester.pumpWidget(const SizedBox());
+    await settle(tester);
+  });
+
   testWidgets('capture, reorder, confirm with word counts, grade, retry', (
     tester,
   ) async {

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PL Test Preparation</title>
-<meta name="description" content="Free, open-source exam simulator for the Polish state certificate exam (B1/B2).">
+<meta name="description" content="Free, open-source exam simulator for the Polish state certificate exam (B1/B2): all written parts and the oral exam, AI-generated tests, offline speech. Early release.">
 <style>
 :root{--bg:#fafaf7;--fg:#1c1b1a;--muted:#5b5853;--card:#fff;--line:#dcd8d0;--accent:#b3202f;--accent-fg:#fff;--link:#8c1522}
 @media (prefers-color-scheme:dark){:root{--bg:#161514;--fg:#ece9e4;--muted:#a9a49c;--card:#1f1e1c;--line:#3a3834;--accent:#e0505e;--accent-fg:#160a0b;--link:#ff8c97}}
@@ -37,7 +37,7 @@ footer{padding:24px 0 48px;color:var(--muted);font-size:.9rem}
   <h1>PL Test Preparation</h1>
   <p class="lead">Practise for the Polish state certificate exam (B1/B2) with realistic timing, AI-generated tests and an AI examiner.</p>
   <div id="cta"><a class="btn" href="https://github.com/elgatito/pl-language-prep/releases">Downloads</a></div>
-  <p class="muted">Free and open source. Early development: see <a href="#about">status</a>.</p>
+  <p class="muted">Free and open source. Early release, not yet verified on devices: see <a href="#about">status</a>.</p>
 </div></header>
 
 <main class="wrap">
@@ -48,24 +48,24 @@ footer{padding:24px 0 48px;color:var(--muted);font-size:.9rem}
 
 <section id="about" aria-labelledby="about-h">
   <h2 id="about-h">About</h2>
-  <p>The app is being built to cover:</p>
+  <p>What the app does:</p>
   <ul>
-    <li>Exam simulation with real timing and breaks</li>
-    <li>AI-generated tests in the style of the official exam</li>
-    <li>Handwriting scan grading for written tasks</li>
-    <li>An AI examiner for the speaking part</li>
-    <li>Offline Polish speech (text-to-speech and recognition)</li>
-    <li>Progress tracking</li>
+    <li>Exam simulation with real timing and breaks: listening, reading, grammar and writing (the written day) and the oral exam, with the official scoring</li>
+    <li>AI-generated tests in the style of the official exam, with the listening recorded on your device</li>
+    <li>Handwriting grading: photograph or scan your pages, check the transcription, get feedback by the exam criteria</li>
+    <li>An AI examiner for the oral part, with speech recognition and feedback</li>
+    <li>Offline Polish speech (text-to-speech and recognition) after a one-time model download</li>
+    <li>Progress dashboard with weak spots and exam readiness, and a full history</li>
     <li>Several profiles, with export and import</li>
     <li>Interface in English, Polish, Ukrainian, Belarusian and Russian</li>
   </ul>
-  <p><strong>Status:</strong> early development. Phase 1 (app skeleton, profiles, speech test) is done. The exam modules come next; see the <a href="https://github.com/elgatito/pl-language-prep/blob/main/docs/PLAN.md">plan</a>.</p>
+  <p><strong>Status:</strong> early release, not yet verified on devices. Every feature above is implemented and covered by automated tests, but speech, camera and recording have not been tried on real phones, and the quality of AI-generated tests and grading has not been validated with real API calls. Expect rough edges. B1 and B2 are supported; see the <a href="https://github.com/elgatito/pl-language-prep/blob/main/docs/PLAN.md">plan</a> for what remains.</p>
 </section>
 
 <section id="install" aria-labelledby="install-h">
   <h2 id="install-h">Install</h2>
   <h3>Android</h3>
-  <p>Download the <code>.apk</code>, open it, and allow installing from unknown sources for your browser or file manager when asked.</p>
+  <p>Download the <code>.apk</code> for your phone's CPU: <strong>arm64-v8a</strong> suits most phones (recommended), armeabi-v7a is for older 32-bit phones, x86_64 is for emulators and some Chromebooks. If unsure, the universal APK works everywhere but is larger. Open it, and allow installing from unknown sources for your browser or file manager when asked.</p>
   <h3>Windows</h3>
   <p>Unzip the archive and run <code>pl_test_prep.exe</code>. The app is not code-signed, so SmartScreen shows a warning: choose "More info", then "Run anyway".</p>
   <h3>Linux</h3>
@@ -111,9 +111,12 @@ footer{padding:24px 0 48px;color:var(--muted);font-size:.9rem}
   var ua = navigator.userAgent;
   var os = /Android/i.test(ua) ? "android" : /Windows/i.test(ua) ? "windows" : /Linux|X11/i.test(ua) ? "linux" : "";
   var kinds = [
-    ["android", "Android", /-android\.apk$/],
-    ["windows", "Windows (x64)", /-windows-x64\.zip$/],
-    ["linux", "Linux (x64)", /-linux-x64\.tar\.gz$/]
+    ["android", "Android, arm64-v8a: most phones (recommended)", /-android-arm64-v8a\.apk$/, "Android (most phones)"],
+    ["android", "Android, armeabi-v7a: older 32-bit phones", /-android-armeabi-v7a\.apk$/],
+    ["android", "Android, x86_64: emulators, some Chromebooks", /-android-x86_64\.apk$/],
+    ["android", "Android, universal: any device, larger", /-android\.apk$/],
+    ["windows", "Windows (x64)", /-windows-x64\.zip$/, "Windows (x64)"],
+    ["linux", "Linux (x64)", /-linux-x64\.tar\.gz$/, "Linux (x64)"]
   ];
 
   function el(tag, attrs, text) {
@@ -172,8 +175,8 @@ footer{padding:24px 0 48px;color:var(--muted);font-size:.9rem}
     cta.textContent = "";
     kinds.forEach(function (k) {
       var a = assets.filter(function (x) { return k[2].test(x.name); })[0];
-      if (!a || (os && k[0] !== os)) return;
-      cta.appendChild(el("a", { "class": "btn", href: a.browser_download_url }, "Download for " + k[1]));
+      if (!a || !k[3] || (os && k[0] !== os)) return;
+      cta.appendChild(el("a", { "class": "btn", href: a.browser_download_url }, "Download for " + k[3]));
     });
     if (primary) cta.appendChild(el("a", { "class": "btn alt", href: "#latest" }, "Other platforms"));
     else if (!cta.firstChild) cta.appendChild(el("a", { "class": "btn", href: releasesUrl }, "Downloads"));

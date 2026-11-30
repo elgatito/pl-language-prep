@@ -2,6 +2,8 @@
 // Pure Dart. Only graded parts count: a pending writing or oral grade has no
 // entry in the attempt's result yet.
 
+import 'dart:math';
+
 import 'spec.dart';
 
 const sections = ['listening', 'reading', 'grammar', 'writing', 'speaking'];
@@ -44,6 +46,16 @@ List<SectionScore> seriesOf(List<SectionScore> all, String section) =>
 
 double thresholdOf(ExamSpec spec, String section) =>
     section == 'speaking' ? spec.oral.threshold : spec.written.threshold;
+
+/// The chart's y range in percent: the data and the pass threshold with 10
+/// points of margin, within 0-100.
+(double, double) chartRange(List<SectionScore> series, double threshold) {
+  final ys = [threshold * 100, for (final s in series) s.fraction * 100];
+  return (
+    (ys.reduce(min) - 10).clamp(0, 100).toDouble(),
+    (ys.reduce(max) + 10).clamp(0, 100).toDouble(),
+  );
+}
 
 /// Mean percentage of the newest [n] scores of [series] (oldest first); with
 /// fewer, of those there are; null with none.

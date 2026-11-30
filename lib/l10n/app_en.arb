@@ -220,7 +220,6 @@
       }
     }
   },
-  "resultsNote": "Speaking is not included yet.",
   "reviewAnswers": "Review answers",
   "reviewTitle": "Review",
   "yourAnswer": "Your answer",
@@ -408,5 +407,39 @@
   "readinessOverallNotReady": "Not there yet: work on the sections marked red.",
   "readinessOverallNoData": "Take a few tests to see how ready you are.",
   "historyTitle": "History",
-  "noPracticeTest": "No ready test to practise with."
+  "noPracticeTest": "No ready test to practise with.",
+  "includedTest": "Included test",
+  "includedTestHint": "Ready-made and reviewed. No AI key needed.",
+  "resultsNotIncluded": "Not part of this attempt: {parts}.",
+  "@resultsNotIncluded": {
+    "placeholders": {
+      "parts": {
+        "type": "String"
+      }
+    }
+  },
+  "disputedSummary": "{count, plural, one{{count} item excluded after your reports} other{{count} items excluded after your reports}}",
+  "@disputedSummary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pdfTooLarge": "This PDF is larger than 20 MB. Use a smaller file or photos.",
+  "pagesTooLarge": "The pages are larger than 25 MB in total. Remove some pages or use smaller files.",
+  "aboutTitle": "About & privacy",
+  "aboutPurpose": "A free, open-source simulator for the Polish state exam (Certyfikat), with the real timers and scoring. It generates practice tests with AI, grades your writing and speaking, and shows your progress.",
+  "aboutPrivacyTitle": "Privacy",
+  "aboutPrivacy": "Your profiles, answers, recordings and API keys stay on this device. Test content, your writing pages and your spoken answers are sent only to the AI provider you chose, with your own key (and to OpenAI only if you turn on its speech or photo options). There is no account, no analytics and no telemetry.",
+  "aboutDisclaimerTitle": "Disclaimer",
+  "aboutDisclaimer": "An independent open-source project. It is not affiliated with, endorsed by or connected to the Państwowa Komisja do spraw Poświadczania Znajomości Języka Polskiego jako Obcego, NAWA or certyfikatpolski.pl. Tests are written by AI and are practice material, not official exam papers.",
+  "aboutLicenseTitle": "License and source code",
+  "aboutLicense": "GNU GPL-3.0. Source code:",
+  "aboutPackages": "Package licenses",
+  "aboutSpeechTitle": "Speech models",
+  "aboutSpeechNote": "Downloaded on request and run on the device. espeak-ng (GPL-3.0) is used through sherpa-onnx for Polish pronunciation.",
+  "aboutPhotosTitle": "Photos",
+  "aboutPhotosNote": "Photos of the oral exam: author, license, source.",
+  "addIncludedTest": "Add to my tests"
 }

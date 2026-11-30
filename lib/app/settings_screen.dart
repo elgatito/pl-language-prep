@@ -194,6 +194,12 @@ class SettingsScreen extends ConsumerWidget {
               ),
             ],
           ),
+          ListTile(
+            leading: const Icon(Icons.info_outline),
+            title: Text(l10n.aboutTitle),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.push('/about'),
+          ),
         ],
       ),
     );

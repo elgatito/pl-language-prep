@@ -17,11 +17,15 @@ import 'practice_screen.dart';
 import 'results_screen.dart' show okColor;
 import 'task_view.dart';
 
-/// Every graded section score of the profile's attempts.
+/// Every graded section score of the profile's attempts on tests of its
+/// current target level (testsProvider is already limited to it).
 final sectionScoresProvider = Provider<List<SectionScore>>((ref) {
+  final ids = {
+    for (final t in ref.watch(testsProvider).value ?? const []) t.id,
+  };
   return [
     for (final a in ref.watch(attemptsProvider).value ?? const [])
-      if (a.resultJson != null)
+      if (a.resultJson != null && ids.contains(a.testId))
         ...sectionScores(a.startedAt, jsonDecode(a.resultJson!) as Json),
   ];
 });
@@ -231,6 +235,7 @@ class _Trend extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
+    final range = chartRange(series, threshold);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -261,8 +266,8 @@ class _Trend extends StatelessWidget {
                 )
               : LineChart(
                   LineChartData(
-                    minY: 0,
-                    maxY: 100,
+                    minY: range.$1,
+                    maxY: range.$2,
                     minX: 0,
                     maxX: series.length < 2 ? 1 : series.length - 1.0,
                     gridData: const FlGridData(show: false),

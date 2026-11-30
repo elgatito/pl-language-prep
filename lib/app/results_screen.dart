@@ -54,6 +54,15 @@ class ResultsScreen extends ConsumerWidget {
           )
         : null;
     final oralPending = exam?.pending.where((p) => p.id == 'speaking');
+    final disputed = (result['disputed'] as List?)?.length ?? 0;
+    final notIncluded = [
+      for (final m in b.spec.written.modules)
+        if (!(result['modules'] as List).any((r) => r['id'] == m.id) &&
+            !(m.id == 'writing' && result['writing'] != null))
+          m.id,
+      // The full exam shows its oral part above.
+      if (b.attempt.mode != 'full_exam') 'speaking',
+    ];
     return Scaffold(
       appBar: AppBar(
         title: Text(exam == null ? l10n.resultsTitle : l10n.examResultTitle),
@@ -164,12 +173,20 @@ class ResultsScreen extends ConsumerWidget {
                 onPressed: () => context.push('/writing/$attemptId'),
                 child: Text(l10n.writingFeedback),
               ),
-          Text(
-            l10n.resultsNote,
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: scheme.onSurfaceVariant,
+          if (notIncluded.isNotEmpty)
+            Text(
+              l10n.resultsNotIncluded(notIncluded.map(moduleName).join(', ')),
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: scheme.onSurfaceVariant,
+              ),
             ),
-          ),
+          if (disputed > 0)
+            Text(
+              l10n.disputedSummary(disputed),
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: scheme.onSurfaceVariant,
+              ),
+            ),
           FilledButton(
             onPressed: () => context.push('/review/$attemptId'),
             child: Text(l10n.reviewAnswers),
@@ -497,6 +514,7 @@ class _ReviewItemState extends ConsumerState<_ReviewItem> {
                   style: theme.textTheme.labelLarge?.copyWith(color: color),
                 ),
               PopupMenuButton<bool>(
+                tooltip: l10n.moreActions,
                 padding: EdgeInsets.zero,
                 onSelected: (_) => widget.onDispute(),
                 itemBuilder: (_) => [

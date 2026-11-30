@@ -252,10 +252,15 @@ class _Images extends StatelessWidget {
               fit: StackFit.expand,
               children: [
                 if (task.imagePaths[i] != null)
-                  Image.file(
-                    File(p.join(mediaDir.path, task.imagePaths[i]!)),
-                    fit: BoxFit.cover,
-                  )
+                  task.imagePaths[i]!.startsWith('asset:')
+                      ? Image.asset(
+                          task.imagePaths[i]!.substring(6),
+                          fit: BoxFit.cover,
+                        )
+                      : Image.file(
+                          File(p.join(mediaDir.path, task.imagePaths[i]!)),
+                          fit: BoxFit.cover,
+                        )
                 else
                   Padding(
                     padding: const EdgeInsets.fromLTRB(10, 34, 10, 8),

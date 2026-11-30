@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -8,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:uuid/uuid.dart';
 
 import '../exam/content.dart';
+import '../exam/packs.dart';
 import '../exam/session.dart';
 import '../exam/spec.dart';
 import '../l10n/app_localizations.dart';
@@ -94,6 +96,11 @@ class PracticeScreen extends ConsumerWidget {
     final key = ref.watch(apiKeyProvider((p.id, p.provider))).value;
     final tests = ref.watch(testsProvider).value ?? const [];
     final attempts = ref.watch(attemptsProvider).value ?? const [];
+    final bundled = availableBundled(
+      ref.watch(bundledPackSourcesProvider(p.targetLevel)).value ?? const [],
+      tests.map((t) => t.bundledId),
+      level: p.targetLevel,
+    );
     final String? why = !ref.watch(readyLevelsProvider).contains(p.targetLevel)
         ? l10n.genLevelNotReady
         : key == null || key.isEmpty
@@ -124,7 +131,8 @@ class PracticeScreen extends ConsumerWidget {
               ),
             ],
           ),
-          if (tests.isEmpty)
+          for (final pack in bundled) _PackCard(pack),
+          if (tests.isEmpty && bundled.isEmpty)
             Text(
               l10n.noTests,
               style: theme.textTheme.bodyMedium?.copyWith(
@@ -142,6 +150,43 @@ class PracticeScreen extends ConsumerWidget {
             ),
         ],
       ),
+    );
+  }
+}
+
+/// A bundled test not yet in the profile; adding it copies it and renders
+/// its listening audio on the device.
+class _PackCard extends ConsumerWidget {
+  const _PackCard(this.pack);
+
+  final Pack pack;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final muted = theme.textTheme.bodyMedium?.copyWith(
+      color: theme.colorScheme.onSurfaceVariant,
+    );
+    return SectionCard(
+      title: l10n.includedTest,
+      children: [
+        if (pack.topics.isNotEmpty) Text(pack.topics.join(' · '), style: muted),
+        Text(l10n.includedTestHint, style: muted),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: FilledButton(
+            onPressed: () async {
+              final id = await copyBundledTest(
+                await ref.read(activeDbProvider.future),
+                pack,
+              );
+              unawaited(ref.read(audioPrepProvider.notifier).prepare(id));
+            },
+            child: Text(l10n.addIncludedTest),
+          ),
+        ),
+      ],
     );
   }
 }

@@ -10,6 +10,11 @@ import 'package:image/image.dart' as img;
 const maxPageSide = 2000;
 const maxPageBytes = 4 * 1024 * 1024;
 
+/// A PDF is sent as is: at most 20 MB each, 25 MB for all pages of a request
+/// (Claude's request limit is 32 MB, and base64 adds a third).
+const maxPdfBytes = 20 * 1024 * 1024;
+const maxRequestBytes = 25 * 1024 * 1024;
+
 /// [bytes] as a JPEG whose longest side is at most [maxSide] and whose size is
 /// at most [maxBytes]. A JPEG already within both limits is returned as is.
 /// Throws [FormatException] if [bytes] is not an image.

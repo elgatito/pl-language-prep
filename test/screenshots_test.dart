@@ -10,6 +10,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:pl_test_prep/app/about_screen.dart';
 import 'package:pl_test_prep/app/create_profile_screen.dart';
 import 'package:image/image.dart' as img;
 import 'package:pl_test_prep/ai/writing_grading.dart';
@@ -846,7 +847,21 @@ Future<void> _seed(String screen, ProfileDatabase db, Directory media) async {
   }
 }
 
+final _pack = jsonEncode({
+  'bundledId': 'b1-001',
+  'level': 'B1',
+  'specVersion': 1,
+  'topics': ['Praca', 'Dom'],
+  'approved': true,
+  'modules': [
+    fixtureListening(rendered: false).toJson(),
+    for (final m in fixtureContent.modules) m.toJson(),
+  ],
+});
+
 const _b1 = {
+  'practice-included',
+
   'oral-draw',
   'oral-prep',
   'oral-photo',
@@ -909,6 +924,13 @@ void main() {
     'create': const CreateProfileScreen(),
     'home': const HomeScreen(),
     'practice': const PracticeScreen(),
+    'practice-included': const PracticeScreen(),
+    'about': const AboutScreen(),
+    // Text scale 1.3 (accessibility): one screen per area.
+    'x13-home': const HomeScreen(),
+    'x13-exam-reading': ExamScreen(attemptId: 'a1', now: _clock),
+    'x13-writing-feedback': const WritingScreen(attemptId: 'a1'),
+    'x13-oral-dialogue': OralScreen(attemptId: 'a1', now: _clock),
     'exam-listening-read': ExamScreen(attemptId: 'a1', now: _clock),
     'exam-listening-play': ExamScreen(attemptId: 'a1', now: _clock),
     'exam-listening-images': ExamScreen(attemptId: 'a1', now: _clock),
@@ -949,22 +971,23 @@ void main() {
   };
 
   for (final s in screens.entries) {
+    final name = s.key.replaceFirst('x13-', '');
     for (final sz in sizes.entries) {
       for (final b in Brightness.values) {
         testWidgets('${s.key}-${sz.key}-${b.name}', skip: !shoot, (
           tester,
         ) async {
-          tester.view.physicalSize = s.key.startsWith('dashboard')
+          tester.view.physicalSize = name.startsWith('dashboard')
               ? Size(sz.value.width, 1900) * 2
               : sz.value * 2;
           tester.view.devicePixelRatio = 2;
           addTearDown(tester.view.reset);
-          if (s.key != 'create') {
+          if (name != 'create') {
             await tester.runAsync(() async {
               final id = await store.create(
                 name: 'Zażółć Анна',
-                nativeLang: s.key.endsWith('-en') ? 'en' : 'uk',
-                targetLevel: _b1.contains(s.key) ? 'B1' : 'C1',
+                nativeLang: name.endsWith('-en') ? 'en' : 'uk',
+                targetLevel: _b1.contains(name) ? 'B1' : 'C1',
               );
               await store.create(name: 'Bartek', nativeLang: 'pl');
               await store.setActive(id);
@@ -974,7 +997,7 @@ void main() {
                 value: 'k',
               );
               await _seed(
-                s.key,
+                name,
                 db,
                 Directory(p.join(store.profileDir(id).path, 'media')),
               );
@@ -985,7 +1008,7 @@ void main() {
               );
             });
           }
-          if (s.key == 'speech') {
+          if (name == 'speech') {
             // audioplayers opens per-player event channels with no platform side here.
             final old = FlutterError.onError;
             FlutterError.onError = (d) {
@@ -999,7 +1022,10 @@ void main() {
               overrides: [
                 profileStoreProvider.overrideWithValue(store),
                 // A generation is running, so the 'generating' row is live.
-                if (s.key == 'practice') ...[
+                if (name == 'practice-included')
+                  bundledPackSourcesProvider('B1')
+                      .overrideWith((_) async => [_pack]),
+                if (name == 'practice') ...[
                   generationProvider.overrideWith(_Running.new),
                   audioPrepProvider.overrideWith(_Preparing.new),
                 ],
@@ -1011,7 +1037,7 @@ void main() {
                 child: MaterialApp(
                   debugShowCheckedModeBanner: false,
                   locale: Locale(
-                    s.key == 'create' || s.key.endsWith('-en') ? 'en' : 'uk',
+                    name == 'create' || name.endsWith('-en') ? 'en' : 'uk',
                   ),
                   supportedLocales: AppLocalizations.supportedLocales,
                   localizationsDelegates: [
@@ -1019,6 +1045,14 @@ void main() {
                     ...GlobalMaterialLocalizations.delegates,
                   ],
                   theme: buildTheme(b),
+                  builder: (c, w) => s.key.startsWith('x13-')
+                      ? MediaQuery(
+                          data: MediaQuery.of(
+                            c,
+                          ).copyWith(textScaler: const TextScaler.linear(1.3)),
+                          child: w!,
+                        )
+                      : w!,
                   home: s.value,
                 ),
               ),
@@ -1035,7 +1069,7 @@ void main() {
             'writing-feedback-text': 'Ваш текст',
             'writing-feedback-errors': 'Помилки',
             'oral-feedback-transcript': 'Запис розмови',
-          }[s.key];
+          }[name];
           if (scrollTo != null) {
             await Scrollable.ensureVisible(
               tester.element(find.textContaining(scrollTo).first),

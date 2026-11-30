@@ -5,9 +5,10 @@ import 'dart:math';
 import 'dart:io';
 
 import 'package:drift/drift.dart';
-import 'package:flutter/services.dart' show rootBundle;
+import 'package:flutter/services.dart' show AssetManifest, rootBundle;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as path;
+import 'package:uuid/uuid.dart';
 
 import '../ai/generation.dart';
 import '../ai/images.dart';
@@ -18,6 +19,7 @@ import '../exam/content.dart';
 import '../exam/generate_test.dart';
 import '../exam/listening_content.dart';
 import '../exam/oral_content.dart';
+import '../exam/packs.dart';
 import '../exam/test_images.dart';
 import '../exam/spec.dart';
 import '../speech/listening_audio.dart';
@@ -51,6 +53,46 @@ final testsProvider = StreamProvider<List<TestData>>((ref) async* {
         ..orderBy([(t) => OrderingTerm.desc(t.createdAt)]))
       .watch();
 });
+
+/// The sources of the packs shipped under `assets/packs/<level>/`. Overridden
+/// in tests.
+final bundledPackSourcesProvider = FutureProvider.family<List<String>, String>((
+  ref,
+  level,
+) async {
+  final manifest = await AssetManifest.loadFromAssetBundle(rootBundle);
+  return [
+    for (final k in manifest.listAssets())
+      if (k.startsWith('assets/packs/$level/') && k.endsWith('.json'))
+        await rootBundle.loadString(k),
+  ];
+});
+
+/// Copies [pack] into the profile (once per bundledId); returns the test id.
+Future<String> copyBundledTest(ProfileDatabase db, Pack pack) async {
+  final have = await (db.select(
+    db.test,
+  )..where((t) => t.bundledId.equals(pack.bundledId))).getSingleOrNull();
+  if (have != null) return have.id;
+  final v = copyBundled(pack);
+  final id = const Uuid().v4();
+  await db
+      .into(db.test)
+      .insert(
+        TestCompanion.insert(
+          id: id,
+          source: v['source'] as String,
+          bundledId: Value(pack.bundledId),
+          level: pack.level,
+          specVersion: pack.specVersion,
+          createdAt: DateTime.now(),
+          status: v['status'] as String,
+          topicsJson: v['topicsJson'] as String,
+          contentJson: v['contentJson'] as String,
+        ),
+      );
+  return id;
+}
 
 final attemptsProvider = StreamProvider<List<AttemptData>>((ref) async* {
   final db = await ref.watch(activeDbProvider.future);

@@ -93,6 +93,10 @@ class _WritingScreenState extends ConsumerState<WritingScreen> {
     final fresh = <String>[];
     for (final f in picked) {
       final pdf = _isPdf(f.bytes);
+      if (pdf && f.bytes.length > maxPdfBytes) {
+        if (mounted) _toast(l10n.pdfTooLarge);
+        continue;
+      }
       try {
         final bytes = pdf ? f.bytes : await compute(preparePageImage, f.bytes);
         // Next free number, so a removed page's file name is never reused.
@@ -136,14 +140,19 @@ class _WritingScreenState extends ConsumerState<WritingScreen> {
     if (c == null) return;
     setState(() => _busy = 'transcribe');
     try {
+      final attachments = [
+        for (final page in pages)
+          Attachment(
+            await File(p.join(_media.path, page as String)).readAsBytes(),
+            page.endsWith('.pdf') ? 'application/pdf' : 'image/jpeg',
+          ),
+      ];
+      if (attachments.fold(0, (s, a) => s + a.bytes.length) > maxRequestBytes) {
+        if (mounted) _toast(l10n.pagesTooLarge);
+        return;
+      }
       final t = await transcribePages(
-        pages: [
-          for (final page in pages)
-            Attachment(
-              await File(p.join(_media.path, page as String)).readAsBytes(),
-              page.endsWith('.pdf') ? 'application/pdf' : 'image/jpeg',
-            ),
-        ],
+        pages: attachments,
         provider: c.p.provider,
         apiKey: c.key,
         model: c.p.model,

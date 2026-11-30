@@ -38,6 +38,8 @@ certyfikatpolski.pl blocks automated access. The files still to download, with t
 - **Tests (done, 32 passing)**: export→import round trip; malicious zips and DBs rejected; download resume, hash mismatch, and unsafe tar rejected; spec JSON validation; connection errors; all 5 locales render.
 
 ## Phase 2 — Engine + reading & grammar (≈2 weeks) → first usable build
+
+> **Status:** Implemented (engine, LLM client, reading and grammar generation, scoring, review with explanations, history). Verify: generation quality against the real APIs.
 - [ ] Spec loader and session state machine with deadlines, breaks, an injected clock, and resume after kill.
 - [ ] LlmClient for Claude and OpenAI: JSON schema output, retry, refusal and error handling.
 - [ ] Generation of the reading and grammar modules in pure Dart: self-check pass, topic "avoid" list, background job.
@@ -47,6 +49,8 @@ certyfikatpolski.pl blocks automated access. The files still to download, with t
 - **Tests**: scoring normalisation (diacritics count, case ignored); timer expiry auto-submits; resume after a simulated kill; the topic "avoid" list reaches the prompt.
 
 ## Phase 3 — Listening (≈1.5 weeks)
+
+> **Status:** Implemented (listening scripts, on-device audio rendering, exam player, picture task). Verify on devices: audio rendering and playback; real-API script quality.
 - [ ] Script generation with speaker, pause, and repeat markup.
 - [ ] SpeechClient TTS: offline Piper voices, plus OpenAI TTS as an option. Voice assignment per speaker.
 - [ ] Render audio and cache it: at generation time for generated tests, on first open for bundled tests.
@@ -55,6 +59,8 @@ certyfikatpolski.pl blocks automated access. The files still to download, with t
 - **Tests**: playback schedule built from the spec (a pure function).
 
 ## Phase 4 — Writing (≈2 weeks)
+
+> **Status:** Implemented (sets, capture with a 20 MB PDF / 25 MB request limit, transcription, two-assessor grading, feedback, model answers). Verify: camera on phones; grading and transcription quality with real API calls (grader calibration still to run).
 - [ ] Writing task sets (choose 1 of 3) under the module timer.
 - [ ] Capture: camera (Android) or file/PDF (desktop), several pages, reorder.
 - [ ] Vision transcription → confirm/fix screen with edit log → word count.
@@ -68,6 +74,8 @@ certyfikatpolski.pl blocks automated access. The files still to download, with t
 - **Tests**: word counter (Polish punctuation, hyphens, numbers); sub-scores clamped and summed (B1 total ≤ 30).
 
 ## Phase 5 — Speaking (≈3 weeks; core feature)
+
+> **Status:** Implemented (oral sets, photo pack with attributions, session, AI examiner turn loop, recording and offline STT, feedback). Verify on devices: recording, playback, Whisper speed. The OpenAI audio pronunciation path is deferred.
 - [ ] Oral set generation: task cards + scene specs.
 - [ ] Photos:
   - OpenAI image generation from the scene spec, with a vision check and one regeneration
@@ -81,12 +89,16 @@ certyfikatpolski.pl blocks automated access. The files still to download, with t
 - **Tests**: examiner turn assembly (with a stubbed LLM); oral state machine timings. Manual: 10 full oral sessions per level.
 
 ## Phase 6 — Full simulation + progress (≈1.5 weeks)
+
+> **Status:** Implemented (full written exam, oral as its own session, verdicts, dashboard limited to the target level, readiness, history).
 - [ ] Full written exam: all modules in order with breaks. Oral as a separate session.
 - [ ] Overall result using the level's pass rule.
 - [ ] Dashboard: per-section trend charts with the threshold line, weak spots, readiness, and exam-date countdown.
 - **Tests**: pass rules (B1 50% per module; B2 60% per module); readiness calculation.
 
 ## Phase 7 — Bundled test packs (≈1 week + 1 week review)
+
+> **Status:** Tooling implemented and the app lists approved packs from `assets/packs/<level>/` in Practice as "Included test". No packs exist yet: still to generate with keys (`tool/generate_pack.dart`), review by a human and approve. B2/C1/A2/C2 specs are pending the reference downloads.
 - [ ] `tool/generate_pack.dart`: runs the same pipeline with the developer's key and the `reference/` samples as style input.
 - [ ] `tool/review_pack.dart`:
   - prints each test for human QA (answer keys, level fit, naturalness)
@@ -97,6 +109,8 @@ certyfikatpolski.pl blocks automated access. The files still to download, with t
 - **Tests**: every pack JSON validates against the content schema; `bundledId`s are unique; starting a bundled test copies it into the profile once.
 
 ## Phase 8 — Release (≈1 week)
+
+> **Status:** Implemented: About and privacy screen, accessibility pass (tooltips, 1.3x text scale checked), split-per-ABI APKs in the release workflow, site update. Still open: human check of the PL/UK/BE/RU strings, Windows MSIX and Linux packaging, and everything under "Testing status" in the README.
 - [ ] Human check of the PL, UK, BE, and RU UI strings; accessibility pass (font scaling, screen reader labels).
 - [ ] Packaging: Android AAB/APK, Windows MSIX, Linux AppImage or Flatpak. The speech models are downloaded, not bundled, which keeps the APK small.
 - [ ] Privacy note (data goes only to the chosen AI provider).

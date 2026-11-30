@@ -13,6 +13,7 @@ import 'package:pl_test_prep/app/levels.dart';
 import 'package:pl_test_prep/app/results_screen.dart';
 import 'package:path/path.dart' as p;
 import 'package:pl_test_prep/exam/listening_content.dart';
+import 'package:pl_test_prep/exam/packs.dart';
 import 'package:pl_test_prep/exam/result.dart';
 import 'package:pl_test_prep/exam/session.dart';
 import 'package:pl_test_prep/exam/spec.dart';
@@ -207,7 +208,7 @@ void main() {
     expect(find.text('Not passed'), findsNWidgets(2));
     expect(find.text('1 points missing'), findsOneWidget);
     expect(find.text('0.5 points missing'), findsOneWidget);
-    expect(find.textContaining('not included yet'), findsOneWidget);
+    expect(find.textContaining('Not part of this attempt'), findsOneWidget);
     await tester.runAsync(() async {
       final row = await db.select(db.attempt).getSingle();
       expect(row.finishedAt, isNotNull);
@@ -378,6 +379,46 @@ void main() {
     await settle(tester);
     expect(find.text('Audio needs the offline voices'), findsOneWidget);
     expect(find.text('Speech test'), findsOneWidget);
+    await close(tester);
+  });
+
+  testWidgets('an included test is offered once and copied into the profile', (
+    tester,
+  ) async {
+    await prepare(tester);
+    final pack = jsonEncode({
+      'bundledId': 'b1-001',
+      'level': 'B1',
+      'specVersion': 1,
+      'topics': ['dom'],
+      'approved': true,
+      'modules': [
+        fixtureListening(rendered: false).toJson(),
+        for (final m in fixtureContent.modules) m.toJson(),
+      ],
+    });
+    await show(
+      tester,
+      const PracticeScreen(),
+      overrides: [
+        bundledPackSourcesProvider('B1').overrideWith((_) async => [pack]),
+      ],
+    );
+    expect(find.text('Included test'), findsOneWidget);
+    await tester.tap(find.text('Add to my tests'));
+    await settle(tester);
+    expect(find.text('Included test'), findsNothing);
+    final rows = await tester.runAsync(() => db.select(db.test).get());
+    final copy = rows!.singleWhere((t) => t.source == 'bundled');
+    expect(copy.bundledId, 'b1-001');
+    expect(copy.status, 'ready');
+    expect(copy.contentJson, isNot(contains('bundledId')));
+    expect(find.text('Prepare audio'), findsOneWidget); // needs on-device audio
+    await tester.runAsync(() async {
+      final again = Pack.parse(pack);
+      expect(await copyBundledTest(db, again), copy.id);
+      expect(await db.select(db.test).get(), hasLength(2));
+    });
     await close(tester);
   });
 

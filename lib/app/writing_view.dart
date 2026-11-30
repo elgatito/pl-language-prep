@@ -75,7 +75,8 @@ class WritingTaskCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final photo = task.photoPath == null || mediaDir == null
+    final asset = task.photoPath?.startsWith('asset:') ?? false; // pack photo
+    final photo = task.photoPath == null || mediaDir == null || asset
         ? null
         : File(p.join(mediaDir!.path, task.photoPath!));
     return Column(
@@ -89,7 +90,16 @@ class WritingTaskCard extends StatelessWidget {
         Text(task.instruction, style: theme.textTheme.bodyLarge),
         if (task.photoSpec != null) ...[
           const SizedBox(height: 8),
-          if (photo != null && photo.existsSync())
+          if (asset)
+            ClipRRect(
+              borderRadius: BorderRadius.circular(12),
+              child: Image.asset(
+                task.photoPath!.substring(6),
+                height: 180,
+                fit: BoxFit.cover,
+              ),
+            )
+          else if (photo != null && photo.existsSync())
             ClipRRect(
               borderRadius: BorderRadius.circular(12),
               child: Image.file(photo, height: 180, fit: BoxFit.cover),

@@ -30,6 +30,13 @@ void main() {
     },
   );
 
+  test('chartRange fits the data and the threshold, within 0-100', () {
+    expect(chartRange([s(.6, 1), s(.8, 2)], .5), (40.0, 90.0));
+    expect(chartRange([s(.1, 1)], .5), (0.0, 60.0));
+    expect(chartRange([s(1, 1)], .5), (40.0, 100.0));
+    expect(chartRange([], .5), (40.0, 60.0));
+  });
+
   test('seriesOf sorts by time', () {
     final all = [s(.5, 3), s(.6, 1, 'grammar'), s(.7, 2)];
     expect(seriesOf(all, 'reading').map((e) => e.fraction), [.7, .5]);

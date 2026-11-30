@@ -138,6 +138,69 @@ void main() {
     await close(tester);
   });
 
+  testWidgets('dashboard counts only tests at the target level', (
+    tester,
+  ) async {
+    await prepare(tester);
+    await tester.runAsync(
+      () => db
+          .into(db.test)
+          .insert(
+            TestCompanion.insert(
+              id: 't2',
+              source: 'generated',
+              level: 'B2',
+              specVersion: 1,
+              createdAt: DateTime(2026, 3, 1),
+              status: 'ready',
+              topicsJson: '[]',
+              contentJson: '{"modules":[]}',
+            ),
+          ),
+    );
+    await attempt(tester, 'a1', 'section', 1, mod('listening', 24));
+    await tester.runAsync(
+      () => db
+          .into(db.attempt)
+          .insert(
+            AttemptCompanion.insert(
+              id: 'b2',
+              testId: 't2',
+              mode: 'section',
+              startedAt: DateTime(2026, 3, 2),
+              stateJson: '{}',
+              resultJson: Value(jsonEncode(mod('reading', 3))),
+            ),
+          ),
+    );
+    await show(tester, const Dashboard());
+    expect(find.text('Rozumienie ze słuchu: Ready'), findsOneWidget);
+    expect(find.text('Rozumienie tekstów pisanych: No data'), findsOneWidget);
+    expect(find.text('Weak spots'), findsNothing);
+    await close(tester);
+  });
+
+  testWidgets('results name only what is not part of the attempt', (
+    tester,
+  ) async {
+    await prepare(tester);
+    await attempt(tester, 'r1', 'section', 1, {
+      ...mod('reading', 3),
+      'explanations': {},
+      'disputed': ['reading/0/0', 'reading/0/1'],
+    });
+    await show(tester, const ResultsScreen(attemptId: 'r1'));
+    expect(
+      find.text(
+        'Not part of this attempt: Rozumienie ze słuchu, '
+        'Poprawność gramatyczna, Pisanie, Mówienie.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('2 items excluded after your reports'), findsOneWidget);
+    await close(tester);
+  });
+
   testWidgets('dashboard without attempts is calm', (tester) async {
     await prepare(tester);
     await show(tester, const Dashboard());

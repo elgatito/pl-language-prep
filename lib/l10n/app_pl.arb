@@ -122,7 +122,6 @@
   "passed": "Zaliczono",
   "notPassed": "Niezaliczono",
   "pointsMissing": "Brakuje {points} pkt",
-  "resultsNote": "Mówienie nie jest jeszcze uwzględnione.",
   "reviewAnswers": "Przejrzyj odpowiedzi",
   "reviewTitle": "Przegląd",
   "yourAnswer": "Twoja odpowiedź",
@@ -227,5 +226,39 @@
   "readinessOverallNotReady": "Jeszcze nie: popracuj nad sekcjami oznaczonymi na czerwono.",
   "readinessOverallNoData": "Zrób kilka testów, aby zobaczyć swoją gotowość.",
   "historyTitle": "Historia",
-  "noPracticeTest": "Brak gotowego testu do ćwiczeń."
+  "noPracticeTest": "Brak gotowego testu do ćwiczeń.",
+  "includedTest": "Test w zestawie",
+  "includedTestHint": "Gotowy i sprawdzony. Klucz AI nie jest potrzebny.",
+  "resultsNotIncluded": "Nie wchodzi w skład tego podejścia: {parts}.",
+  "@resultsNotIncluded": {
+    "placeholders": {
+      "parts": {
+        "type": "String"
+      }
+    }
+  },
+  "disputedSummary": "{count, plural, one{{count} zadanie wyłączone po Twoich zgłoszeniach} few{{count} zadania wyłączone po Twoich zgłoszeniach} many{{count} zadań wyłączonych po Twoich zgłoszeniach} other{{count} zadania wyłączone po Twoich zgłoszeniach}}",
+  "@disputedSummary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pdfTooLarge": "Ten PDF jest większy niż 20 MB. Użyj mniejszego pliku lub zdjęć.",
+  "pagesTooLarge": "Strony razem ważą ponad 25 MB. Usuń część stron lub użyj mniejszych plików.",
+  "aboutTitle": "O aplikacji i prywatność",
+  "aboutPurpose": "Darmowy symulator państwowego egzaminu z języka polskiego (certyfikat) z prawdziwymi limitami czasu i punktacją. Generuje testy z pomocą AI, ocenia wypracowania i wypowiedzi oraz pokazuje postępy.",
+  "aboutPrivacyTitle": "Prywatność",
+  "aboutPrivacy": "Profile, odpowiedzi, nagrania i klucze API zostają na tym urządzeniu. Treść testów, strony z wypracowaniem i nagrane odpowiedzi trafiają tylko do wybranego dostawcy AI, z Twoim własnym kluczem (do OpenAI tylko po włączeniu jego opcji mowy lub zdjęć). Nie ma konta, analityki ani telemetrii.",
+  "aboutDisclaimerTitle": "Zastrzeżenie",
+  "aboutDisclaimer": "Niezależny projekt open source. Nie jest związany z Państwową Komisją do spraw Poświadczania Znajomości Języka Polskiego jako Obcego, NAWA ani certyfikatpolski.pl, ani przez nie wspierany. Testy pisze AI; to materiał ćwiczeniowy, nie oficjalne arkusze egzaminacyjne.",
+  "aboutLicenseTitle": "Licencja i kod źródłowy",
+  "aboutLicense": "GNU GPL-3.0. Kod źródłowy:",
+  "aboutPackages": "Licencje pakietów",
+  "aboutSpeechTitle": "Modele mowy",
+  "aboutSpeechNote": "Pobierane na życzenie i uruchamiane na urządzeniu. espeak-ng (GPL-3.0) jest używany przez sherpa-onnx do polskiej wymowy.",
+  "aboutPhotosTitle": "Zdjęcia",
+  "aboutPhotosNote": "Zdjęcia do części ustnej: autor, licencja, źródło.",
+  "addIncludedTest": "Dodaj do moich testów"
 }
