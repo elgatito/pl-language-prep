@@ -1,6 +1,7 @@
 {
   "level": "B1",
   "specVersion": 1,
+  "complete": true,
   "sources": ["arkusz B1 2021-06", "Pisanie B1", "Mówienie B1", "certyfikatpolski.pl Struktura egzaminu"],
   "written": {
     "breakMinutes": 10,

@@ -1,0 +1,37 @@
+{
+  "level": "C1",
+  "specVersion": 1,
+  "complete": false,
+  "sources": [
+    "certyfikatpolski.pl Struktura egzaminu",
+    "Uniwersytet Łódzki exam centre (module minutes, approximate)"
+  ],
+  "written": {
+    "breakMinutes": 10,
+    "maxMinutes": 250,
+    "passRule": "each_module",
+    "threshold": 0.6,
+    "modules": [
+      {
+        "id": "listening",
+        "minutes": 30
+      },
+      {
+        "id": "reading",
+        "minutes": 60
+      },
+      {
+        "id": "grammar",
+        "minutes": 60
+      },
+      {
+        "id": "writing",
+        "minutes": 90
+      }
+    ]
+  },
+  "oral": {
+    "maxMinutes": 20,
+    "threshold": 0.6
+  }
+}

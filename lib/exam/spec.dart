@@ -30,13 +30,14 @@ class Task {
 class Module {
   Module.fromJson(Json j)
     : id = j['id'] as String,
-      minutes = j['minutes'] as int,
-      maxPoints = (j['maxPoints'] as num).toDouble(),
+      minutes = j['minutes'] as int?,
+      maxPoints = (j['maxPoints'] as num?)?.toDouble(),
       tasks = j['tasks'] == null ? const [] : _list(j['tasks'], Task.fromJson);
 
   final String id;
-  final int minutes;
-  final double maxPoints;
+  // Null where SPEC §1.1 gives no figure (incomplete specs).
+  final int? minutes;
+  final double? maxPoints;
   // Empty for writing, which is described by [WritingSpec].
   final List<Task> tasks;
 }
@@ -69,19 +70,22 @@ class RubricCriterion {
 class WritingSpec {
   WritingSpec.fromJson(Json j)
     : setsToChooseFrom = j['setsToChooseFrom'] as int,
-      tasks = _list(j['tasks'], WritingTask.fromJson),
-      lengthToleranceWords = j['lengthToleranceWords'] as int,
-      assessors = j['assessors'] as int,
-      step = (j['step'] as num).toDouble(),
-      rubric = _list(j['rubric'], RubricCriterion.fromJson),
-      errorCategories = List<String>.from(j['errorCategories'] as List),
-      orthographyScope = List<String>.from(j['orthographyScope'] as List);
+      tasks = _list(j['tasks'] ?? const [], WritingTask.fromJson),
+      lengthToleranceWords = j['lengthToleranceWords'] as int?,
+      lengthTolerancePercent = j['lengthTolerancePercent'] as int?,
+      assessors = j['assessors'] as int?,
+      step = (j['step'] as num?)?.toDouble(),
+      rubric = _list(j['rubric'] ?? const [], RubricCriterion.fromJson),
+      errorCategories = List<String>.from(j['errorCategories'] ?? const []),
+      orthographyScope = List<String>.from(j['orthographyScope'] ?? const []);
 
   final int setsToChooseFrom;
   final List<WritingTask> tasks;
-  final int lengthToleranceWords;
-  final int assessors;
-  final double step;
+  // One of the two tolerances is set; both null while the spec is incomplete.
+  final int? lengthToleranceWords;
+  final int? lengthTolerancePercent;
+  final int? assessors;
+  final double? step;
   final List<RubricCriterion> rubric;
   final List<String> errorCategories;
   final List<String> orthographyScope;
@@ -94,14 +98,16 @@ class WrittenSpec {
       passRule = j['passRule'] as String,
       threshold = (j['threshold'] as num).toDouble(),
       modules = _list(j['modules'], Module.fromJson),
-      writing = WritingSpec.fromJson(j['writing'] as Json);
+      writing = j['writing'] == null
+          ? null
+          : WritingSpec.fromJson(j['writing'] as Json);
 
   final int breakMinutes;
   final int maxMinutes;
   final String passRule; // each_module | aggregate
   final double threshold;
   final List<Module> modules;
-  final WritingSpec writing;
+  final WritingSpec? writing;
 }
 
 class OralTask {
@@ -126,20 +132,20 @@ class OralSpec {
   OralSpec.fromJson(Json j)
     : maxMinutes = j['maxMinutes'] as int,
       threshold = (j['threshold'] as num).toDouble(),
-      maxPoints = (j['maxPoints'] as num).toDouble(),
-      setsToDraw = j['setsToDraw'] as int,
-      prepMinutes = j['prepMinutes'] as int,
-      warmupMinutes = j['warmupMinutes'] as int,
-      tasks = _list(j['tasks'], OralTask.fromJson),
-      rubric = _list(j['rubric'], OralCriterion.fromJson),
-      rubricVerified = j['rubricVerified'] as bool;
+      maxPoints = (j['maxPoints'] as num?)?.toDouble(),
+      setsToDraw = j['setsToDraw'] as int?,
+      prepMinutes = j['prepMinutes'] as int?,
+      warmupMinutes = j['warmupMinutes'] as int?,
+      tasks = _list(j['tasks'] ?? const [], OralTask.fromJson),
+      rubric = _list(j['rubric'] ?? const [], OralCriterion.fromJson),
+      rubricVerified = j['rubricVerified'] as bool? ?? false;
 
   final int maxMinutes;
   final double threshold;
-  final double maxPoints;
-  final int setsToDraw;
-  final int prepMinutes;
-  final int warmupMinutes;
+  final double? maxPoints;
+  final int? setsToDraw;
+  final int? prepMinutes;
+  final int? warmupMinutes;
   final List<OralTask> tasks;
   final List<OralCriterion> rubric;
   final bool rubricVerified;
@@ -149,14 +155,17 @@ class ExamSpec {
   ExamSpec.fromJson(Json j)
     : level = j['level'] as String,
       specVersion = j['specVersion'] as int,
+      complete = j['complete'] as bool,
       sources = List<String>.from(j['sources'] as List),
       written = WrittenSpec.fromJson(j['written'] as Json),
       oral = OralSpec.fromJson(j['oral'] as Json),
-      topics = List<String>.from(j['topics'] as List),
-      textTypes = List<String>.from(j['textTypes'] as List);
+      topics = List<String>.from(j['topics'] ?? const []),
+      textTypes = List<String>.from(j['textTypes'] ?? const []);
 
   final String level;
   final int specVersion;
+  // False while tasks/points/timing are not filled from an official paper.
+  final bool complete;
   final List<String> sources;
   final WrittenSpec written;
   final OralSpec oral;

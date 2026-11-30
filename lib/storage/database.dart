@@ -5,7 +5,7 @@ import 'dart:io';
 
 part 'database.g.dart';
 
-const profileSchemaVersion = 1;
+const profileSchemaVersion = 2;
 
 class Profile extends Table {
   TextColumn get id => text()();
@@ -23,7 +23,39 @@ class Profile extends Table {
   Set<Column> get primaryKey => {id};
 }
 
-@DriftDatabase(tables: [Profile])
+class Test extends Table {
+  TextColumn get id => text()();
+  TextColumn get source => text()(); // bundled|generated
+  TextColumn get bundledId => text().nullable()();
+  TextColumn get level => text()();
+  IntColumn get specVersion => integer()();
+  DateTimeColumn get createdAt => dateTime()();
+  TextColumn get status => text()(); // generating|ready|failed
+  TextColumn get topicsJson => text()();
+  TextColumn get contentJson => text()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+// ARCHITECTURE §5's module_run is folded into stateJson (the serialized
+// ExamSession, written on every transition) until grading needs its own rows.
+// media, explanation and saved_example tables come with their features.
+class Attempt extends Table {
+  TextColumn get id => text()();
+  TextColumn get testId => text().references(Test, #id)();
+  TextColumn get mode => text()(); // full_written|section
+  TextColumn get moduleId => text().nullable()();
+  DateTimeColumn get startedAt => dateTime()();
+  DateTimeColumn get finishedAt => dateTime().nullable()();
+  TextColumn get stateJson => text()();
+  TextColumn get resultJson => text().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+@DriftDatabase(tables: [Profile, Test, Attempt])
 class ProfileDatabase extends _$ProfileDatabase {
   ProfileDatabase(File file, {DatabaseSetup? setup})
     : super(NativeDatabase(file, setup: setup));
@@ -32,4 +64,15 @@ class ProfileDatabase extends _$ProfileDatabase {
 
   @override
   int get schemaVersion => profileSchemaVersion;
+
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+    onCreate: (m) => m.createAll(),
+    onUpgrade: (m, from, to) async {
+      if (from < 2) {
+        await m.createTable(test);
+        await m.createTable(attempt);
+      }
+    },
+  );
 }

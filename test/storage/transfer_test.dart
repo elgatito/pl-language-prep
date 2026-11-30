@@ -7,6 +7,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:pl_test_prep/storage/database.dart';
 import 'package:pl_test_prep/storage/profile_store.dart';
 import 'package:pl_test_prep/storage/transfer.dart';
+// ignore: depend_on_referenced_packages
+import 'package:sqlite3/sqlite3.dart' as sqlite;
 
 void main() {
   late Directory root;
@@ -89,6 +91,35 @@ void main() {
     expect(File('$m/a.bin').readAsBytesSync(), [1, 2, 3]);
     expect(File('$m/sub/b.bin').readAsBytesSync(), List.filled(5000, 7));
     expect(Directory('${root.path}/import-staging').listSync(), isEmpty);
+  });
+
+  test('imports a schema v1 profile and migrates it to v2', () async {
+    final v1 = File('${root.path}/v1.db');
+    sqlite.sqlite3.open(v1.path)
+      ..execute('''
+        CREATE TABLE profile (
+          id TEXT NOT NULL PRIMARY KEY, name TEXT NOT NULL,
+          native_lang TEXT NOT NULL, target_level TEXT NOT NULL,
+          exam_date INTEGER NULL, provider TEXT NOT NULL, model TEXT NOT NULL,
+          speech_backend TEXT NOT NULL, generate_photos INTEGER NOT NULL,
+          created_at INTEGER NOT NULL)''')
+      ..execute(
+        "INSERT INTO profile VALUES ('old', 'Olga', 'pl', 'B1', NULL, "
+        "'claude', 'm', 'offline', 0, 0)",
+      )
+      ..execute('PRAGMA user_version = 1')
+      ..close();
+
+    final newId = await importProfile(
+      store,
+      zipOf({...valid(), 'profile.db': v1.readAsBytesSync()}),
+    );
+    final db = await store.open(newId);
+    expect((await db.select(db.profile).getSingle()).name, 'Olga');
+    expect(await db.select(db.test).get(), isEmpty);
+    expect(await db.select(db.attempt).get(), isEmpty);
+    final version = await db.customSelect('PRAGMA user_version').getSingle();
+    expect(version.data.values.first, 2);
   });
 
   test('rejects unsafe or unexpected entries', () async {
