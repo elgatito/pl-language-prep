@@ -18,6 +18,6 @@ Polish Language Preparation app: a free simulator for the Polish state certifica
 
 Early release. Automated tests (unit, widget flows, screenshots) pass in CI. Not yet verified: speech, camera, recording and playback on real devices; the quality of generated tests and grading against the real APIs; OpenAI pronunciation grading (deferred); no bundled test packs have been generated yet. See [docs/PLAN.md](docs/PLAN.md).
 
-Docs: [Spec](docs/SPEC.md) · [Architecture](docs/ARCHITECTURE.md) · [Plan](docs/PLAN.md) · [Releasing](docs/RELEASING.md)
+Docs: [Spec](docs/SPEC.md) · [Architecture](docs/ARCHITECTURE.md) · [Plan](docs/PLAN.md) · [Releasing](docs/RELEASING.md) · [Development](docs/DEVELOPMENT.md)
 
 License: [GPL-3.0](LICENSE). The app bundles espeak-ng (GPL-3.0) via sherpa-onnx for offline Polish speech.
