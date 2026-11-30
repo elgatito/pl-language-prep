@@ -10,6 +10,8 @@ import 'package:pl_test_prep/exam/generate_test.dart';
 import 'package:pl_test_prep/exam/spec.dart';
 import 'package:pl_test_prep/storage/database.dart';
 
+import 'listening_fixture.dart';
+
 final spec = ExamSpec.fromJson(
   jsonDecode(File('assets/specs/b1.json').readAsStringSync()) as Json,
 );
@@ -102,7 +104,13 @@ Future<({ModuleContent content, List<String> topics})> gen(
 );
 
 void main() {
-  Stub good() => Stub((n, _) => n == 'problems' ? noProblems() : valid(n));
+  Stub good() => Stub(
+    (n, _) => n == 'problems'
+        ? noProblems()
+        : n == 'listening'
+        ? validListening(mod('listening'))
+        : valid(n),
+  );
 
   test(
     'schema has t1..tN in spec order with the content task schemas',
@@ -292,7 +300,7 @@ void main() {
     setUp(() => db = ProfileDatabase.forTesting(NativeDatabase.memory()));
     tearDown(() => db.close());
 
-    test('writes ready with both modules and their topics', () async {
+    test('writes ready with the three modules and their topics', () async {
       final s = good();
       final id = await generateWrittenTest(
         db,
@@ -311,7 +319,11 @@ void main() {
       final content = WrittenContent.fromJson(
         jsonDecode(row.contentJson) as Json,
       );
-      expect(content.modules.map((m) => m.id), ['reading', 'grammar']);
+      expect(content.modules.map((m) => m.id), [
+        'listening',
+        'reading',
+        'grammar',
+      ]);
       expect(jsonDecode(row.topicsJson) as List, isNotEmpty);
     });
 
@@ -343,7 +355,7 @@ void main() {
       final row = await (db.select(
         db.test,
       )..where((t) => t.id.isNotValue('old'))).getSingle();
-      // Reading takes the only unseen topic; grammar falls back to the pool.
+      // Listening, generated first, takes the only unseen topic.
       expect((jsonDecode(row.topicsJson) as List).first, spec.topics.first);
     });
 

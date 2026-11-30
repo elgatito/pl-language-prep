@@ -50,7 +50,7 @@ Json _moduleSchema(Module m) => {
   },
 };
 
-const _problemsSchema = {
+const problemsSchema = {
   'type': 'object',
   'additionalProperties': false,
   'required': ['problems'],
@@ -180,6 +180,14 @@ List<String> validateModule(Module spec, ModuleContent c) {
   }
 }
 
+/// One or two random topics, preferring ones not in [avoid].
+List<String> pickTopics(ExamSpec spec, List<String> avoid, Random random) {
+  final fresh = spec.topics.where((t) => !avoid.contains(t)).toList();
+  final pool = fresh.isEmpty ? [...spec.topics] : fresh;
+  pool.shuffle(random);
+  return pool.take(1 + random.nextInt(2)).toList();
+}
+
 /// Generates the content for [moduleId] ('reading' or 'grammar'). Costs 2 LLM
 /// calls at best (generate + self-check), 6 at worst (each generation retried
 /// once on validation errors, one regeneration after self-check problems).
@@ -194,10 +202,7 @@ Future<({ModuleContent content, List<String> topics})> generateModule({
   LlmCall llm = generateJson,
 }) async {
   final m = _module(spec, moduleId);
-  final fresh = spec.topics.where((t) => !avoidTopics.contains(t)).toList();
-  final pool = fresh.isEmpty ? [...spec.topics] : fresh;
-  pool.shuffle(random);
-  final topics = pool.take(1 + random.nextInt(2)).toList();
+  final topics = pickTopics(spec, avoidTopics, random);
 
   Future<Json> call(String system, String prompt, String name, Json schema) =>
       llm(
@@ -239,7 +244,7 @@ Future<({ModuleContent content, List<String> topics})> generateModule({
       '$selfCheckInstructions\nModule JSON (tasks in order, t1 = first):\n'
           '${_numbered(c)}',
       'problems',
-      _problemsSchema,
+      problemsSchema,
     );
     return [
       for (final p in out['problems'] as List)

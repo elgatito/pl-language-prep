@@ -19,6 +19,9 @@
         "id": "listening",
         "minutes": 30,
         "maxPoints": 30,
+        "readAheadSeconds": 30,
+        "pauseBetweenPlaysSeconds": 10,
+        "timingVerified": false,
         "tasks": [
           {
             "type": "mc_situation",
@@ -50,7 +53,7 @@
             "type": "match_images",
             "items": 10,
             "points": 0.5,
-            "images": 8,
+            "images": 11,
             "plays": 2
           }
         ]
