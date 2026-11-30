@@ -314,6 +314,10 @@ These are the checklist for the audio-based pronunciation assessment, and for it
 ### F10 Settings
 - Provider (Claude / OpenAI), API key, model (default Claude `claude-opus-5-5`; the user may pick a cheaper one), speech backend (provider / offline), "Generate photos" (needs an OpenAI key), native language, target level, and exam date.
 - An OpenAI key can be added next to a Claude key, only for speech and photos.
+- **Audio devices**: microphone (input) and speaker/headset (output) can be chosen from the devices the platform reports, each with a "System default" option and a short test (record 3 s and play it back; play a sample sentence).
+  - The choice is saved **per device, app-wide**, not per profile, because device IDs belong to one machine and must not travel in an exported profile.
+  - If a saved device is missing (unplugged), the app falls back to the system default and says so once.
+  - Platforms that don't support choosing a device hide that control.
 - "Test connection" button.
 
 ## 4. Non-functional
