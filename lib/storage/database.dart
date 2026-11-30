@@ -5,7 +5,7 @@ import 'dart:io';
 
 part 'database.g.dart';
 
-const profileSchemaVersion = 3;
+const profileSchemaVersion = 4;
 
 class Profile extends Table {
   TextColumn get id => text()();
@@ -18,6 +18,13 @@ class Profile extends Table {
   TextColumn get speechBackend => text()(); // offline|openai
   BoolColumn get generatePhotos => boolean()();
   DateTimeColumn get createdAt => dateTime()();
+  // Model choices (they depend on the user's provider account); null = the
+  // default in app/model_settings.dart.
+  TextColumn get openaiTtsModel => text().nullable()();
+  TextColumn get openaiSttModel => text().nullable()();
+  TextColumn get openaiImageModel => text().nullable()();
+  TextColumn get offlineVoice => text().nullable()(); // speech model id
+  TextColumn get offlineWhisper => text().nullable()(); // speech model id
 
   @override
   Set<Column> get primaryKey => {id};
@@ -88,6 +95,17 @@ class ProfileDatabase extends _$ProfileDatabase {
         await m.createTable(attempt);
       }
       if (from < 3) await m.createTable(savedExample);
+      if (from < 4) {
+        for (final c in [
+          profile.openaiTtsModel,
+          profile.openaiSttModel,
+          profile.openaiImageModel,
+          profile.offlineVoice,
+          profile.offlineWhisper,
+        ]) {
+          await m.addColumn(profile, c);
+        }
+      }
     },
   );
 }

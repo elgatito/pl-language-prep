@@ -12,6 +12,8 @@ import '../storage/providers.dart';
 import 'languages.dart';
 import 'layout.dart';
 import 'levels.dart';
+import 'model_settings.dart';
+import '../speech/models.dart';
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -196,6 +198,7 @@ class SettingsScreen extends ConsumerWidget {
               ),
             ],
           ),
+          _Advanced(p, (c) => _save(ref, c)),
           ListTile(
             leading: const Icon(Icons.info_outline),
             title: Text(l10n.aboutTitle),
@@ -367,6 +370,114 @@ class _ModelFieldState extends State<_ModelField> {
       onChanged: (v) {
         if (v.trim().isNotEmpty) widget.onChanged(v.trim());
       },
+    );
+  }
+}
+
+/// Model choices; collapsed because the defaults suit most accounts.
+class _Advanced extends StatelessWidget {
+  const _Advanced(this.p, this.save);
+  final ProfileData p;
+  final Future<void> Function(ProfileCompanion) save;
+
+  Widget _field(
+    String label,
+    String? value,
+    String def,
+    ProfileCompanion Function(Value<String?>) change, {
+    String? helper,
+    required AppLocalizations l10n,
+  }) => TextFormField(
+    initialValue: value ?? '',
+    decoration: InputDecoration(
+      labelText: label,
+      hintText: def,
+      helperText: helper ?? l10n.modelDefaultHelper(def),
+      helperMaxLines: 3,
+    ),
+    // Empty goes back to the default.
+    onChanged: (v) => save(change(Value(v.trim().isEmpty ? null : v.trim()))),
+  );
+
+  Widget _picker(
+    String label,
+    ModelKind kind,
+    String selected,
+    ProfileCompanion Function(Value<String?>) change, {
+    String? helper,
+  }) => DropdownMenu<String>(
+    expandedInsets: EdgeInsets.zero,
+    label: Text(label),
+    helperText: helper,
+    initialSelection: selected,
+    dropdownMenuEntries: [
+      for (final m in speechModels)
+        if (m.kind == kind) DropdownMenuEntry(value: m.id, label: m.label),
+    ],
+    onSelected: (v) {
+      if (v != null) save(change(Value(v)));
+    },
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final hints = {
+      'sherpa-onnx-whisper-tiny': l10n.whisperTinyHint,
+      'sherpa-onnx-whisper-base': l10n.whisperBaseHint,
+      'sherpa-onnx-whisper-small': l10n.whisperSmallHint,
+    };
+    final fields = [
+      _field(
+        l10n.openaiTtsModelLabel,
+        p.openaiTtsModel,
+        defaultTtsModel,
+        (v) => ProfileCompanion(openaiTtsModel: v),
+        helper: l10n.openaiTtsModelHelper,
+        l10n: l10n,
+      ),
+      _field(
+        l10n.openaiSttModelLabel,
+        p.openaiSttModel,
+        defaultSttModel,
+        (v) => ProfileCompanion(openaiSttModel: v),
+        l10n: l10n,
+      ),
+      _field(
+        l10n.openaiImageModelLabel,
+        p.openaiImageModel,
+        defaultImageModel,
+        (v) => ProfileCompanion(openaiImageModel: v),
+        l10n: l10n,
+      ),
+      _picker(
+        l10n.examinerVoice,
+        ModelKind.tts,
+        p.oralVoice,
+        (v) => ProfileCompanion(offlineVoice: v),
+      ),
+      _picker(
+        l10n.whisperModel,
+        ModelKind.stt,
+        p.oralWhisper,
+        (v) => ProfileCompanion(offlineWhisper: v),
+        helper: hints[p.oralWhisper],
+      ),
+    ];
+    return Card(
+      child: ExpansionTile(
+        backgroundColor: Colors.transparent,
+        shape: const Border(),
+        collapsedShape: const Border(),
+        title: Text(
+          l10n.advancedSection,
+          style: Theme.of(context).textTheme.titleMedium,
+        ),
+        childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+        children: [
+          for (final f in fields) ...[f, const SizedBox(height: 16)],
+        ],
+      ),
     );
   }
 }

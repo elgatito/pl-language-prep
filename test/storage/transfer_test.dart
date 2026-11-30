@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:archive/archive_io.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pl_test_prep/app/model_settings.dart';
 import 'package:pl_test_prep/storage/database.dart';
 import 'package:pl_test_prep/storage/profile_store.dart';
 import 'package:pl_test_prep/storage/transfer.dart';
@@ -93,7 +94,7 @@ void main() {
     expect(Directory('${root.path}/import-staging').listSync(), isEmpty);
   });
 
-  test('imports a schema v1 profile and migrates it to v3', () async {
+  test('imports a schema v1 profile and migrates it to v4', () async {
     final v1 = File('${root.path}/v1.db');
     sqlite.sqlite3.open(v1.path)
       ..execute('''
@@ -120,7 +121,11 @@ void main() {
     expect(await db.select(db.attempt).get(), isEmpty);
     expect(await db.select(db.savedExample).get(), isEmpty);
     final version = await db.customSelect('PRAGMA user_version').getSingle();
-    expect(version.data.values.first, 3);
+    expect(version.data.values.first, 4);
+    final row = await db.select(db.profile).getSingle();
+    expect(row.openaiTtsModel, isNull);
+    expect(row.offlineWhisper, isNull);
+    expect(row.ttsModel, 'gpt-4o-mini-tts');
   });
 
   test('rejects unsafe or unexpected entries', () async {

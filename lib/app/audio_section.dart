@@ -16,6 +16,7 @@ import '../speech/offline_speech.dart';
 import '../storage/app_settings.dart';
 import '../storage/providers.dart';
 import 'layout.dart';
+import 'model_settings.dart';
 
 /// Settings > Audio: pick microphone and speaker, with a short test of each.
 class AudioSection extends ConsumerStatefulWidget {
@@ -94,11 +95,12 @@ class _AudioSectionState extends ConsumerState<AudioSection> {
     final models = Directory(
       p.join(ref.read(profileStoreProvider).root.path, 'models'),
     );
-    if (isModelInstalled(models, modelById(oralVoiceId))) {
+    final voice = ref.read(activeProfileProvider).value?.oralVoice;
+    if (voice != null && isModelInstalled(models, modelById(voice))) {
       await tts(
         models,
         'Dzień dobry, to jest test głośnika.',
-        oralVoiceId,
+        voice,
         out,
       );
     } else {

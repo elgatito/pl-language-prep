@@ -21,13 +21,13 @@ void main() {
         200,
       );
     });
-    expect(await openAiTranscribe(apiKey: 'sk-x', wav: wav, client: c), 'Dzień dobry.');
+    expect(await openAiTranscribe(apiKey: 'sk-x', wav: wav, model: 'stt-x', client: c), 'Dzień dobry.');
     expect(seen.url.toString(), 'https://api.openai.com/v1/audio/transcriptions');
     expect(seen.method, 'POST');
     expect(seen.headers['Authorization'], 'Bearer sk-x');
     expect(seen.headers['content-type'], startsWith('multipart/form-data'));
     expect(body, contains('name="model"'));
-    expect(body, contains(openAiSttModel));
+    expect(body, contains('stt-x'));
     expect(body, contains('name="language"\r\n\r\npl'));
     expect(body, contains('name="file"; filename="turn.wav"'));
   });
@@ -35,7 +35,7 @@ void main() {
   test('errors carry the status, not the key', () async {
     final c = MockClient((_) async => http.Response('nope sk-x', 401));
     await expectLater(
-      openAiTranscribe(apiKey: 'sk-x', wav: wav, client: c),
+      openAiTranscribe(apiKey: 'sk-x', wav: wav, model: 'm', client: c),
       throwsA(
         isA<OpenAiSttException>().having(
           (e) => e.toString(),

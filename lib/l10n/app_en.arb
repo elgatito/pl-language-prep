@@ -457,5 +457,22 @@
   "aboutSpeechNote": "Downloaded on request and run on the device. espeak-ng (GPL-3.0) is used through sherpa-onnx for Polish pronunciation.",
   "aboutPhotosTitle": "Photos",
   "aboutPhotosNote": "Photos of the oral exam: author, license, source.",
-  "addIncludedTest": "Add to my tests"
+  "addIncludedTest": "Add to my tests",
+  "advancedSection": "Advanced",
+  "openaiTtsModelLabel": "OpenAI speech model",
+  "openaiTtsModelHelper": "OpenAI retires gpt-4o-mini-tts on 2027-01-06 — enter its successor here",
+  "openaiSttModelLabel": "OpenAI transcription model",
+  "openaiImageModelLabel": "OpenAI image model",
+  "modelDefaultHelper": "Empty = default ({model})",
+  "@modelDefaultHelper": {
+    "placeholders": {
+      "model": {
+        "type": "String"
+      }
+    }
+  },
+  "examinerVoice": "Offline examiner voice",
+  "whisperTinyHint": "Fastest, least accurate",
+  "whisperBaseHint": "Balanced speed and accuracy",
+  "whisperSmallHint": "Slowest, most accurate"
 }

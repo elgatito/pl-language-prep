@@ -25,10 +25,11 @@ const _criterionNotes = {
   'vocabulary': 'range and precision of vocabulary for the topics',
 };
 
-// shortcut: pronunciation needs audio and OpenAI's audio-input request shape
-// (Chat Completions input_audio; Responses API and text-only output
-// unconfirmed) is not verified, so it is never assessed and is left out of
-// the maximum. Add an audio path to gradeOral once verified.
+// shortcut: pronunciation is never assessed and is left out of the maximum.
+// OpenAI's docs (Audio in Chat Completions) show input_audio {data: base64,
+// format: "wav"} only with modalities ["text","audio"] on gpt-audio-1.5, and
+// do not say text-only output is allowed with audio input; verify that, then
+// add an audio path to gradeOral.
 const _errorCategories = ['grammar', 'lexical', 'style'];
 
 /// Criteria both assessors score; the audio-only ones are "not assessed".

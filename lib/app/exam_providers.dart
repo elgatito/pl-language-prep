@@ -30,6 +30,7 @@ import '../storage/database.dart';
 import '../storage/profile_store.dart';
 import '../storage/providers.dart';
 import 'levels.dart';
+import 'model_settings.dart';
 
 final activeDbProvider = FutureProvider<ProfileDatabase>((ref) async {
   final id = await ref.watch(activeIdProvider.future);
@@ -222,7 +223,7 @@ class ImagePrepNotifier extends Notifier<Map<String, AsyncValue<void>>> {
           make = (description, path) => producePhoto(
             generate: (prompt) => generateImage(
               apiKey: openAi,
-              model: imageModel,
+              model: prof.imageModel,
               prompt: prompt,
             ),
             check:
@@ -289,10 +290,6 @@ bool listeningRendered(ListeningContent c, Directory media) =>
 
 class AudioNeedsVoices implements Exception {}
 
-/// shortcut: OpenAI announced the shutdown of this model for 2027-01-06;
-/// it should become a setting (and move to a successor) before then.
-const openAiTtsModel = 'gpt-4o-mini-tts';
-
 /// Listening audio rendering per test id: loading while it runs, an error
 /// afterwards if it failed; a finished test has no entry. In the app-wide
 /// container, so it keeps going while the user navigates.
@@ -314,7 +311,7 @@ class AudioPrepNotifier extends Notifier<Map<String, AsyncValue<void>>> {
             apiKeyProvider((prof.id, 'openai')).future,
           );
           if (key == null || key.isEmpty) throw StateError('no OpenAI key');
-          render = openAiRenderer(apiKey: key, model: openAiTtsModel);
+          render = openAiRenderer(apiKey: key, model: prof.ttsModel);
         } else {
           final models = Directory(path.join(store.root.path, 'models'));
           final voices = {

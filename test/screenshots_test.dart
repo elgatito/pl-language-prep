@@ -921,9 +921,7 @@ void main() {
     root = Directory.systemTemp.createTempSync('shots');
     store = ProfileStore(root, const FlutterSecureStorage());
     // Plugins the Speech test screen creates; no platform side exists in tests.
-    for (final c in [
-      'com.llfbandit.record/messages',
-    ]) {
+    for (final c in ['com.llfbandit.record/messages']) {
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
           .setMockMethodCallHandler(MethodChannel(c), (_) async => null);
     }
@@ -975,6 +973,7 @@ void main() {
     'examples': const ExamplesScreen(),
     'profiles': const ProfilesScreen(),
     'settings': const SettingsScreen(),
+    'settings-advanced': const SettingsScreen(),
     'speech': const SpeechTestScreen(),
     'home-en': const HomeScreen(),
     'settings-en': const SettingsScreen(),
@@ -991,8 +990,13 @@ void main() {
         testWidgets('${s.key}-${sz.key}-${b.name}', skip: !shoot, (
           tester,
         ) async {
-          tester.view.physicalSize = name.startsWith('dashboard')
-              ? Size(sz.value.width, 1900) * 2
+          tester.view.physicalSize =
+              name.startsWith('dashboard') || name == 'settings-advanced'
+              ? Size(
+                      sz.value.width,
+                      name == 'settings-advanced' ? 2500 : 1900,
+                    ) *
+                    2
               : sz.value * 2;
           tester.view.devicePixelRatio = 2;
           addTearDown(tester.view.reset);
@@ -1092,6 +1096,11 @@ void main() {
               alignment: 0,
             );
             await tester.pump(const Duration(milliseconds: 100));
+          }
+          if (name == 'settings-advanced') {
+            await tester.tap(find.text('Додатково'));
+            await tester.pump(const Duration(milliseconds: 500));
+            await tester.pump(const Duration(milliseconds: 500));
           }
           await tester.runAsync(() async {
             final img =

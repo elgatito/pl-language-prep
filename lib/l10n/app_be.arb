@@ -269,5 +269,15 @@
   "aboutSpeechNote": "Спампоўваюцца на патрабаванне і працуюць на прыладзе. espeak-ng (GPL-3.0) выкарыстоўваецца праз sherpa-onnx для польскага вымаўлення.",
   "aboutPhotosTitle": "Фота",
   "aboutPhotosNote": "Фота вуснай часткі: аўтар, ліцэнзія, крыніца.",
-  "addIncludedTest": "Дадаць у мае тэсты"
+  "addIncludedTest": "Дадаць у мае тэсты",
+  "advancedSection": "Дадаткова",
+  "openaiTtsModelLabel": "Мадэль маўлення OpenAI",
+  "openaiTtsModelHelper": "OpenAI адключае gpt-4o-mini-tts 2027-01-06 — увядзіце тут яе пераемніцу",
+  "openaiSttModelLabel": "Мадэль транскрыпцыі OpenAI",
+  "openaiImageModelLabel": "Мадэль відарысаў OpenAI",
+  "modelDefaultHelper": "Пуста = па змоўчанні ({model})",
+  "examinerVoice": "Голас экзаменатара афлайн",
+  "whisperTinyHint": "Найхутчэйшая, найменш дакладная",
+  "whisperBaseHint": "Баланс хуткасці і дакладнасці",
+  "whisperSmallHint": "Найпаволейшая, найдакладнейшая"
 }

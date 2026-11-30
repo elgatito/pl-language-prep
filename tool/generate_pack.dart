@@ -13,6 +13,7 @@ import 'package:path/path.dart' as p;
 import 'package:pl_test_prep/ai/images.dart';
 import 'package:pl_test_prep/ai/llm.dart';
 import 'package:pl_test_prep/ai/photo_pack.dart';
+import 'package:pl_test_prep/app/model_settings.dart';
 import 'package:pl_test_prep/exam/generate_test.dart';
 import 'package:pl_test_prep/exam/spec.dart';
 import 'package:pl_test_prep/exam/test_images.dart';
@@ -129,7 +130,7 @@ PackPipeline appPipeline({
           : (description, path) => producePhoto(
               generate: (prompt) => generateImage(
                 apiKey: openAiKey,
-                model: imageModelName ?? imageModel,
+                model: imageModelName ?? defaultImageModel,
                 prompt: prompt,
               ),
               check:

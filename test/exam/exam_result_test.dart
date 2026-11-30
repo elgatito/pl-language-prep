@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pl_test_prep/exam/exam_result.dart';
 import 'package:pl_test_prep/exam/spec.dart';
@@ -94,5 +97,26 @@ void main() {
     expect(r.verdicts.map((v) => v.id), ['oral']);
     expect(r.outcome, Outcome.pending); // the written sum may still pass
     expect(combineExam(a2, w, oral(5)).outcome, Outcome.negative);
+  });
+
+  test('written and oral parts use their own thresholds', () {
+    final w = written([...ok, ('writing', 18.0)]); // 60% everywhere
+    ExamSpec withThresholds(double written, double oral) {
+      final raw = jsonDecode(File('assets/specs/b1.json').readAsStringSync())
+          as Json;
+      raw['written']['threshold'] = written;
+      raw['oral']['threshold'] = oral;
+      return ExamSpec.fromJson(raw);
+    }
+
+    // Oral 24/40 = 60%.
+    expect(combineExam(withThresholds(0.5, 0.7), w, oral(24)).outcome,
+        Outcome.negative);
+    expect(combineExam(withThresholds(0.7, 0.5), w, oral(24)).outcome,
+        Outcome.negative); // written 60% < 70%
+    expect(combineExam(withThresholds(0.6, 0.6), w, oral(24)).outcome,
+        Outcome.positive);
+    final r = combineExam(withThresholds(0.5, 0.7), w, oral(24));
+    expect(r.verdicts.where((v) => !v.passed).map((v) => v.id), ['speaking']);
   });
 }

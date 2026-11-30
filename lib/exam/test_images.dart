@@ -13,10 +13,6 @@ import '../ai/photo_pack.dart';
 import '../storage/database.dart';
 import 'spec.dart';
 
-/// The image model of GPT Image generation.
-// shortcut: fixed model; it should become a setting.
-const imageModel = 'gpt-image-1-mini';
-
 const packPrefix = 'asset:assets/photos/';
 
 /// Generates the picture for [description] into the absolute [path] (with the

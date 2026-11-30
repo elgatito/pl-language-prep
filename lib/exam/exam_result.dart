@@ -29,8 +29,6 @@ class ExamResult {
 
 /// [written] is the written attempt's resultJson; [oral] the oral attempt's,
 /// null when that attempt was not finished.
-// shortcut: one threshold for both parts (every spec has the same value);
-// split it when a spec's oral threshold differs.
 ExamResult combineExam(ExamSpec spec, Json written, Json? oral) {
   final parts = <Part>[
     for (final m in written['modules'] as List)
@@ -67,10 +65,17 @@ ExamResult combineExam(ExamSpec spec, Json written, Json? oral) {
     for (final p in pending)
       if (aggregate) p.id == 'speaking' ? 'oral' : 'written',
   };
-  final verdicts = evaluate(spec.written.passRule, spec.written.threshold, [
-    for (final p in parts)
-      if (!open.contains(p.group)) p,
-  ]);
+  // Each group is judged against its own threshold.
+  final verdicts = [
+    for (final (group, threshold) in [
+      ('written', spec.written.threshold),
+      ('oral', spec.oral.threshold),
+    ])
+      ...evaluate(spec.written.passRule, threshold, [
+        for (final p in parts)
+          if (p.group == group && !open.contains(p.group)) p,
+      ]),
+  ];
   return ExamResult(
     verdicts.any((v) => !v.passed)
         ? Outcome.negative

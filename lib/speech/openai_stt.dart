@@ -10,9 +10,6 @@ import 'dart:io';
 
 import 'package:http/http.dart' as http;
 
-// shortcut: fixed model; it should become a setting, like the TTS model.
-const openAiSttModel = 'gpt-4o-mini-transcribe';
-
 /// Failures carry the status only, never the request, so the key cannot leak.
 class OpenAiSttException implements Exception {
   OpenAiSttException(this.message);
@@ -25,7 +22,7 @@ class OpenAiSttException implements Exception {
 Future<String> openAiTranscribe({
   required String apiKey,
   required File wav,
-  String model = openAiSttModel,
+  required String model,
   http.Client? client,
 }) async {
   final c = client ?? http.Client();

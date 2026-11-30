@@ -116,7 +116,7 @@ class OralStartScreen extends ConsumerWidget {
         ? (openAiKey == null || openAiKey.isEmpty
               ? l10n.oralNeedsOpenAiKey
               : null)
-        : missingOralModels(models).isNotEmpty
+        : missingOralModels(prof, models).isNotEmpty
         ? l10n.oralNeedsModels
         : null;
     final needsModels = why == l10n.oralNeedsModels;

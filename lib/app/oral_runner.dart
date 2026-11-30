@@ -23,8 +23,9 @@ import '../speech/models.dart';
 import '../speech/openai_stt.dart';
 import '../speech/oral_worker.dart';
 import '../speech/openai_tts.dart';
+import '../storage/database.dart';
 import '../storage/providers.dart';
-import 'exam_providers.dart';
+import 'model_settings.dart';
 
 enum OralStatus {
   idle,
@@ -259,11 +260,11 @@ class DeviceAudio implements OralAudio {
   Future<OralSpeechWorker>? _worker;
 
   // One worker per session: the voice and Whisper load once.
-  Future<OralSpeechWorker> _offline(Directory models) =>
+  Future<OralSpeechWorker> _offline(ProfileData p, Directory models) =>
       _worker ??= OralSpeechWorker.start(sherpaEngines, [
         models.path,
-        oralVoiceId,
-        oralWhisperId,
+        p.oralVoice,
+        p.oralWhisper,
       ]);
 
   @override
@@ -273,10 +274,10 @@ class DeviceAudio implements OralAudio {
     (await w)?.dispose();
   }
 
-  Future<({String backend, String openAiKey, Directory models})> _cfg() async {
+  Future<({ProfileData prof, String openAiKey, Directory models})> _cfg() async {
     final prof = (await _ref.read(activeProfileProvider.future))!;
     return (
-      backend: prof.speechBackend,
+      prof: prof,
       openAiKey:
           await _ref.read(apiKeyProvider((prof.id, 'openai')).future) ?? '',
       models: Directory(
@@ -289,14 +290,14 @@ class DeviceAudio implements OralAudio {
   Future<void> say(String text) async {
     final c = await _cfg();
     final out = File(p.join(Directory.systemTemp.path, 'oral_say.wav'));
-    if (c.backend == 'openai') {
-      await openAiRenderer(apiKey: c.openAiKey, model: openAiTtsModel)([
+    if (c.prof.speechBackend == 'openai') {
+      await openAiRenderer(apiKey: c.openAiKey, model: c.prof.ttsModel)([
         RenderJob([
           Segment(speaker: 'examiner', gender: 'f', text: text),
         ], out.path),
       ]);
     } else {
-      await out.writeAsBytes(await (await _offline(c.models)).tts(text));
+      await out.writeAsBytes(await (await _offline(c.prof, c.models)).tts(text));
     }
     await _ref.read(speakerProvider).play(out.path, untilDone: true);
   }
@@ -321,9 +322,13 @@ class DeviceAudio implements OralAudio {
   @override
   Future<String> transcribe(File wav) async {
     final c = await _cfg();
-    return c.backend == 'openai'
-        ? openAiTranscribe(apiKey: c.openAiKey, wav: wav)
-        : (await _offline(c.models)).stt(wav.path);
+    return c.prof.speechBackend == 'openai'
+        ? openAiTranscribe(
+            apiKey: c.openAiKey,
+            wav: wav,
+            model: c.prof.sttModel,
+          )
+        : (await _offline(c.prof, c.models)).stt(wav.path);
   }
 }
 
@@ -340,7 +345,7 @@ final oralAudioProvider = Provider<OralAudio>((ref) {
 final examinerTextProvider = Provider<TextCall>((ref) => generateText);
 
 /// Models the offline backend needs for the oral exam that are not installed.
-List<SpeechModel> missingOralModels(Directory models) => [
-  for (final id in [oralVoiceId, oralWhisperId])
+List<SpeechModel> missingOralModels(ProfileData p, Directory models) => [
+  for (final id in [p.oralVoice, p.oralWhisper])
     if (!isModelInstalled(models, modelById(id))) modelById(id),
 ];

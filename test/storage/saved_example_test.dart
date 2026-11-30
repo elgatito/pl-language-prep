@@ -3,9 +3,18 @@ import 'dart:io';
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pl_test_prep/app/model_settings.dart';
 import 'package:pl_test_prep/storage/database.dart';
 // ignore: depend_on_referenced_packages
 import 'package:sqlite3/sqlite3.dart' as sqlite;
+
+const _modelColumns = [
+  'openai_tts_model',
+  'openai_stt_model',
+  'openai_image_model',
+  'offline_voice',
+  'offline_whisper',
+];
 
 SavedExampleCompanion example(String id, String taskRef) =>
     SavedExampleCompanion.insert(
@@ -80,8 +89,12 @@ void main() {
           );
       await db.close();
       // Turn it back into a v2 file.
-      sqlite.sqlite3.open(file.path)
-        ..execute('DROP TABLE saved_example')
+      final raw = sqlite.sqlite3.open(file.path)
+        ..execute('DROP TABLE saved_example');
+      for (final c in _modelColumns) {
+        raw.execute('ALTER TABLE profile DROP COLUMN $c');
+      }
+      raw
         ..execute('PRAGMA user_version = 2')
         ..close();
 
@@ -90,7 +103,50 @@ void main() {
       expect((await db.select(db.test).get()).single.id, 't1');
       expect(await db.select(db.savedExample).get(), isEmpty);
       final v = await db.customSelect('PRAGMA user_version').getSingle();
-      expect(v.data.values.first, 3);
+      expect(v.data.values.first, 4);
     },
   );
+
+  test('a v3 profile database gains the model columns, null = default', () async {
+    final dir = Directory.systemTemp.createTempSync('v3');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    final file = File('${dir.path}/profile.db');
+    var db = ProfileDatabase(file);
+    await db.into(db.profile).insert(
+          ProfileCompanion.insert(
+            id: 'p',
+            name: 'Ola',
+            nativeLang: 'pl',
+            targetLevel: 'B1',
+            provider: 'claude',
+            model: 'm',
+            speechBackend: 'offline',
+            generatePhotos: false,
+            createdAt: DateTime(2026),
+          ),
+        );
+    await db.close();
+    final raw = sqlite.sqlite3.open(file.path);
+    for (final c in _modelColumns) {
+      raw.execute('ALTER TABLE profile DROP COLUMN $c');
+    }
+    raw
+      ..execute('PRAGMA user_version = 3')
+      ..close();
+
+    db = ProfileDatabase(file);
+    addTearDown(db.close);
+    final row = await db.select(db.profile).getSingle();
+    expect(row.name, 'Ola');
+    expect(row.openaiSttModel, isNull);
+    expect(row.sttModel, 'gpt-4o-mini-transcribe');
+    expect(row.oralVoice, 'vits-piper-pl_PL-gosia-medium-int8');
+    await (db.update(db.profile)).write(
+      const ProfileCompanion(offlineWhisper: Value('sherpa-onnx-whisper-tiny')),
+    );
+    expect(
+      (await db.select(db.profile).getSingle()).oralWhisper,
+      'sherpa-onnx-whisper-tiny',
+    );
+  });
 }

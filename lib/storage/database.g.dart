@@ -115,6 +115,61 @@ class $ProfileTable extends Profile with TableInfo<$ProfileTable, ProfileData> {
     type: DriftSqlType.dateTime,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _openaiTtsModelMeta = const VerificationMeta(
+    'openaiTtsModel',
+  );
+  @override
+  late final GeneratedColumn<String> openaiTtsModel = GeneratedColumn<String>(
+    'openai_tts_model',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _openaiSttModelMeta = const VerificationMeta(
+    'openaiSttModel',
+  );
+  @override
+  late final GeneratedColumn<String> openaiSttModel = GeneratedColumn<String>(
+    'openai_stt_model',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _openaiImageModelMeta = const VerificationMeta(
+    'openaiImageModel',
+  );
+  @override
+  late final GeneratedColumn<String> openaiImageModel = GeneratedColumn<String>(
+    'openai_image_model',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _offlineVoiceMeta = const VerificationMeta(
+    'offlineVoice',
+  );
+  @override
+  late final GeneratedColumn<String> offlineVoice = GeneratedColumn<String>(
+    'offline_voice',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _offlineWhisperMeta = const VerificationMeta(
+    'offlineWhisper',
+  );
+  @override
+  late final GeneratedColumn<String> offlineWhisper = GeneratedColumn<String>(
+    'offline_whisper',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -127,6 +182,11 @@ class $ProfileTable extends Profile with TableInfo<$ProfileTable, ProfileData> {
     speechBackend,
     generatePhotos,
     createdAt,
+    openaiTtsModel,
+    openaiSttModel,
+    openaiImageModel,
+    offlineVoice,
+    offlineWhisper,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -224,6 +284,51 @@ class $ProfileTable extends Profile with TableInfo<$ProfileTable, ProfileData> {
     } else if (isInserting) {
       context.missing(_createdAtMeta);
     }
+    if (data.containsKey('openai_tts_model')) {
+      context.handle(
+        _openaiTtsModelMeta,
+        openaiTtsModel.isAcceptableOrUnknown(
+          data['openai_tts_model']!,
+          _openaiTtsModelMeta,
+        ),
+      );
+    }
+    if (data.containsKey('openai_stt_model')) {
+      context.handle(
+        _openaiSttModelMeta,
+        openaiSttModel.isAcceptableOrUnknown(
+          data['openai_stt_model']!,
+          _openaiSttModelMeta,
+        ),
+      );
+    }
+    if (data.containsKey('openai_image_model')) {
+      context.handle(
+        _openaiImageModelMeta,
+        openaiImageModel.isAcceptableOrUnknown(
+          data['openai_image_model']!,
+          _openaiImageModelMeta,
+        ),
+      );
+    }
+    if (data.containsKey('offline_voice')) {
+      context.handle(
+        _offlineVoiceMeta,
+        offlineVoice.isAcceptableOrUnknown(
+          data['offline_voice']!,
+          _offlineVoiceMeta,
+        ),
+      );
+    }
+    if (data.containsKey('offline_whisper')) {
+      context.handle(
+        _offlineWhisperMeta,
+        offlineWhisper.isAcceptableOrUnknown(
+          data['offline_whisper']!,
+          _offlineWhisperMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -273,6 +378,26 @@ class $ProfileTable extends Profile with TableInfo<$ProfileTable, ProfileData> {
         DriftSqlType.dateTime,
         data['${effectivePrefix}created_at'],
       )!,
+      openaiTtsModel: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}openai_tts_model'],
+      ),
+      openaiSttModel: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}openai_stt_model'],
+      ),
+      openaiImageModel: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}openai_image_model'],
+      ),
+      offlineVoice: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}offline_voice'],
+      ),
+      offlineWhisper: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}offline_whisper'],
+      ),
     );
   }
 
@@ -293,6 +418,11 @@ class ProfileData extends DataClass implements Insertable<ProfileData> {
   final String speechBackend;
   final bool generatePhotos;
   final DateTime createdAt;
+  final String? openaiTtsModel;
+  final String? openaiSttModel;
+  final String? openaiImageModel;
+  final String? offlineVoice;
+  final String? offlineWhisper;
   const ProfileData({
     required this.id,
     required this.name,
@@ -304,6 +434,11 @@ class ProfileData extends DataClass implements Insertable<ProfileData> {
     required this.speechBackend,
     required this.generatePhotos,
     required this.createdAt,
+    this.openaiTtsModel,
+    this.openaiSttModel,
+    this.openaiImageModel,
+    this.offlineVoice,
+    this.offlineWhisper,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -320,6 +455,21 @@ class ProfileData extends DataClass implements Insertable<ProfileData> {
     map['speech_backend'] = Variable<String>(speechBackend);
     map['generate_photos'] = Variable<bool>(generatePhotos);
     map['created_at'] = Variable<DateTime>(createdAt);
+    if (!nullToAbsent || openaiTtsModel != null) {
+      map['openai_tts_model'] = Variable<String>(openaiTtsModel);
+    }
+    if (!nullToAbsent || openaiSttModel != null) {
+      map['openai_stt_model'] = Variable<String>(openaiSttModel);
+    }
+    if (!nullToAbsent || openaiImageModel != null) {
+      map['openai_image_model'] = Variable<String>(openaiImageModel);
+    }
+    if (!nullToAbsent || offlineVoice != null) {
+      map['offline_voice'] = Variable<String>(offlineVoice);
+    }
+    if (!nullToAbsent || offlineWhisper != null) {
+      map['offline_whisper'] = Variable<String>(offlineWhisper);
+    }
     return map;
   }
 
@@ -337,6 +487,21 @@ class ProfileData extends DataClass implements Insertable<ProfileData> {
       speechBackend: Value(speechBackend),
       generatePhotos: Value(generatePhotos),
       createdAt: Value(createdAt),
+      openaiTtsModel: openaiTtsModel == null && nullToAbsent
+          ? const Value.absent()
+          : Value(openaiTtsModel),
+      openaiSttModel: openaiSttModel == null && nullToAbsent
+          ? const Value.absent()
+          : Value(openaiSttModel),
+      openaiImageModel: openaiImageModel == null && nullToAbsent
+          ? const Value.absent()
+          : Value(openaiImageModel),
+      offlineVoice: offlineVoice == null && nullToAbsent
+          ? const Value.absent()
+          : Value(offlineVoice),
+      offlineWhisper: offlineWhisper == null && nullToAbsent
+          ? const Value.absent()
+          : Value(offlineWhisper),
     );
   }
 
@@ -356,6 +521,11 @@ class ProfileData extends DataClass implements Insertable<ProfileData> {
       speechBackend: serializer.fromJson<String>(json['speechBackend']),
       generatePhotos: serializer.fromJson<bool>(json['generatePhotos']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      openaiTtsModel: serializer.fromJson<String?>(json['openaiTtsModel']),
+      openaiSttModel: serializer.fromJson<String?>(json['openaiSttModel']),
+      openaiImageModel: serializer.fromJson<String?>(json['openaiImageModel']),
+      offlineVoice: serializer.fromJson<String?>(json['offlineVoice']),
+      offlineWhisper: serializer.fromJson<String?>(json['offlineWhisper']),
     );
   }
   @override
@@ -372,6 +542,11 @@ class ProfileData extends DataClass implements Insertable<ProfileData> {
       'speechBackend': serializer.toJson<String>(speechBackend),
       'generatePhotos': serializer.toJson<bool>(generatePhotos),
       'createdAt': serializer.toJson<DateTime>(createdAt),
+      'openaiTtsModel': serializer.toJson<String?>(openaiTtsModel),
+      'openaiSttModel': serializer.toJson<String?>(openaiSttModel),
+      'openaiImageModel': serializer.toJson<String?>(openaiImageModel),
+      'offlineVoice': serializer.toJson<String?>(offlineVoice),
+      'offlineWhisper': serializer.toJson<String?>(offlineWhisper),
     };
   }
 
@@ -386,6 +561,11 @@ class ProfileData extends DataClass implements Insertable<ProfileData> {
     String? speechBackend,
     bool? generatePhotos,
     DateTime? createdAt,
+    Value<String?> openaiTtsModel = const Value.absent(),
+    Value<String?> openaiSttModel = const Value.absent(),
+    Value<String?> openaiImageModel = const Value.absent(),
+    Value<String?> offlineVoice = const Value.absent(),
+    Value<String?> offlineWhisper = const Value.absent(),
   }) => ProfileData(
     id: id ?? this.id,
     name: name ?? this.name,
@@ -397,6 +577,19 @@ class ProfileData extends DataClass implements Insertable<ProfileData> {
     speechBackend: speechBackend ?? this.speechBackend,
     generatePhotos: generatePhotos ?? this.generatePhotos,
     createdAt: createdAt ?? this.createdAt,
+    openaiTtsModel: openaiTtsModel.present
+        ? openaiTtsModel.value
+        : this.openaiTtsModel,
+    openaiSttModel: openaiSttModel.present
+        ? openaiSttModel.value
+        : this.openaiSttModel,
+    openaiImageModel: openaiImageModel.present
+        ? openaiImageModel.value
+        : this.openaiImageModel,
+    offlineVoice: offlineVoice.present ? offlineVoice.value : this.offlineVoice,
+    offlineWhisper: offlineWhisper.present
+        ? offlineWhisper.value
+        : this.offlineWhisper,
   );
   ProfileData copyWithCompanion(ProfileCompanion data) {
     return ProfileData(
@@ -418,6 +611,21 @@ class ProfileData extends DataClass implements Insertable<ProfileData> {
           ? data.generatePhotos.value
           : this.generatePhotos,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      openaiTtsModel: data.openaiTtsModel.present
+          ? data.openaiTtsModel.value
+          : this.openaiTtsModel,
+      openaiSttModel: data.openaiSttModel.present
+          ? data.openaiSttModel.value
+          : this.openaiSttModel,
+      openaiImageModel: data.openaiImageModel.present
+          ? data.openaiImageModel.value
+          : this.openaiImageModel,
+      offlineVoice: data.offlineVoice.present
+          ? data.offlineVoice.value
+          : this.offlineVoice,
+      offlineWhisper: data.offlineWhisper.present
+          ? data.offlineWhisper.value
+          : this.offlineWhisper,
     );
   }
 
@@ -433,7 +641,12 @@ class ProfileData extends DataClass implements Insertable<ProfileData> {
           ..write('model: $model, ')
           ..write('speechBackend: $speechBackend, ')
           ..write('generatePhotos: $generatePhotos, ')
-          ..write('createdAt: $createdAt')
+          ..write('createdAt: $createdAt, ')
+          ..write('openaiTtsModel: $openaiTtsModel, ')
+          ..write('openaiSttModel: $openaiSttModel, ')
+          ..write('openaiImageModel: $openaiImageModel, ')
+          ..write('offlineVoice: $offlineVoice, ')
+          ..write('offlineWhisper: $offlineWhisper')
           ..write(')'))
         .toString();
   }
@@ -450,6 +663,11 @@ class ProfileData extends DataClass implements Insertable<ProfileData> {
     speechBackend,
     generatePhotos,
     createdAt,
+    openaiTtsModel,
+    openaiSttModel,
+    openaiImageModel,
+    offlineVoice,
+    offlineWhisper,
   );
   @override
   bool operator ==(Object other) =>
@@ -464,7 +682,12 @@ class ProfileData extends DataClass implements Insertable<ProfileData> {
           other.model == this.model &&
           other.speechBackend == this.speechBackend &&
           other.generatePhotos == this.generatePhotos &&
-          other.createdAt == this.createdAt);
+          other.createdAt == this.createdAt &&
+          other.openaiTtsModel == this.openaiTtsModel &&
+          other.openaiSttModel == this.openaiSttModel &&
+          other.openaiImageModel == this.openaiImageModel &&
+          other.offlineVoice == this.offlineVoice &&
+          other.offlineWhisper == this.offlineWhisper);
 }
 
 class ProfileCompanion extends UpdateCompanion<ProfileData> {
@@ -478,6 +701,11 @@ class ProfileCompanion extends UpdateCompanion<ProfileData> {
   final Value<String> speechBackend;
   final Value<bool> generatePhotos;
   final Value<DateTime> createdAt;
+  final Value<String?> openaiTtsModel;
+  final Value<String?> openaiSttModel;
+  final Value<String?> openaiImageModel;
+  final Value<String?> offlineVoice;
+  final Value<String?> offlineWhisper;
   final Value<int> rowid;
   const ProfileCompanion({
     this.id = const Value.absent(),
@@ -490,6 +718,11 @@ class ProfileCompanion extends UpdateCompanion<ProfileData> {
     this.speechBackend = const Value.absent(),
     this.generatePhotos = const Value.absent(),
     this.createdAt = const Value.absent(),
+    this.openaiTtsModel = const Value.absent(),
+    this.openaiSttModel = const Value.absent(),
+    this.openaiImageModel = const Value.absent(),
+    this.offlineVoice = const Value.absent(),
+    this.offlineWhisper = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   ProfileCompanion.insert({
@@ -503,6 +736,11 @@ class ProfileCompanion extends UpdateCompanion<ProfileData> {
     required String speechBackend,
     required bool generatePhotos,
     required DateTime createdAt,
+    this.openaiTtsModel = const Value.absent(),
+    this.openaiSttModel = const Value.absent(),
+    this.openaiImageModel = const Value.absent(),
+    this.offlineVoice = const Value.absent(),
+    this.offlineWhisper = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        name = Value(name),
@@ -524,6 +762,11 @@ class ProfileCompanion extends UpdateCompanion<ProfileData> {
     Expression<String>? speechBackend,
     Expression<bool>? generatePhotos,
     Expression<DateTime>? createdAt,
+    Expression<String>? openaiTtsModel,
+    Expression<String>? openaiSttModel,
+    Expression<String>? openaiImageModel,
+    Expression<String>? offlineVoice,
+    Expression<String>? offlineWhisper,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -537,6 +780,11 @@ class ProfileCompanion extends UpdateCompanion<ProfileData> {
       if (speechBackend != null) 'speech_backend': speechBackend,
       if (generatePhotos != null) 'generate_photos': generatePhotos,
       if (createdAt != null) 'created_at': createdAt,
+      if (openaiTtsModel != null) 'openai_tts_model': openaiTtsModel,
+      if (openaiSttModel != null) 'openai_stt_model': openaiSttModel,
+      if (openaiImageModel != null) 'openai_image_model': openaiImageModel,
+      if (offlineVoice != null) 'offline_voice': offlineVoice,
+      if (offlineWhisper != null) 'offline_whisper': offlineWhisper,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -552,6 +800,11 @@ class ProfileCompanion extends UpdateCompanion<ProfileData> {
     Value<String>? speechBackend,
     Value<bool>? generatePhotos,
     Value<DateTime>? createdAt,
+    Value<String?>? openaiTtsModel,
+    Value<String?>? openaiSttModel,
+    Value<String?>? openaiImageModel,
+    Value<String?>? offlineVoice,
+    Value<String?>? offlineWhisper,
     Value<int>? rowid,
   }) {
     return ProfileCompanion(
@@ -565,6 +818,11 @@ class ProfileCompanion extends UpdateCompanion<ProfileData> {
       speechBackend: speechBackend ?? this.speechBackend,
       generatePhotos: generatePhotos ?? this.generatePhotos,
       createdAt: createdAt ?? this.createdAt,
+      openaiTtsModel: openaiTtsModel ?? this.openaiTtsModel,
+      openaiSttModel: openaiSttModel ?? this.openaiSttModel,
+      openaiImageModel: openaiImageModel ?? this.openaiImageModel,
+      offlineVoice: offlineVoice ?? this.offlineVoice,
+      offlineWhisper: offlineWhisper ?? this.offlineWhisper,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -602,6 +860,21 @@ class ProfileCompanion extends UpdateCompanion<ProfileData> {
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
     }
+    if (openaiTtsModel.present) {
+      map['openai_tts_model'] = Variable<String>(openaiTtsModel.value);
+    }
+    if (openaiSttModel.present) {
+      map['openai_stt_model'] = Variable<String>(openaiSttModel.value);
+    }
+    if (openaiImageModel.present) {
+      map['openai_image_model'] = Variable<String>(openaiImageModel.value);
+    }
+    if (offlineVoice.present) {
+      map['offline_voice'] = Variable<String>(offlineVoice.value);
+    }
+    if (offlineWhisper.present) {
+      map['offline_whisper'] = Variable<String>(offlineWhisper.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -621,6 +894,11 @@ class ProfileCompanion extends UpdateCompanion<ProfileData> {
           ..write('speechBackend: $speechBackend, ')
           ..write('generatePhotos: $generatePhotos, ')
           ..write('createdAt: $createdAt, ')
+          ..write('openaiTtsModel: $openaiTtsModel, ')
+          ..write('openaiSttModel: $openaiSttModel, ')
+          ..write('openaiImageModel: $openaiImageModel, ')
+          ..write('offlineVoice: $offlineVoice, ')
+          ..write('offlineWhisper: $offlineWhisper, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -2197,6 +2475,11 @@ typedef $$ProfileTableCreateCompanionBuilder = ProfileCompanion Function({
   required String speechBackend,
   required bool generatePhotos,
   required DateTime createdAt,
+  Value<String?> openaiTtsModel,
+  Value<String?> openaiSttModel,
+  Value<String?> openaiImageModel,
+  Value<String?> offlineVoice,
+  Value<String?> offlineWhisper,
   Value<int> rowid,
 });
 typedef $$ProfileTableUpdateCompanionBuilder = ProfileCompanion Function({
@@ -2210,6 +2493,11 @@ typedef $$ProfileTableUpdateCompanionBuilder = ProfileCompanion Function({
   Value<String> speechBackend,
   Value<bool> generatePhotos,
   Value<DateTime> createdAt,
+  Value<String?> openaiTtsModel,
+  Value<String?> openaiSttModel,
+  Value<String?> openaiImageModel,
+  Value<String?> offlineVoice,
+  Value<String?> offlineWhisper,
   Value<int> rowid,
 });
 
@@ -2269,6 +2557,31 @@ class $$ProfileTableFilterComposer
 
   ColumnFilters<DateTime> get createdAt => $composableBuilder(
     column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get openaiTtsModel => $composableBuilder(
+    column: $table.openaiTtsModel,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get openaiSttModel => $composableBuilder(
+    column: $table.openaiSttModel,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get openaiImageModel => $composableBuilder(
+    column: $table.openaiImageModel,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get offlineVoice => $composableBuilder(
+    column: $table.offlineVoice,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get offlineWhisper => $composableBuilder(
+    column: $table.offlineWhisper,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -2331,6 +2644,31 @@ class $$ProfileTableOrderingComposer
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get openaiTtsModel => $composableBuilder(
+    column: $table.openaiTtsModel,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get openaiSttModel => $composableBuilder(
+    column: $table.openaiSttModel,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get openaiImageModel => $composableBuilder(
+    column: $table.openaiImageModel,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get offlineVoice => $composableBuilder(
+    column: $table.offlineVoice,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get offlineWhisper => $composableBuilder(
+    column: $table.offlineWhisper,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$ProfileTableAnnotationComposer
@@ -2379,6 +2717,31 @@ class $$ProfileTableAnnotationComposer
 
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<String> get openaiTtsModel => $composableBuilder(
+    column: $table.openaiTtsModel,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get openaiSttModel => $composableBuilder(
+    column: $table.openaiSttModel,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get openaiImageModel => $composableBuilder(
+    column: $table.openaiImageModel,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get offlineVoice => $composableBuilder(
+    column: $table.offlineVoice,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get offlineWhisper => $composableBuilder(
+    column: $table.offlineWhisper,
+    builder: (column) => column,
+  );
 }
 
 class $$ProfileTableTableManager
@@ -2422,6 +2785,11 @@ class $$ProfileTableTableManager
                 Value<String> speechBackend = const Value.absent(),
                 Value<bool> generatePhotos = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
+                Value<String?> openaiTtsModel = const Value.absent(),
+                Value<String?> openaiSttModel = const Value.absent(),
+                Value<String?> openaiImageModel = const Value.absent(),
+                Value<String?> offlineVoice = const Value.absent(),
+                Value<String?> offlineWhisper = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ProfileCompanion(
                 id: id,
@@ -2434,6 +2802,11 @@ class $$ProfileTableTableManager
                 speechBackend: speechBackend,
                 generatePhotos: generatePhotos,
                 createdAt: createdAt,
+                openaiTtsModel: openaiTtsModel,
+                openaiSttModel: openaiSttModel,
+                openaiImageModel: openaiImageModel,
+                offlineVoice: offlineVoice,
+                offlineWhisper: offlineWhisper,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -2448,6 +2821,11 @@ class $$ProfileTableTableManager
                 required String speechBackend,
                 required bool generatePhotos,
                 required DateTime createdAt,
+                Value<String?> openaiTtsModel = const Value.absent(),
+                Value<String?> openaiSttModel = const Value.absent(),
+                Value<String?> openaiImageModel = const Value.absent(),
+                Value<String?> offlineVoice = const Value.absent(),
+                Value<String?> offlineWhisper = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ProfileCompanion.insert(
                 id: id,
@@ -2460,6 +2838,11 @@ class $$ProfileTableTableManager
                 speechBackend: speechBackend,
                 generatePhotos: generatePhotos,
                 createdAt: createdAt,
+                openaiTtsModel: openaiTtsModel,
+                openaiSttModel: openaiSttModel,
+                openaiImageModel: openaiImageModel,
+                offlineVoice: offlineVoice,
+                offlineWhisper: offlineWhisper,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
