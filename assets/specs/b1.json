@@ -74,7 +74,7 @@
             "type": "insert_fragments",
             "items": 7,
             "points": 1,
-            "distractors": 1
+            "distractors": 0
           },
           {
             "type": "match_titles",
