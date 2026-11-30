@@ -40,3 +40,6 @@ GeneratedPluginRegistrant.*
 
 # gen-l10n output (regenerated on build)
 lib/l10n/app_localizations*.dart
+
+# Claude Code agent worktrees
+.claude/
