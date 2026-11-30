@@ -264,8 +264,32 @@ Future<void> renderTestListening(
     testId: testId,
     render: render,
   );
-  m['tasks'] = content.toJson()['tasks'];
-  await (db.update(db.test)..where((t) => t.id.equals(testId))).write(
-    TestCompanion(contentJson: Value(jsonEncode(json))),
-  );
+  // Field-scoped: re-read inside a transaction and copy only the recording
+  // paths, so changes other jobs made meanwhile (image paths) survive.
+  await db.transaction(() async {
+    final fresh = await (db.select(
+      db.test,
+    )..where((t) => t.id.equals(testId))).getSingle();
+    final out = jsonDecode(fresh.contentJson) as Json;
+    final m = (out['modules'] as List).cast<Json>().firstWhere(
+      (m) => m['id'] == 'listening',
+    );
+    final target = ListeningContent.fromJson(m);
+    final from = _recordings(content), to = _recordings(target);
+    for (var i = 0; i < to.length; i++) {
+      to[i].path = from[i].path;
+    }
+    m['tasks'] = target.toJson()['tasks'];
+    await (db.update(db.test)..where((t) => t.id.equals(testId))).write(
+      TestCompanion(contentJson: Value(jsonEncode(out))),
+    );
+  });
 }
+
+List<Recording> _recordings(ListeningContent c) => [
+  for (final t in c.tasks) ...[
+    t.recording,
+    t.example.recording,
+    for (final i in t.items) i.recording,
+  ],
+];

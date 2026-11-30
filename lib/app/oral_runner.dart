@@ -20,8 +20,8 @@ import '../exam/oral_session.dart';
 import '../speech/listening_audio.dart';
 import '../speech/model_download.dart';
 import '../speech/models.dart';
-import '../speech/offline_speech.dart';
 import '../speech/openai_stt.dart';
+import '../speech/oral_worker.dart';
 import '../speech/openai_tts.dart';
 import '../storage/providers.dart';
 import 'exam_providers.dart';
@@ -48,14 +48,16 @@ abstract class OralAudio {
   /// Starts playing a recording (review).
   Future<void> play(String path);
   Future<String> transcribe(File wav);
+
+  /// Frees what a session holds (the offline speech worker).
+  Future<void> close();
 }
 
-typedef ExaminerCall =
-    Future<String> Function(
-      OralPhase phase,
-      List<OralTurn> turns,
-      int secondsLeft,
-    );
+typedef ExaminerCall = Future<String> Function(
+  OralPhase phase,
+  List<OralTurn> turns,
+  int secondsLeft,
+);
 
 /// The text of a candidate turn nobody could make out.
 const unintelligible = '(niewyraźnie)';
@@ -255,6 +257,22 @@ class DeviceAudio implements OralAudio {
   final Ref _ref;
   final _rec = AudioRecorder();
   final _player = AudioPlayer();
+  Future<OralSpeechWorker>? _worker;
+
+  // One worker per session: the voice and Whisper load once.
+  Future<OralSpeechWorker> _offline(Directory models) =>
+      _worker ??= OralSpeechWorker.start(sherpaEngines, [
+        models.path,
+        oralVoiceId,
+        oralWhisperId,
+      ]);
+
+  @override
+  Future<void> close() async {
+    final w = _worker;
+    _worker = null;
+    (await w)?.dispose();
+  }
 
   Future<({String backend, String openAiKey, Directory models})> _cfg() async {
     final prof = (await _ref.read(activeProfileProvider.future))!;
@@ -272,14 +290,15 @@ class DeviceAudio implements OralAudio {
   Future<void> say(String text) async {
     final c = await _cfg();
     final out = File(p.join(Directory.systemTemp.path, 'oral_say.wav'));
-    final render = c.backend == 'openai'
-        ? openAiRenderer(apiKey: c.openAiKey, model: openAiTtsModel)
-        : offlineRenderer(c.models);
-    await render([
-      RenderJob([
-        Segment(speaker: 'examiner', gender: 'f', text: text),
-      ], out.path),
-    ]);
+    if (c.backend == 'openai') {
+      await openAiRenderer(apiKey: c.openAiKey, model: openAiTtsModel)([
+        RenderJob([
+          Segment(speaker: 'examiner', gender: 'f', text: text),
+        ], out.path),
+      ]);
+    } else {
+      await out.writeAsBytes(await (await _offline(c.models)).tts(text));
+    }
     final length = decodeWav(await out.readAsBytes()).duration;
     final done = _player.onPlayerComplete.first;
     await _player.play(DeviceFileSource(out.path));
@@ -312,13 +331,14 @@ class DeviceAudio implements OralAudio {
     final c = await _cfg();
     return c.backend == 'openai'
         ? openAiTranscribe(apiKey: c.openAiKey, wav: wav)
-        : stt(c.models, wav, oralWhisperId);
+        : (await _offline(c.models)).stt(wav.path);
   }
 }
 
 final oralAudioProvider = Provider<OralAudio>((ref) {
   final a = DeviceAudio(ref);
   ref.onDispose(() {
+    a.close();
     a._rec.dispose();
     a._player.dispose();
   });

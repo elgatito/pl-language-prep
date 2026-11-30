@@ -9,6 +9,9 @@ class FakeOralAudio implements OralAudio {
   bool failTranscribe = false;
 
   @override
+  Future<void> close() async {}
+
+  @override
   Future<void> say(String text) async => said.add(text);
 
   @override

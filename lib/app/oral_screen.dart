@@ -183,6 +183,7 @@ class OralScreen extends ConsumerStatefulWidget {
 class _OralScreenState extends ConsumerState<OralScreen> {
   OralSession? _session;
   OralRunner? _runner;
+  OralAudio? _audio;
   ProfileDatabase? _db;
   Directory? _media;
   Timer? _ticker;
@@ -216,11 +217,13 @@ class _OralScreenState extends ConsumerState<OralScreen> {
       jsonDecode(b.attempt.stateJson) as Json,
       widget.now,
     )..catchUp();
+    final OralAudio audio = ref.read(oralAudioProvider);
+    _audio = audio;
     final r = OralRunner(
       session: s,
       media: _media!,
       attemptId: _id,
-      audio: ref.read(oralAudioProvider),
+      audio: audio,
       examiner: (phase, turns, left) async {
         final c = await _credentials();
         return examinerTurn(
@@ -262,9 +265,7 @@ class _OralScreenState extends ConsumerState<OralScreen> {
     final s = _session!;
     final done = s.stage == OralStage.done && !_finalised;
     _finalised |= done;
-    await (_db!.update(
-      _db!.attempt,
-    )..where((t) => t.id.equals(_id))).write(
+    await (_db!.update(_db!.attempt)..where((t) => t.id.equals(_id))).write(
       AttemptCompanion(
         stateJson: Value(jsonEncode(s.toJson())),
         finishedAt: done ? Value(widget.now()) : const Value.absent(),
@@ -279,6 +280,7 @@ class _OralScreenState extends ConsumerState<OralScreen> {
       ),
     );
     if (done) {
+      unawaited(_audio!.close());
       ref.invalidate(attemptBundleProvider(_id));
       unawaited(_grade());
     }
@@ -288,6 +290,7 @@ class _OralScreenState extends ConsumerState<OralScreen> {
   void dispose() {
     _ticker?.cancel();
     _runner?.dispose();
+    _audio?.close();
     super.dispose();
   }
 
@@ -303,9 +306,11 @@ class _OralScreenState extends ConsumerState<OralScreen> {
     try {
       final b = await ref.read(attemptBundleProvider(_id).future);
       final c = await _credentials();
-      final turns = _session?.turns ??
+      final turns =
+          _session?.turns ??
           [
-            for (final t in (jsonDecode(b.attempt.stateJson) as Json)['turns'] as List)
+            for (final t
+                in (jsonDecode(b.attempt.stateJson) as Json)['turns'] as List)
               OralTurn.fromJson(t as Json),
           ];
       final set = (b.result!['oral'] as Json)['set'] as int;
@@ -374,24 +379,51 @@ class _OralScreenState extends ConsumerState<OralScreen> {
 
   Widget _scaffold(String title, List<Widget> children, {int? clock}) {
     final theme = Theme.of(context);
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(title),
-        actions: [
-          if (clock != null)
-            Padding(
-              padding: const EdgeInsets.only(right: 16),
-              child: Text(
-                fmtClock(Duration(seconds: clock)),
-                style: theme.textTheme.headlineSmall?.copyWith(
-                  fontFeatures: const [FontFeature.tabularFigures()],
-                  color: clock < 30 ? theme.colorScheme.error : null,
+    final l10n = AppLocalizations.of(context);
+    // Leaving does not stop the clock; the session resumes where time says.
+    return PopScope(
+      canPop: _session!.stage == OralStage.draw,
+      onPopInvokedWithResult: (didPop, _) async {
+        if (didPop) return;
+        final navigator = Navigator.of(context);
+        final leave = await showDialog<bool>(
+          context: context,
+          builder: (c) => AlertDialog(
+            title: Text(l10n.leaveTitle),
+            content: Text(l10n.oralLeaveBody),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(c, false),
+                child: Text(l10n.stay),
+              ),
+              FilledButton(
+                onPressed: () => Navigator.pop(c, true),
+                child: Text(l10n.leave),
+              ),
+            ],
+          ),
+        );
+        if (leave ?? false) navigator.pop();
+      },
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(title),
+          actions: [
+            if (clock != null)
+              Padding(
+                padding: const EdgeInsets.only(right: 16),
+                child: Text(
+                  fmtClock(Duration(seconds: clock)),
+                  style: theme.textTheme.headlineSmall?.copyWith(
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                    color: clock < 30 ? theme.colorScheme.error : null,
+                  ),
                 ),
               ),
-            ),
-        ],
+          ],
+        ),
+        body: PageBody(children: children),
       ),
-      body: PageBody(children: children),
     );
   }
 
@@ -445,7 +477,9 @@ class _OralScreenState extends ConsumerState<OralScreen> {
                         Icon(
                           Icons.help_outline,
                           size: 40,
-                          color: Theme.of(context).colorScheme.onPrimaryContainer,
+                          color: Theme.of(context)
+                              .colorScheme
+                              .onPrimaryContainer,
                         ),
                         const SizedBox(height: 8),
                         Text(

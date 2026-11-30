@@ -56,7 +56,8 @@ class OralFeedback extends ConsumerWidget {
     final grade = OralGrade.fromJson(r['grade'] as Json);
     final set = bundle.oral!.sets[r['set'] as int];
     final turns = [
-      for (final t in ((jsonDecode(bundle.attempt.stateJson) as Json))['turns'] as List)
+      for (final t
+          in ((jsonDecode(bundle.attempt.stateJson) as Json))['turns'] as List)
         OralTurn.fromJson(t as Json),
     ];
     final total = grade.total();
@@ -94,10 +95,7 @@ class OralFeedback extends ConsumerWidget {
               Row(
                 children: [
                   Expanded(
-                    child: Text(
-                      'Mówienie',
-                      style: theme.textTheme.titleMedium,
-                    ),
+                    child: Text('Mówienie', style: theme.textTheme.titleMedium),
                   ),
                   Text(
                     passed ? l10n.passed : l10n.notPassed,

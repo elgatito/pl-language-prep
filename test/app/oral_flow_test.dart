@@ -177,6 +177,23 @@ void main() {
     await settle(tester);
   });
 
+  testWidgets('leaving a running exam asks first; the draw can be left', (
+    tester,
+  ) async {
+    final s = OralSession.fromJson(drawState(), () => now)..draw(0);
+    await prepare(tester, s.toJson());
+    await show(tester);
+    await tester.binding.handlePopRoute();
+    await settle(tester);
+    expect(find.text('Leave the exam?'), findsOneWidget);
+    await tester.tap(find.text('Stay'));
+    await settle(tester);
+    expect(find.text('Leave the exam?'), findsNothing);
+    expect(find.text('Start now'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+    await settle(tester);
+  });
+
   testWidgets('grading pending: failure keeps the transcript, retry grades', (
     tester,
   ) async {

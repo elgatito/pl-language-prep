@@ -374,5 +374,6 @@
   "transcriptTitle": "Transcript",
   "playRecording": "Play recording",
   "examinerLabel": "Examiner",
-  "youLabel": "You"
+  "youLabel": "You",
+  "oralLeaveBody": "The clock keeps running while you are away. The exam resumes where the time says."
 }

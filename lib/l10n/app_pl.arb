@@ -200,5 +200,6 @@
   "transcriptTitle": "Zapis rozmowy",
   "playRecording": "Odtwórz nagranie",
   "examinerLabel": "Egzaminator",
-  "youLabel": "Ty"
+  "youLabel": "Ty",
+  "oralLeaveBody": "Czas biegnie dalej, gdy jesteś poza egzaminem. Egzamin wznowi się zgodnie z zegarem."
 }

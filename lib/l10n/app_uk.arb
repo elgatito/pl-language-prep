@@ -200,5 +200,6 @@
   "transcriptTitle": "Запис розмови",
   "playRecording": "Відтворити запис",
   "examinerLabel": "Екзаменатор",
-  "youLabel": "Ви"
+  "youLabel": "Ви",
+  "oralLeaveBody": "Годинник іде далі, поки вас немає. Іспит продовжиться відповідно до часу."
 }

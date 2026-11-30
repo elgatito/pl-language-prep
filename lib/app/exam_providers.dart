@@ -122,6 +122,20 @@ final photoPackProvider = FutureProvider<List<PackPhoto>>(
       parsePhotoPack(await rootBundle.loadString('assets/photos/photos.json')),
 );
 
+final _prepQueue = <String, Future<void>>{};
+
+/// Runs prep jobs of one test one after the other (audio and images both
+/// rewrite its content).
+Future<void> serializedPrep(String testId, Future<void> Function() job) {
+  final done = (_prepQueue[testId] ?? Future.value()).then((_) => job());
+  final tail = done.then((_) {}, onError: (_) {});
+  _prepQueue[testId] = tail;
+  tail.whenComplete(() {
+    if (_prepQueue[testId] == tail) _prepQueue.remove(testId);
+  });
+  return done;
+}
+
 /// Picture preparation per test id, like [audioPrepProvider]. Generates when
 /// the profile has "Generate photos" on and an OpenAI key; else the oral
 /// photos come from the pack and the other pictures stay text placeholders.
@@ -133,52 +147,58 @@ class ImagePrepNotifier extends Notifier<Map<String, AsyncValue<void>>> {
     if (state[testId]?.isLoading ?? false) return;
     state = {...state, testId: const AsyncLoading()};
     try {
-      final store = ref.read(profileStoreProvider);
-      final prof = ref.read(activeProfileProvider).value!;
-      final db = await ref.read(activeDbProvider.future);
-      final test = await (db.select(
-        db.test,
-      )..where((t) => t.id.equals(testId))).getSingle();
-      final spec = (await ref.read(specsProvider.future))[test.level]!;
-      final openAi =
-          await ref.read(apiKeyProvider((prof.id, 'openai')).future) ?? '';
-      final llmKey =
-          await ref.read(apiKeyProvider((prof.id, prof.provider)).future) ?? '';
-      MakeImage? make;
-      if (prof.generatePhotos && openAi.isNotEmpty && llmKey.isNotEmpty) {
-        make = (description, path) => producePhoto(
-          generate: (prompt) =>
-              generateImage(apiKey: openAi, model: imageModel, prompt: prompt),
-          check:
-              ({
-                required system,
-                required prompt,
-                required schemaName,
-                required schema,
-                attachments = const [],
-              }) => ref.read(visionProvider)(
-                provider: prof.provider,
-                apiKey: llmKey,
-                model: prof.model,
-                system: system,
-                prompt: prompt,
-                schemaName: schemaName,
-                schema: schema,
-                attachments: attachments,
-              ),
-          sceneDescription: description,
-          path: path,
+      await serializedPrep(testId, () async {
+        final store = ref.read(profileStoreProvider);
+        final prof = ref.read(activeProfileProvider).value!;
+        final db = await ref.read(activeDbProvider.future);
+        final test = await (db.select(
+          db.test,
+        )..where((t) => t.id.equals(testId))).getSingle();
+        final spec = (await ref.read(specsProvider.future))[test.level]!;
+        final openAi =
+            await ref.read(apiKeyProvider((prof.id, 'openai')).future) ?? '';
+        final llmKey =
+            await ref.read(apiKeyProvider((prof.id, prof.provider)).future) ??
+            '';
+        MakeImage? make;
+        if (prof.generatePhotos && openAi.isNotEmpty && llmKey.isNotEmpty) {
+          make = (description, path) => producePhoto(
+            generate: (prompt) => generateImage(
+              apiKey: openAi,
+              model: imageModel,
+              prompt: prompt,
+            ),
+            check:
+                ({
+                  required system,
+                  required prompt,
+                  required schemaName,
+                  required schema,
+                  attachments = const [],
+                }) => ref.read(visionProvider)(
+                  provider: prof.provider,
+                  apiKey: llmKey,
+                  model: prof.model,
+                  system: system,
+                  prompt: prompt,
+                  schemaName: schemaName,
+                  schema: schema,
+                  attachments: attachments,
+                ),
+            sceneDescription: description,
+            path: path,
+          );
+        }
+        await prepareTestImages(
+          db,
+          testId,
+          spec: spec,
+          media: profileMedia(store, prof.id),
+          pack: await ref.read(photoPackProvider.future),
+          random: Random(),
+          make: make,
         );
-      }
-      await prepareTestImages(
-        db,
-        testId,
-        spec: spec,
-        media: profileMedia(store, prof.id),
-        pack: await ref.read(photoPackProvider.future),
-        random: Random(),
-        make: make,
-      );
+      });
       state = {...state}..remove(testId);
     } catch (e, st) {
       state = {...state, testId: AsyncError(e, st)};
@@ -227,30 +247,34 @@ class AudioPrepNotifier extends Notifier<Map<String, AsyncValue<void>>> {
     if (state[testId]?.isLoading ?? false) return;
     state = {...state, testId: const AsyncLoading()};
     try {
-      final store = ref.read(profileStoreProvider);
-      final prof = ref.read(activeProfileProvider).value!;
-      final db = await ref.read(activeDbProvider.future);
-      final Renderer render;
-      if (prof.speechBackend == 'openai') {
-        final key = await ref.read(apiKeyProvider((prof.id, 'openai')).future);
-        if (key == null || key.isEmpty) throw StateError('no OpenAI key');
-        render = openAiRenderer(apiKey: key, model: openAiTtsModel);
-      } else {
-        final models = Directory(path.join(store.root.path, 'models'));
-        final voices = {
-          for (final v in offlineVoices.values.expand((v) => v)) v.id,
-        };
-        if (!voices.every((id) => isModelInstalled(models, modelById(id)))) {
-          throw AudioNeedsVoices();
+      await serializedPrep(testId, () async {
+        final store = ref.read(profileStoreProvider);
+        final prof = ref.read(activeProfileProvider).value!;
+        final db = await ref.read(activeDbProvider.future);
+        final Renderer render;
+        if (prof.speechBackend == 'openai') {
+          final key = await ref.read(
+            apiKeyProvider((prof.id, 'openai')).future,
+          );
+          if (key == null || key.isEmpty) throw StateError('no OpenAI key');
+          render = openAiRenderer(apiKey: key, model: openAiTtsModel);
+        } else {
+          final models = Directory(path.join(store.root.path, 'models'));
+          final voices = {
+            for (final v in offlineVoices.values.expand((v) => v)) v.id,
+          };
+          if (!voices.every((id) => isModelInstalled(models, modelById(id)))) {
+            throw AudioNeedsVoices();
+          }
+          render = offlineRenderer(models);
         }
-        render = offlineRenderer(models);
-      }
-      await renderTestListening(
-        db,
-        testId,
-        mediaDir: profileMedia(store, prof.id),
-        render: render,
-      );
+        await renderTestListening(
+          db,
+          testId,
+          mediaDir: profileMedia(store, prof.id),
+          render: render,
+        );
+      });
       state = {...state}..remove(testId);
     } catch (e, st) {
       state = {...state, testId: AsyncError(e, st)};

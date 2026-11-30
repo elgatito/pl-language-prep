@@ -5,8 +5,7 @@ import 'package:path/path.dart' as p;
 import 'package:sherpa_onnx/sherpa_onnx.dart' as sherpa;
 
 // Both calls run in a short-lived isolate (inference blocks for seconds) and
-// reload the model each time. shortcut: a long-lived worker with a cached
-// model is needed for the examiner loop, once the spike shows what is slow.
+// reload the model each time; the oral exam uses oral_worker.dart instead.
 
 String _file(String dir, bool Function(String) match) => p.join(
   dir,
@@ -59,34 +58,49 @@ Future<File> tts(
   return out;
 }
 
+/// Loads the Whisper recognizer of installed model [whisperId], as Polish;
+/// the caller frees it.
+sherpa.OfflineRecognizer loadRecognizer(String modelsDir, String whisperId) {
+  final dir = p.join(modelsDir, whisperId);
+  return sherpa.OfflineRecognizer(
+    sherpa.OfflineRecognizerConfig(
+      model: sherpa.OfflineModelConfig(
+        whisper: sherpa.OfflineWhisperModelConfig(
+          encoder: _file(dir, (f) => f.endsWith('-encoder.int8.onnx')),
+          decoder: _file(dir, (f) => f.endsWith('-decoder.int8.onnx')),
+          language: 'pl',
+          task: 'transcribe',
+        ),
+        tokens: _file(dir, (f) => f.endsWith('-tokens.txt')),
+        numThreads: 2,
+        debug: false,
+      ),
+    ),
+  );
+}
+
+/// Recognizes the WAV at [path] with a loaded [recognizer].
+String recognize(sherpa.OfflineRecognizer recognizer, String path) {
+  final stream = recognizer.createStream();
+  try {
+    final w = sherpa.readWave(path);
+    stream.acceptWaveform(samples: w.samples, sampleRate: w.sampleRate);
+    recognizer.decode(stream);
+    return recognizer.getResult(stream).text.trim();
+  } finally {
+    stream.free();
+  }
+}
+
 /// Transcribes a WAV with the installed Whisper model [whisperId], as Polish.
 Future<String> stt(Directory modelsDir, File wav, String whisperId) {
-  final dir = p.join(modelsDir.path, whisperId);
+  final dir = modelsDir.path;
   return Isolate.run(() {
     sherpa.initBindings();
-    final recognizer = sherpa.OfflineRecognizer(
-      sherpa.OfflineRecognizerConfig(
-        model: sherpa.OfflineModelConfig(
-          whisper: sherpa.OfflineWhisperModelConfig(
-            encoder: _file(dir, (f) => f.endsWith('-encoder.int8.onnx')),
-            decoder: _file(dir, (f) => f.endsWith('-decoder.int8.onnx')),
-            language: 'pl',
-            task: 'transcribe',
-          ),
-          tokens: _file(dir, (f) => f.endsWith('-tokens.txt')),
-          numThreads: 2,
-          debug: false,
-        ),
-      ),
-    );
-    final stream = recognizer.createStream();
+    final recognizer = loadRecognizer(dir, whisperId);
     try {
-      final w = sherpa.readWave(wav.path);
-      stream.acceptWaveform(samples: w.samples, sampleRate: w.sampleRate);
-      recognizer.decode(stream);
-      return recognizer.getResult(stream).text.trim();
+      return recognize(recognizer, wav.path);
     } finally {
-      stream.free();
       recognizer.free();
     }
   });

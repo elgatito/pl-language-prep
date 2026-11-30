@@ -49,8 +49,7 @@ Set<String> usedPackPhotos(Iterable<String> contentJsons) => {
   for (final c in contentJsons)
     for (final s in (jsonDecode(c) as Json)['oral']?['sets'] ?? const [])
       if (s['photo']['imagePath'] case final String path)
-        if (path.startsWith(packPrefix))
-          p.basenameWithoutExtension(path),
+        if (path.startsWith(packPrefix)) p.basenameWithoutExtension(path),
 };
 
 Future<void> prepareTestImages(
@@ -69,16 +68,19 @@ Future<void> prepareTestImages(
       if (r.id != testId) r.contentJson,
   ]);
 
-  Future<void> patch(void Function(Json json) change) async {
-    final row = await (db.select(
-      db.test,
-    )..where((t) => t.id.equals(testId))).getSingle();
-    final json = jsonDecode(row.contentJson) as Json;
-    change(json);
-    await (db.update(db.test)..where((t) => t.id.equals(testId))).write(
-      TestCompanion(contentJson: Value(jsonEncode(json))),
-    );
-  }
+  // Field-scoped read-modify-write in a transaction: other jobs (audio
+  // rendering) may change the same row meanwhile.
+  Future<void> patch(void Function(Json json) change) =>
+      db.transaction(() async {
+        final row = await (db.select(
+          db.test,
+        )..where((t) => t.id.equals(testId))).getSingle();
+        final json = jsonDecode(row.contentJson) as Json;
+        change(json);
+        await (db.update(db.test)..where((t) => t.id.equals(testId))).write(
+          TestCompanion(contentJson: Value(jsonEncode(json))),
+        );
+      });
 
   Future<String?> generate(String description, String rel) async {
     if (make == null) return null;
@@ -92,11 +94,11 @@ Future<void> prepareTestImages(
     }
   }
 
-  final json =
-      jsonDecode((await (db.select(db.test)..where((t) => t.id.equals(testId)))
-              .getSingle())
-          .contentJson)
-          as Json;
+  final json = jsonDecode(
+    (await (db.select(
+      db.test,
+    )..where((t) => t.id.equals(testId))).getSingle()).contentJson,
+  ) as Json;
 
   final sets = (json['oral']?['sets'] as List?) ?? const [];
   for (final (i, s) in sets.indexed) {
@@ -105,7 +107,9 @@ Future<void> prepareTestImages(
     final rel = '$testId/oral/set_${i + 1}.jpg';
     final made = await generate(desc, rel);
     final topic = spec.topics.indexOf(s['topic'] as String) + 1;
-    final photo = made == null ? pickPackPhoto(pack, topic, avoid, random) : null;
+    final photo = made == null
+        ? pickPackPhoto(pack, topic, avoid, random)
+        : null;
     if (photo != null) avoid.add(photo.id);
     await patch((j) {
       final ph = j['oral']['sets'][i]['photo'] as Json;
@@ -126,7 +130,9 @@ Future<void> prepareTestImages(
         final rel = '$testId/listening/img_t${t + 1}_${i + 1}.jpg';
         final made = await generate(scene as String, rel);
         if (made != null) {
-          await patch((j) => j['modules'][n]['tasks'][t]['imagePaths'][i] = made);
+          await patch(
+            (j) => j['modules'][n]['tasks'][t]['imagePaths'][i] = made,
+          );
         }
       }
     }
@@ -137,6 +143,8 @@ Future<void> prepareTestImages(
     final scene = b['photoSpec'] as String?;
     if (scene == null || scene.isEmpty || b['photoPath'] != null) continue;
     final made = await generate(scene, '$testId/writing/photo_${i + 1}.jpg');
-    if (made != null) await patch((j) => j['writing'][i]['b']['photoPath'] = made);
+    if (made != null) {
+      await patch((j) => j['writing'][i]['b']['photoPath'] = made);
+    }
   }
 }
