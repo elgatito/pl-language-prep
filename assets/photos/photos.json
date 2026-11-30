@@ -1,0 +1,675 @@
+{
+  "photos": [
+    {
+      "id": "p01",
+      "file": "p01.jpg",
+      "topics": [
+        10,
+        13,
+        3
+      ],
+      "tags": [
+        "targ",
+        "owoce",
+        "zakupy",
+        "ulica"
+      ],
+      "sceneSpec": "Słoneczny jesienny dzień na ulicznym targu w mieście. Na pierwszym planie kramy z pomarańczami i limonkami w zielonych skrzynkach; po lewej troje ludzi w ciepłych kurtkach idzie wzdłuż straganów, po prawej kobieta w kurtce z futrzanym kapturem stoi tyłem i niesie torbę. W tle kolorowe kamienice i markizy nad kolejnymi straganami. Nastrój spokojny, codzienny; ludzie robią zakupy, wcześniej dojechali na targ, potem pewnie wrócą do domu z pełnymi torbami.",
+      "author": "Fons Heijnsbroek",
+      "source": "https://commons.wikimedia.org/wiki/File:2023_Amsterdam_-_a_fruit_market_stall_at_the_Albert_Cuyp_market_in_the_sunlight_with_a_lot_of_city_people_walking_and_shopping_-_free_download_photo_in_Dutch_street_photography_by_Fons_Heijnsbroek,_Netherlands.tif",
+      "license": "CC0"
+    },
+    {
+      "id": "p02",
+      "file": "p02.jpg",
+      "topics": [
+        10,
+        9,
+        11
+      ],
+      "tags": [
+        "targ",
+        "ryby",
+        "sprzedawca",
+        "praca"
+      ],
+      "sceneSpec": "Wnętrze hali targowej z rybami. Na pierwszym planie mężczyzna w biało-czarnej koszulce sportowej trzyma duży nóż nad ladą pełną świeżych ryb, w tle waga i kilku innych sprzedawców. Ściany wyłożone jasnozieloną mozaiką. Sprzedawca wygląda na skupionego i doświadczonego; za chwilę pokroi rybę dla klienta, który ją zważy i zapłaci.",
+      "author": "Wilfredor",
+      "source": "https://commons.wikimedia.org/wiki/File:Fishmonger_fish_cleaning.jpg",
+      "license": "CC0"
+    },
+    {
+      "id": "p03",
+      "file": "p03.jpg",
+      "topics": [
+        11,
+        9,
+        10
+      ],
+      "tags": [
+        "jedzenie",
+        "budka",
+        "sprzedawca",
+        "klienci",
+        "wieczór"
+      ],
+      "sceneSpec": "Wieczorna budka z jedzeniem na ulicznym festiwalu. Po lewej brodaty mężczyzna w czarnej bluzie i żółtym fartuchu stoi przy ladzie z blachami pełnymi jedzenia i patrzy w bok; w tle grupa klientów w ciepłych kurtkach i szalikach czeka w kolejce, jedna kobieta już je. Ciepłe światło żarówek, tłoczno, nastrój wesoły i smaczny. Klienci wcześniej wybierali, co zamówić, potem zjedzą na stojąco.",
+      "author": "Clem Onojeghuo clemono2",
+      "source": "https://commons.wikimedia.org/wiki/File:Frenchie_burgers_(Unsplash).jpg",
+      "license": "CC0"
+    },
+    {
+      "id": "p04",
+      "file": "p04.jpg",
+      "topics": [
+        11,
+        4,
+        13
+      ],
+      "tags": [
+        "kawiarnia",
+        "ulica",
+        "czarno-białe",
+        "rodzina"
+      ],
+      "sceneSpec": "Czarno-białe zdjęcie ulicznej kawiarni pod namiotem na skrzyżowaniu. Przy kilku niskich stolikach siedzi na stołkach kilkanaście osób: dorośli rozmawiają, dziecko siedzi przy stole. Z prawej przechodzi starszy mężczyzna w czapce z daszkiem i marynarce, ciągnący wózek na zakupy. Po lewej widać pasy dla pieszych. Atmosfera spokojna, towarzyska, letnie popołudnie.",
+      "author": "Wilfredor",
+      "source": "https://commons.wikimedia.org/wiki/File:People_at_the_tables_of_a_food_stall_at_the_Sa%C3%BAde_street_market,_S%C3%A3o_Paulo.jpg",
+      "license": "CC0"
+    },
+    {
+      "id": "p05",
+      "file": "p05.jpg",
+      "topics": [
+        10,
+        9
+      ],
+      "tags": [
+        "targ",
+        "warzywa",
+        "sprzedawca",
+        "pieniądze"
+      ],
+      "sceneSpec": "Sprzedawca warzyw na targu, w półprofilu, w białej koszulce w różowe paski. Prawą ręką sięga po coś nad stosem ziemniaków, lewą trzyma zwinięte banknoty. Przed nim ziemniaki i zielone oraz czerwone papryki, za nim arbuzy, winogrona i kapusta. Mężczyzna ma wąsy i skupiony wyraz twarzy; obsługuje klienta, który za chwilę zapłaci.",
+      "author": "Wilfredor",
+      "source": "https://commons.wikimedia.org/wiki/File:Vegetable_Seller_2.jpg",
+      "license": "CC0"
+    },
+    {
+      "id": "p06",
+      "file": "p06.jpg",
+      "topics": [
+        10,
+        11
+      ],
+      "tags": [
+        "targ",
+        "warzywa",
+        "zakupy",
+        "kobieta"
+      ],
+      "sceneSpec": "Młoda kobieta z upiętymi włosami, w białej bluzce z czerwonymi ramiączkami, wybiera papryki i sałatę na straganie. Pochyla się nad skrzynkami i patrzy w dół, w ręku trzyma plastikową torebkę. W tle tłum ludzi: kobieta w niebieskiej koszulce i dżinsach, dziewczyna w kwiecistym topie, worki z fasolą. Dzień, ciepło, targowy gwar.",
+      "author": "Wilfredor",
+      "source": "https://commons.wikimedia.org/wiki/File:Woman_buying_peppers.jpg",
+      "license": "CC0"
+    },
+    {
+      "id": "p07",
+      "file": "p07.jpg",
+      "topics": [
+        10,
+        9,
+        3
+      ],
+      "tags": [
+        "sklep",
+        "warzywa",
+        "owoce",
+        "ulica",
+        "praca"
+      ],
+      "sceneSpec": "Słoneczna ulica handlowa. Po prawej sklep z owocami i warzywami, skrzynki z jabłkami i cytrusami stoją na chodniku. Na pierwszym planie mężczyzna w ciemnozielonej puchowej kurtce niesie kartonowe pudła i skrzynki do sklepu. W głębi pod markizą kilka osób siedzi przy stole, dalej przechodnie. Wygląda na dostawę towaru; za chwilę skrzynki trafią na półki.",
+      "author": "Fons Heijnsbroek",
+      "source": "https://commons.wikimedia.org/wiki/File:2023_in_Amsterdam_-_a_view_in_the_shopping_street_Javastraat_in_the_neighbourhood_Indische_buurt_with_sunlight_and_a_man_carrying_vegetable_for_his_shop_-_free_download_photo_in_Dutch_street_photography_by_Fons_Heijnsbroek,_Netherlands.tif",
+      "license": "CC0"
+    },
+    {
+      "id": "p08",
+      "file": "p08.jpg",
+      "topics": [
+        10,
+        3,
+        13
+      ],
+      "tags": [
+        "pchli targ",
+        "zakupy",
+        "rozmowa",
+        "używane rzeczy"
+      ],
+      "sceneSpec": "Pochmurny wiosenny dzień na pchlim targu. Na pierwszym planie trzy osoby tworzą grupkę: mężczyzna w szarej kurtce stoi tyłem, w środku mężczyzna w czarnej czapce i zielonej kurtce z żółtą reklamówką rozmawia, a kobieta w czapce z daszkiem ogląda buty trzymane w ręku. W tle wieszaki z ubraniami, rowery i wysokie bloki. Wygląda na targowanie się o cenę.",
+      "author": "Fons Heijnsbroek",
+      "source": "https://commons.wikimedia.org/wiki/File:Photo_of_people_selling_and_shopping_at_the_flea_market_Waterlooplein_in_Amsterdam_city_-_free_image,_2024.jpg",
+      "license": "CC0"
+    },
+    {
+      "id": "p09",
+      "file": "p09.jpg",
+      "topics": [
+        11,
+        4,
+        1
+      ],
+      "tags": [
+        "chłopcy",
+        "lody",
+        "przyjaciele",
+        "odpoczynek"
+      ],
+      "sceneSpec": "Czterech chłopców w kurtkach i trampkach siedzi na ciemnej ławce przed ceglanym budynkiem z kawiarnią i je lody. Ubrani są na chłodny, ale słoneczny dzień. Z lewej plac z parasolem i krzewami, na ścianie czerwona reklama. Chłopcy odpoczywają po szkole lub spacerze, są odprężeni i kończą jeść lody.",
+      "author": "Fons Heijnsbroek",
+      "source": "https://commons.wikimedia.org/wiki/File:2023_-_free_download_photo_of_Breda;_young_boys_in_the_street_Vlaszak,_eating_their_first_icecream_of_the_year_in_front_of_the_ice_cream_parlor_Bon_Appetit;_Street_photography_in_high_resolution_by_Fons_Heijnsbroek,_Netherlands.tif",
+      "license": "CC0"
+    },
+    {
+      "id": "p10",
+      "file": "p10.jpg",
+      "topics": [
+        8,
+        13,
+        4
+      ],
+      "tags": [
+        "wycieczka szkolna",
+        "dzieci",
+        "muzeum",
+        "plecak"
+      ],
+      "sceneSpec": "Grupa uczniów w kurtkach i z plecakami stoi na chodniku przed ceglanym budynkiem z muzeum. Jedna opiekunka w jasnoniebieskiej kurtce robi zdjęcie, dzieci zbijają się w kupkę; na pierwszym planie blondynka w niebieskim plecaku i chłopiec idą w stronę wejścia. Pochmurny, chłodny dzień. Klasa czeka na wejście do muzeum; potem obejrzy wystawę i wróci do szkoły.",
+      "author": "Fons Heijnsbroek",
+      "source": "https://commons.wikimedia.org/wiki/File:School_kids_are_leaving_the_Jewish_Museum_and_some_children_are_reacting_to_the_photographer;_free_photo_Amsterdam,_Fons_Heijnsbroek,_2008.tif",
+      "license": "CC0"
+    },
+    {
+      "id": "p11",
+      "file": "p11.jpg",
+      "topics": [
+        16,
+        13,
+        4
+      ],
+      "tags": [
+        "dzieci",
+        "jarmark",
+        "festyn",
+        "wiosna"
+      ],
+      "sceneSpec": "Słoneczny dzień na jarmarku na placu przy zabytkowej budowli. Na pierwszym planie uśmiechnięta dziewczynka w ciemnej kurtce z kokardą we włosach i mały chłopiec w czerwono-niebieskiej kurtce trzymają kartki. Z prawej kobieta w żółtym płaszczu i kolorowej chustce, za nimi kobieta z ręką przy twarzy i stragany. W tle karuzela i spacerujący ludzie. Nastrój wesoły, świąteczny.",
+      "author": "Fons Heijnsbroek",
+      "source": "https://commons.wikimedia.org/wiki/File:Snapshot_photo_of_children_at_the_fair,_on_the_city_square_Nieuwemarkt;_free_photo_Amsterdam,_Fons_Heijnsbroek_23_April_2022.tif",
+      "license": "CC0"
+    },
+    {
+      "id": "p12",
+      "file": "p12.jpg",
+      "topics": [
+        5,
+        3,
+        1
+      ],
+      "tags": [
+        "rodzina",
+        "tramwaj",
+        "przystanek",
+        "wózek"
+      ],
+      "sceneSpec": "Rodzina przy przystanku tramwajowym, sfotografowana od tyłu. Chłopiec w szarym plecaku i krótkich spodniach idzie obok kobiety w chuście i kraciastej koszuli, która pcha wózek z dzieckiem; obok mężczyzna z łysiną w czarnej koszulce. Przed nimi stoi czerwono-biały tramwaj. Jasny, słoneczny dzień. Zaraz wsiądą do tramwaju i pojadą w drogę.",
+      "author": "Fons Heijnsbroek",
+      "source": "https://commons.wikimedia.org/wiki/File:Amsterdam_metro_station_photo_2022,_free_download;_mother_with_children_is_getting_on_the_subway_metro._Fons_Heijnsbroek,_street_photography_of_The_Netherlands_in_high_resolution;_free_image_CC0.tif",
+      "license": "CC0"
+    },
+    {
+      "id": "p13",
+      "file": "p13.jpg",
+      "topics": [
+        3,
+        5,
+        1
+      ],
+      "tags": [
+        "rodzina",
+        "schody",
+        "dziecko",
+        "zima"
+      ],
+      "sceneSpec": "Trzy osoby schodzą po schodach przy ceglanym budynku dworca: starsza kobieta w białej puchowej kurtce z kapturem i czerwonej spódnicy, mała dziewczynka w kwiecistej sukience trzymana za rękę oraz młodsza kobieta w bordowej kurtce i różowych spodniach, trzymająca się czerwonej poręczy. Za nimi na schodach kolejni ludzie. Chłodny dzień; rodzina się spieszy.",
+      "author": "Fons Heijnsbroek",
+      "source": "https://commons.wikimedia.org/wiki/File:2023_in_Amsterdam_-_mother_and_daughter_family_on_the_stairs_at_the_west_side_of_Central_Station;_Dutch_architecture_of_the_1880s._Free_download_street_photography_by_Fons_Heijnsbroek,_photo_Netherlands_in_high_resolution,_CCO.tif",
+      "license": "CC0"
+    },
+    {
+      "id": "p14",
+      "file": "p14.jpg",
+      "topics": [
+        3,
+        4,
+        1
+      ],
+      "tags": [
+        "dziewczyny",
+        "rowery",
+        "przyjaciółki",
+        "lato"
+      ],
+      "sceneSpec": "Słoneczny dzień. Z lewej uśmiechnięta dziewczyna w dżinsowej kurtce patrzy w telefon i prowadzi rower, z tyłu dwie dziewczyny w kolorowych spodniach i spódniczce wyprowadzają rowery z garażu pod ceglanym budynkiem. Wszystkie są wesołe i swobodnie ubrane. Wracają ze szkoły lub jadą na spotkanie; potem wsiądą na rowery.",
+      "author": "Fons Heijnsbroek",
+      "source": "https://commons.wikimedia.org/wiki/File:Pupils_of_the_nearby_Barleus_lyceum_are_climbing_the_stairs_of_the_bicycle_storage_at_the_Leidseplein;_free_photo_Amsterdam_by_Fons_Heijnsbroek,_Summer_2022.tif",
+      "license": "CC0"
+    },
+    {
+      "id": "p15",
+      "file": "p15.jpg",
+      "topics": [
+        3,
+        5,
+        2
+      ],
+      "tags": [
+        "rower towarowy",
+        "dzieci",
+        "ulica",
+        "transport"
+      ],
+      "sceneSpec": "Dwie osoby na rowerach przy skrzyżowaniu szerokiej ulicy z drzewami: kobieta w czarnej kurtce i mężczyzna w niebieskiej kurtce i dżinsach, który wozi dzieci w czarnym rowerze towarowym z przodu. Z boku tramwajowe linie, kamienice z wykuszami. Jasny wiosenny dzień. Rodzice wiozą dzieci do przedszkola; zaraz ruszą na zielonym świetle.",
+      "author": "Fons Heijnsbroek",
+      "source": "https://commons.wikimedia.org/wiki/File:Photo_of_biking_people_with_kids_in_a_sunny_street_in_Spring_in_Amsterdam_-_street_photography_of_The_Netherlands_by_Fons_Heijnsbroek,_2026_-_free_street_photography_in_high_resolutions_tiff.tif",
+      "license": "CC0"
+    },
+    {
+      "id": "p16",
+      "file": "p16.jpg",
+      "topics": [
+        4,
+        13
+      ],
+      "tags": [
+        "uliczni artyści",
+        "taniec",
+        "tłum",
+        "muzyka"
+      ],
+      "sceneSpec": "Uliczny pokaz tańca i muzyki. Na środku dwóch tancerzy w niebieskich spodniach i żółtej koszulce robi akrobacje, jeden stoi na rękach; z lewej muzycy w żółtej koszulce i niebieskich spodniach grają na bębnach. Dookoła kilkadziesiąt osób ogląda, część robi zdjęcia. Słoneczny dzień, bruk, kamienice w tle. Atmosfera radosna; po pokazie widzowie zaklaszczą i rzucą drobne.",
+      "author": "Fons Heijnsbroek",
+      "source": "https://commons.wikimedia.org/wiki/File:A_breakdance_group_is_dancing_and_playing_music_at_the_streetcorner_in_the_sunlight;_free_photo_Amsterdam_city_by_Fons_Heijnsbroek,_August_2009.tif",
+      "license": "CC0"
+    },
+    {
+      "id": "p18",
+      "file": "p18.jpg",
+      "topics": [
+        5,
+        3,
+        17
+      ],
+      "tags": [
+        "przystanek",
+        "ludzie",
+        "czekanie",
+        "jesień"
+      ],
+      "sceneSpec": "Pochmurny jesienny dzień. Na ławce w czerwonej wiacie przystankowej siedzi pięć osób, głównie starszych kobiet w niebieskich i ciemnych kurtkach, z torbami na zakupy. Z prawej obok drzewa stoi młody chłopak w czarnej kurtce z plecakiem. W tle blok i ulica. Wszyscy cierpliwie czekają na autobus lub tramwaj.",
+      "author": "Rakoon",
+      "source": "https://commons.wikimedia.org/wiki/File:8848_October_2022_in_Bia%C5%82ystok.jpg",
+      "license": "CC0"
+    },
+    {
+      "id": "p19",
+      "file": "p19.jpg",
+      "topics": [
+        5,
+        3,
+        17
+      ],
+      "tags": [
+        "przystanek",
+        "kobiety",
+        "lato",
+        "zakupy"
+      ],
+      "sceneSpec": "Letni dzień. Pod czerwono-przezroczystą wiatą przystankową siedzą cztery osoby, wśród nich dziecko i trzy kobiety z siatkami zakupów (niebieską i zieloną). Przed przystankiem ulica i przejeżdżający zielony samochód, za wiatą drzewa. Spokojny, ciepły nastrój; kobiety rozmawiają i czekają na autobus.",
+      "author": "Rakoon",
+      "source": "https://commons.wikimedia.org/wiki/File:Bialystok_poland_people_bus_station_august_2018.jpg",
+      "license": "CC0"
+    },
+    {
+      "id": "p20",
+      "file": "p20.jpg",
+      "topics": [
+        13,
+        2,
+        17
+      ],
+      "tags": [
+        "deptak",
+        "spacer",
+        "miasto",
+        "turyści"
+      ],
+      "sceneSpec": "Pogodny letni dzień na wąskim deptaku w historycznym centrum miasta. Na pierwszym planie idą dwie osoby: mężczyzna w niebieskiej koszuli z torbą na ramieniu i kobieta w szarej bluzce. Dalej wiele przechodniów, kobieta z wózkiem i młodzież w letnich ubraniach. Po bokach kamienice ze sklepami i latarnie. Ludzie spacerują i oglądają witryny.",
+      "author": "Rakoon",
+      "source": "https://commons.wikimedia.org/wiki/File:IMG_6489_August_2018_in_Krak%C3%B3w.jpg",
+      "license": "CC0"
+    },
+    {
+      "id": "p21",
+      "file": "p21.jpg",
+      "topics": [
+        1,
+        11,
+        4
+      ],
+      "tags": [
+        "przyjaciele",
+        "kawiarnia",
+        "kawa",
+        "wakacje"
+      ],
+      "sceneSpec": "Dwaj młodzi mężczyźni siedzą obok siebie przy okrągłym drewnianym stoliku w kawiarni na tarasie. Z lewej mężczyzna w okularach i ciemnej koszulce, z prawej mężczyzna w okularach przeciwsłonecznych, zielonej koszulce i jasnych spodniach; obejmują się ramionami i uśmiechają do zdjęcia. Na stole dwie filiżanki kawy i gazeta. Są odprężeni, zadowoleni.",
+      "author": "Stebunik",
+      "source": "https://commons.wikimedia.org/wiki/File:Bg_0415_Dva-jelena_Dva-znanca.jpg",
+      "license": "CC0"
+    },
+    {
+      "id": "p22",
+      "file": "p22.jpg",
+      "topics": [
+        1,
+        8
+      ],
+      "tags": [
+        "przyjaciele",
+        "chłopcy",
+        "radość",
+        "czarno-białe"
+      ],
+      "sceneSpec": "Czarno-białe zdjęcie dwóch roześmianych chłopców w plecakach, którzy mocno się obejmują. Jeden ma jasną koszulę, drugi sweter bez rękawów w drobny wzór. Śmieją się szeroko, tło jest rozmyte. Wyglądają na szczerych przyjaciół, którzy wracają ze szkoły lub właśnie się spotkali.",
+      "author": "Aman Shrivastava amansks91",
+      "source": "https://commons.wikimedia.org/wiki/File:Good_Old_School_Friends_(Unsplash).jpg",
+      "license": "CC0"
+    },
+    {
+      "id": "p23",
+      "file": "p23.jpg",
+      "topics": [
+        9,
+        11
+      ],
+      "tags": [
+        "kuchnia",
+        "restauracja",
+        "kucharz",
+        "praca"
+      ],
+      "sceneSpec": "Zaplecze restauracyjnej kuchni, półmrok i ciepłe światło lamp nad blatem. Na pierwszym planie kucharz w jasnej bluzie roboczej stoi tyłem, za nim drugi kucharz w czapce pracuje przy stosie talerzy. Na blacie butelka z sosem, zioła i talerze. Pracują intensywnie w czasie obiadowego szczytu.",
+      "author": "Michael Browning michaelwb",
+      "source": "https://commons.wikimedia.org/wiki/File:Chefs_at_Work_(Unsplash).jpg",
+      "license": "CC0"
+    },
+    {
+      "id": "p24",
+      "file": "p24.jpg",
+      "topics": [
+        9,
+        11
+      ],
+      "tags": [
+        "kucharz",
+        "kuchnia",
+        "krojenie",
+        "praca"
+      ],
+      "sceneSpec": "Kucharz w białej bluzie i niebiesko-białym fartuchu w paski, w czapce, kroi nożem cebulę na zielonej desce na stalowym blacie. Skupia wzrok na pracy, ma tatuaż na przedramieniu. W tle profesjonalna kuchnia z kuchenką, garnkiem i pomarańczową podłogą. Przygotowuje składniki do dania.",
+      "author": "Toa Heftiba heftiba",
+      "source": "https://commons.wikimedia.org/wiki/File:Michael_(Unsplash).jpg",
+      "license": "CC0"
+    },
+    {
+      "id": "p25",
+      "file": "p25.jpg",
+      "topics": [
+        9,
+        11
+      ],
+      "tags": [
+        "kuchnia",
+        "kucharz",
+        "przygotowywanie",
+        "praca"
+      ],
+      "sceneSpec": "Młody mężczyzna w czarnej koszulce z napisem stoi przy stalowym blacie i nakłada jedzenie do trzech plastikowych kubków. Ma krótko ścięte włosy i brodę, patrzy w dół. Za nim półki z pojemnikami, tablica z notatkami, krajalnica. Jasne światło, skupienie. Przygotowuje porcje na wynos.",
+      "author": "Zachary Staines antibodies",
+      "source": "https://commons.wikimedia.org/wiki/File:Zachary_Staines_2016_(Unsplash).jpg",
+      "license": "CC0"
+    },
+    {
+      "id": "p26",
+      "file": "p26.jpg",
+      "topics": [
+        15,
+        9
+      ],
+      "tags": [
+        "kamera",
+        "film",
+        "kuchnia",
+        "praca"
+      ],
+      "sceneSpec": "Dwóch mężczyzn w ciemnawej kuchni. Z tyłu mężczyzna w kraciastej koszuli obsługuje dużą profesjonalną kamerę filmową na ramieniu i patrzy w bok, z przodu drugi mężczyzna w białej koszulce stoi tyłem i coś reguluje. Nad nimi wiszą patelnie na półce. Ekipa realizuje film lub reklamę; wcześniej ustawiała światło, za chwilę włączy nagrywanie.",
+      "author": "Mitch Nielsen mitchnielsen",
+      "source": "https://commons.wikimedia.org/wiki/File:Cameramen_in_kitchen_(Unsplash).jpg",
+      "license": "CC0"
+    },
+    {
+      "id": "p31",
+      "file": "p31.jpg",
+      "topics": [
+        8,
+        12
+      ],
+      "tags": [
+        "biblioteka",
+        "nauka",
+        "młodzież",
+        "czytelnia"
+      ],
+      "sceneSpec": "Duża jasna czytelnia pełna uczących się młodych ludzi, którzy siedzą przy długich drewnianych stołach z książkami, kartkami i laptopami. Na pierwszym planie chłopak w zielonej bluzie i dziewczyna w czerwonej bluzie piszą. W tle regały z książkami i kolejne rzędy stołów. Cisza i skupienie; uczą się do egzaminu.",
+      "author": "Bjeweld",
+      "source": "https://commons.wikimedia.org/wiki/File:Students_and_Readers_in_the_Library.jpg",
+      "license": "CC0"
+    },
+    {
+      "id": "p32",
+      "file": "p32.jpg",
+      "topics": [
+        8,
+        15
+      ],
+      "tags": [
+        "uczniowie",
+        "telefon",
+        "czarno-białe",
+        "nauczyciel"
+      ],
+      "sceneSpec": "Czarno-białe zdjęcie: grupa uczniów w pasiastych szkolnych mundurkach otacza młodego mężczyznę w koszuli w kwiaty, który trzyma w dłoniach telefon lub tablet. Wszyscy pochylają się i z ciekawością patrzą na ekran, jeden chłopiec w pierwszym rzędzie obejmuje kolegę. Za nimi mur. Nauczyciel pokazuje dzieciom coś w telefonie.",
+      "author": "Kwameghana(Bright Kwame Ayisi)",
+      "source": "https://commons.wikimedia.org/wiki/File:A_teacher_showing_some_students_something_on_a_phone.jpg",
+      "license": "CC0"
+    },
+    {
+      "id": "p33",
+      "file": "p33.jpg",
+      "topics": [
+        4,
+        3
+      ],
+      "tags": [
+        "rower",
+        "zabawa",
+        "rodzina",
+        "park"
+      ],
+      "sceneSpec": "Trzy osoby jadą razem na żółtym rowerze tandemowym po placu w parku. Z przodu chłopak w czarnej koszulce sportowej, za nim chłopiec w niebiesko-białej bluzce w paski macha do aparatu, z tyłu kobieta w fioletowym topie. W tle drzewa, namioty i tłum ludzi. Wszyscy się śmieją, jest wesoło i słonecznie.",
+      "author": "Wilfredor",
+      "source": "https://commons.wikimedia.org/wiki/File:Vereda_del_lago_24.jpg",
+      "license": "CC0"
+    },
+    {
+      "id": "p34",
+      "file": "p34.jpg",
+      "topics": [
+        16,
+        1
+      ],
+      "tags": [
+        "ślub",
+        "czarno-białe",
+        "rodzina",
+        "uroczystość"
+      ],
+      "sceneSpec": "Czarno-białe zdjęcie ślubu z lat sześćdziesiątych. Panna młoda w welonie i długiej sukni z bukietem siedzi obok pana młodego w garniturze z butonierką; na pierwszym planie mała dziewczynka z kwiatami. Za nimi siedzą i stoją goście w kapeluszach i płaszczach, jeden mężczyzna fotografuje aparatem. Wnętrze urzędu. Nastrój uroczysty i spokojny.",
+      "author": "Ben Merk / Anefo",
+      "source": "https://commons.wikimedia.org/wiki/File:Huwelijk_Trea_Dobbs_en_Harry_van_Hooff_te_Eindhoven,_Bestanddeelnr_920-1673.jpg",
+      "license": "CC0"
+    },
+    {
+      "id": "p35",
+      "file": "p35.jpg",
+      "topics": [
+        1,
+        4,
+        11
+      ],
+      "tags": [
+        "przyjaciółki",
+        "bar",
+        "wieczór",
+        "rozmowa"
+      ],
+      "sceneSpec": "Trzy uśmiechnięte starsze kobiety siedzą przy stoliku w modnym barze z neonami. Pierwsza w okularach i szalu, druga z długimi siwymi włosami trzyma kieliszek wina, trzecia w okularach i ciemnej bluzce. Na stole kieliszki i pudełko z przekąskami. Za nimi półki z butelkami i kolorowe niebiesko-różowe światło. Spędzają razem wieczór.",
+      "author": "Aliceinthealice",
+      "source": "https://commons.wikimedia.org/wiki/File:Wikipedia_Birthday_Party_at_88MPH_in_Canberra_01.jpg",
+      "license": "CC0"
+    },
+    {
+      "id": "p36",
+      "file": "p36.jpg",
+      "topics": [
+        4,
+        2,
+        13
+      ],
+      "tags": [
+        "plac zabaw",
+        "rodzice",
+        "dzieci",
+        "zjeżdżalnia"
+      ],
+      "sceneSpec": "Pogodny dzień na dużym placu zabaw z betonową zjeżdżalnią w kolorowe pasy. Na pierwszym planie dwoje dorosłych w ciemnych kurtkach stoi tyłem, obok kobieta i mężczyzna kucają przy małym dziecku w kombinezonie, a chłopczyk z żółtą zjeżdżalnią w ręku patrzy w bok. Na zjeżdżalni bawi się kilkoro dzieci, w tle jeszcze więcej rodzin. Dzieci zjeżdżają, rodzice pilnują.",
+      "author": "Saimmx",
+      "source": "https://commons.wikimedia.org/wiki/File:20260509_163248_Children_playing.jpg",
+      "license": "CC0"
+    },
+    {
+      "id": "p37",
+      "file": "p37.jpg",
+      "topics": [
+        4,
+        14,
+        5
+      ],
+      "tags": [
+        "spacer",
+        "przyroda",
+        "przyjaciele",
+        "wycieczka"
+      ],
+      "sceneSpec": "Sześć osób idzie tyłem do aparatu szeroką, żwirową ścieżką przez zielony las w słoneczny dzień. Kobiety w letnich sukienkach i kapeluszach, mężczyźni w koszulach i plecakach, jedna kobieta w długiej sukience w kwiaty. Wokół krzewy i wysokie drzewa. Grupa przyjaciół wybrała się na wycieczkę.",
+      "author": "Altitonantis",
+      "source": "https://commons.wikimedia.org/wiki/File:A_group_of_friends_on_a_casual_hike.jpg",
+      "license": "CC0"
+    },
+    {
+      "id": "p38",
+      "file": "p38.jpg",
+      "topics": [
+        14,
+        4,
+        5
+      ],
+      "tags": [
+        "góry",
+        "wędrówka",
+        "zima",
+        "przyroda"
+      ],
+      "sceneSpec": "Cztery osoby w kurtkach i z plecakami idą wzdłuż szerokiego, kamienistego koryta rzeki, częściowo pokrytego śniegiem. Wokół wysokie góry i niebo z chmurami. Idą jedna za drugą w stronę gór; pierwsza ma zielony plecak. Zimna, ale słoneczna pogoda; turyści odbywają wędrówkę.",
+      "author": "Patrick Schneider patrick_schneider",
+      "source": "https://commons.wikimedia.org/wiki/File:Warm_hike_through_rocky_valley_(Unsplash).jpg",
+      "license": "CC0"
+    },
+    {
+      "id": "p39",
+      "file": "p39.jpg",
+      "topics": [
+        4,
+        8
+      ],
+      "tags": [
+        "dzieci",
+        "piłka nożna",
+        "boisko",
+        "zabawa"
+      ],
+      "sceneSpec": "Kilkoro małych dzieci w kolorowych kurtkach i czapkach kopie piłki na sztucznej murawie z białą linią i bramką. Na pierwszym planie dziewczynka w różowej puchowej kurtce zamachuje się do kopnięcia, obok chłopiec w czerwonym dresie i czapce z pomponem. Dookoła kilka piłek. Zimny, słoneczny dzień, dzieci bawią się na treningu.",
+      "author": "Lukas",
+      "source": "https://commons.wikimedia.org/wiki/File:Girls_Playing_Outside.jpg",
+      "license": "CC0"
+    },
+    {
+      "id": "p40",
+      "file": "p40.jpg",
+      "topics": [
+        4
+      ],
+      "tags": [
+        "piłka nożna",
+        "trening",
+        "dzieci",
+        "sport"
+      ],
+      "sceneSpec": "Trening piłkarski dzieci na trawiastym boisku. Chłopcy w czerwonych i żółtych strojach zbierają się przy bramce, w której stoi trener w czapce, jeden chłopiec w żółtej koszulce kuca. Z prawej dwóch chłopców bawi się piłką. Zielone drzewa i letni dzień. Po treningu dzieci pójdą do domu zmęczone.",
+      "author": "W.carter",
+      "source": "https://commons.wikimedia.org/wiki/File:SAIS_kids%27_soccer_practice_1.jpg",
+      "license": "CC0"
+    },
+    {
+      "id": "p41",
+      "file": "p41.jpg",
+      "topics": [
+        6,
+        14,
+        17
+      ],
+      "tags": [
+        "wolontariusze",
+        "sprzątanie",
+        "plaża",
+        "pomoc"
+      ],
+      "sceneSpec": "Duża grupa ludzi sprząta zniszczoną promenadę nad morzem po burzy. Na pierwszym planie trzy osoby w dżinsach, jedna w czerwonej kurtce, zgarniają piasek miotłami, obok osoba w beżowej kurtce niesie łopatę. Dalej dziesiątki wolontariuszy, w tle wieżowce i latarnie. Jasne popołudnie; ludzie pracują razem i pomagają społeczności.",
+      "author": "Jim.henderson",
+      "source": "https://commons.wikimedia.org/wiki/File:CI_boardwalk_Sandy_sweepers_jeh.jpg",
+      "license": "CC0"
+    }
+  ]
+}
