@@ -47,7 +47,7 @@ void main() {
     await tester.tap(find.text('Create'));
     await settle(tester);
 
-    expect(find.text('Anna'), findsOneWidget);
+    expect(find.text('Hello, Anna'), findsOneWidget);
     expect(find.text('Target level: B1'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
     await settle(tester);

@@ -60,5 +60,20 @@
   "stopRecording": "Спыніць",
   "recognitionTime": "Распазнаванне: {ms} мс",
   "micDenied": "Няма дазволу на мікрафон",
-  "pickImage": "Выбраць відарыс"
+  "pickImage": "Выбраць відарыс",
+  "welcome": "Сардэчна запрашаем",
+  "greeting": "Прывітанне, {name}",
+  "practice": "Практыка",
+  "comingSoon": "Хутка",
+  "examCountdown": "Адлік да іспыту",
+  "setExamDate": "Укажыце дату іспыту ў наладах",
+  "activeBadge": "Актыўны",
+  "formatPending": "Даныя пра фармат чакаюцца",
+  "sectionProfile": "Профіль",
+  "sectionAi": "Правайдар ШІ",
+  "sectionSpeech": "Маўленне",
+  "sectionModels": "Мадэлі",
+  "sectionImage": "Відарыс",
+  "moreActions": "Больш дзеянняў",
+  "examPassed": "Дата іспыту прайшла"
 }

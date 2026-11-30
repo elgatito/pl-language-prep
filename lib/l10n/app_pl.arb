@@ -60,5 +60,20 @@
   "stopRecording": "Zatrzymaj",
   "recognitionTime": "Rozpoznawanie: {ms} ms",
   "micDenied": "Brak zgody na mikrofon",
-  "pickImage": "Wybierz obraz"
+  "pickImage": "Wybierz obraz",
+  "welcome": "Witaj",
+  "greeting": "Cześć, {name}",
+  "practice": "Ćwicz",
+  "comingSoon": "Wkrótce",
+  "examCountdown": "Odliczanie do egzaminu",
+  "setExamDate": "Ustaw datę egzaminu w ustawieniach",
+  "activeBadge": "Aktywny",
+  "formatPending": "Brak danych o formacie",
+  "sectionProfile": "Profil",
+  "sectionAi": "Dostawca AI",
+  "sectionSpeech": "Mowa",
+  "sectionModels": "Modele",
+  "sectionImage": "Obraz",
+  "moreActions": "Więcej działań",
+  "examPassed": "Data egzaminu minęła"
 }

@@ -9,6 +9,8 @@ import '../storage/database.dart';
 import '../storage/profile_store.dart';
 import '../storage/providers.dart';
 import 'languages.dart';
+import 'layout.dart';
+import 'levels.dart';
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -30,153 +32,167 @@ class SettingsScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.settingsTitle)),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
+      body: PageBody(
         children: [
-          TextFormField(
-            initialValue: p.name,
-            decoration: InputDecoration(labelText: l10n.profileName),
-            onChanged: (v) {
-              if (v.trim().isNotEmpty) {
-                _save(ref, ProfileCompanion(name: Value(v.trim())));
-              }
-            },
-          ),
-          const SizedBox(height: 16),
-          DropdownMenu<String>(
-            label: Text(l10n.nativeLanguage),
-            initialSelection: p.nativeLang,
-            dropdownMenuEntries: [
-              for (final e in languageNames.entries)
-                DropdownMenuEntry(value: e.key, label: e.value),
+          SectionCard(
+            title: l10n.sectionProfile,
+            children: [
+              TextFormField(
+                initialValue: p.name,
+                decoration: InputDecoration(labelText: l10n.profileName),
+                onChanged: (v) {
+                  if (v.trim().isNotEmpty) {
+                    _save(ref, ProfileCompanion(name: Value(v.trim())));
+                  }
+                },
+              ),
+              DropdownMenu<String>(
+                expandedInsets: EdgeInsets.zero,
+                label: Text(l10n.nativeLanguage),
+                initialSelection: p.nativeLang,
+                dropdownMenuEntries: [
+                  for (final e in languageNames.entries)
+                    DropdownMenuEntry(value: e.key, label: e.value),
+                ],
+                onSelected: (v) {
+                  if (v != null) {
+                    _save(ref, ProfileCompanion(nativeLang: Value(v)));
+                  }
+                },
+              ),
+              LevelPicker(
+                value: p.targetLevel,
+                onChanged: (v) =>
+                    _save(ref, ProfileCompanion(targetLevel: Value(v))),
+              ),
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(l10n.examDate),
+                subtitle: Text(
+                  exam == null
+                      ? l10n.examDateNotSet
+                      : MaterialLocalizations.of(context)
+                            .formatMediumDate(exam),
+                ),
+                leading: const Icon(Icons.event_outlined),
+                onTap: () async {
+                  final now = DateTime.now();
+                  final picked = await showDatePicker(
+                    context: context,
+                    initialDate: exam ?? now,
+                    firstDate: DateTime(now.year - 1),
+                    lastDate: DateTime(now.year + 5),
+                  );
+                  if (picked != null) {
+                    _save(
+                      ref,
+                      ProfileCompanion(
+                        examDate: Value(
+                          DateTime(picked.year, picked.month, picked.day),
+                        ),
+                      ),
+                    );
+                  }
+                },
+                trailing: exam == null
+                    ? null
+                    : IconButton(
+                        tooltip: l10n.clearDate,
+                        icon: const Icon(Icons.clear),
+                        onPressed: () => _save(
+                          ref,
+                          const ProfileCompanion(examDate: Value(null)),
+                        ),
+                      ),
+              ),
             ],
-            onSelected: (v) {
-              if (v != null) _save(ref, ProfileCompanion(nativeLang: Value(v)));
-            },
           ),
-          const SizedBox(height: 16),
-          Text(l10n.targetLevel),
-          SegmentedButton<String>(
-            segments: const [
-              ButtonSegment(value: 'B1', label: Text('B1')),
-              ButtonSegment(value: 'B2', label: Text('B2')),
-            ],
-            selected: {p.targetLevel},
-            onSelectionChanged: (s) =>
-                _save(ref, ProfileCompanion(targetLevel: Value(s.first))),
-          ),
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            title: Text(l10n.examDate),
-            subtitle: Text(
-              exam == null
-                  ? l10n.examDateNotSet
-                  : MaterialLocalizations.of(context).formatMediumDate(exam),
-            ),
-            onTap: () async {
-              final now = DateTime.now();
-              final picked = await showDatePicker(
-                context: context,
-                initialDate: exam ?? now,
-                firstDate: DateTime(now.year - 1),
-                lastDate: DateTime(now.year + 5),
-              );
-              if (picked != null) {
-                _save(
+          SectionCard(
+            title: l10n.sectionAi,
+            children: [
+              SegmentedButton<String>(
+                segments: const [
+                  ButtonSegment(value: 'claude', label: Text('Claude')),
+                  ButtonSegment(value: 'openai', label: Text('OpenAI')),
+                ],
+                selected: {p.provider},
+                onSelectionChanged: (s) => _save(
                   ref,
                   ProfileCompanion(
-                    examDate: Value(
-                      DateTime(picked.year, picked.month, picked.day),
-                    ),
+                    provider: Value(s.first),
+                    model: Value(s.first == 'claude' ? 'claude-opus-5-5' : ''),
                   ),
-                );
-              }
-            },
-            trailing: exam == null
-                ? null
-                : IconButton(
-                    tooltip: l10n.clearDate,
-                    icon: const Icon(Icons.clear),
-                    onPressed: () => _save(
-                      ref,
-                      const ProfileCompanion(examDate: Value(null)),
-                    ),
+                ),
+              ),
+              _ModelField(
+                model: p.model,
+                onChanged: (v) => _save(ref, ProfileCompanion(model: Value(v))),
+              ),
+              _KeyField(
+                profileId: p.id,
+                provider: 'claude',
+                isActive: p.provider == 'claude',
+                onPick: (m) => _save(ref, ProfileCompanion(model: Value(m))),
+                label: l10n.claudeApiKey,
+              ),
+              _KeyField(
+                profileId: p.id,
+                provider: 'openai',
+                isActive: p.provider == 'openai',
+                onPick: (m) => _save(ref, ProfileCompanion(model: Value(m))),
+                label: l10n.openaiApiKey,
+                // Speech and photos need the key; drop them when it is cleared.
+                onCleared: () => _save(
+                  ref,
+                  const ProfileCompanion(
+                    speechBackend: Value('offline'),
+                    generatePhotos: Value(false),
                   ),
-          ),
-          const SizedBox(height: 8),
-          Text(l10n.provider),
-          SegmentedButton<String>(
-            segments: const [
-              ButtonSegment(value: 'claude', label: Text('Claude')),
-              ButtonSegment(value: 'openai', label: Text('OpenAI')),
-            ],
-            selected: {p.provider},
-            onSelectionChanged: (s) => _save(
-              ref,
-              ProfileCompanion(
-                provider: Value(s.first),
-                model: Value(s.first == 'claude' ? 'claude-opus-5-5' : ''),
-              ),
-            ),
-          ),
-          const SizedBox(height: 16),
-          _ModelField(
-            model: p.model,
-            onChanged: (v) => _save(ref, ProfileCompanion(model: Value(v))),
-          ),
-          const SizedBox(height: 16),
-          _KeyField(
-            profileId: p.id,
-            provider: 'claude',
-            isActive: p.provider == 'claude',
-            onPick: (m) => _save(ref, ProfileCompanion(model: Value(m))),
-            label: l10n.claudeApiKey,
-          ),
-          const SizedBox(height: 16),
-          _KeyField(
-            profileId: p.id,
-            provider: 'openai',
-            isActive: p.provider == 'openai',
-            onPick: (m) => _save(ref, ProfileCompanion(model: Value(m))),
-            label: l10n.openaiApiKey,
-            // Speech and photos need the key; drop them when it is cleared.
-            onCleared: () => _save(
-              ref,
-              const ProfileCompanion(
-                speechBackend: Value('offline'),
-                generatePhotos: Value(false),
-              ),
-            ),
-          ),
-          const SizedBox(height: 16),
-          Text(l10n.speechBackend),
-          SegmentedButton<String>(
-            segments: [
-              ButtonSegment(value: 'offline', label: Text(l10n.speechOffline)),
-              ButtonSegment(
-                value: 'openai',
-                label: const Text('OpenAI'),
-                enabled: hasOpenAi,
+                ),
               ),
             ],
-            selected: {p.speechBackend},
-            onSelectionChanged: (s) =>
-                _save(ref, ProfileCompanion(speechBackend: Value(s.first))),
           ),
-          SwitchListTile(
-            contentPadding: EdgeInsets.zero,
-            title: Text(l10n.generatePhotos),
-            subtitle: hasOpenAi ? null : Text(l10n.needsOpenAiKey),
-            value: p.generatePhotos,
-            onChanged: hasOpenAi
-                ? (v) => _save(ref, ProfileCompanion(generatePhotos: Value(v)))
-                : null,
-          ),
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            title: Text(l10n.speechTest),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => context.push('/speech-test'),
+          SectionCard(
+            title: l10n.sectionSpeech,
+            children: [
+              Text(
+                l10n.speechBackend,
+                style: Theme.of(context).textTheme.labelLarge,
+              ),
+              SegmentedButton<String>(
+                segments: [
+                  ButtonSegment(
+                    value: 'offline',
+                    label: Text(l10n.speechOffline),
+                  ),
+                  ButtonSegment(
+                    value: 'openai',
+                    label: const Text('OpenAI'),
+                    enabled: hasOpenAi,
+                  ),
+                ],
+                selected: {p.speechBackend},
+                onSelectionChanged: (s) =>
+                    _save(ref, ProfileCompanion(speechBackend: Value(s.first))),
+              ),
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(l10n.generatePhotos),
+                subtitle: hasOpenAi ? null : Text(l10n.needsOpenAiKey),
+                value: p.generatePhotos,
+                onChanged: hasOpenAi
+                    ? (v) =>
+                          _save(ref, ProfileCompanion(generatePhotos: Value(v)))
+                    : null,
+              ),
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(Icons.graphic_eq),
+                title: Text(l10n.speechTest),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => context.push('/speech-test'),
+              ),
+            ],
           ),
         ],
       ),
@@ -282,17 +298,20 @@ class _KeyFieldState extends ConsumerState<_KeyField> {
             if (v.trim().isEmpty) widget.onCleared?.call();
           },
         ),
+        const SizedBox(height: 8),
         Row(
           children: [
-            TextButton(
+            FilledButton.tonal(
               onPressed: key.isEmpty || _testing ? null : () => _test(key),
               child: Text(l10n.testConnection),
             ),
-            if (_testing)
+            if (_testing) ...[
+              const SizedBox(width: 12),
               const SizedBox.square(
                 dimension: 16,
                 child: CircularProgressIndicator(strokeWidth: 2),
               ),
+            ],
           ],
         ),
       ],

@@ -6,6 +6,7 @@ import '../l10n/app_localizations.dart';
 import '../storage/providers.dart';
 import 'create_profile_screen.dart';
 import 'days_left.dart';
+import 'layout.dart';
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
@@ -19,32 +20,121 @@ class HomeScreen extends ConsumerWidget {
     }
     final p = profile.value;
     if (p == null) return const CreateProfileScreen(); // first run
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     final days = p.examDate == null
         ? null
         : daysLeft(p.examDate!, DateTime.now());
+    final muted = theme.textTheme.bodyMedium?.copyWith(
+      color: scheme.onSurfaceVariant,
+    );
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.appTitle)),
-      body: Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(p.name, style: Theme.of(context).textTheme.headlineMedium),
-            Text(l10n.homeLevel(p.targetLevel)),
-            if (days != null) Text(l10n.daysLeft(days)),
-            const SizedBox(height: 24),
-            Text(l10n.homePlaceholder),
-            const SizedBox(height: 24),
-            FilledButton(
-              onPressed: () => context.push('/profiles'),
-              child: Text(l10n.profilesTitle),
+      appBar: AppBar(
+        title: Text(l10n.appTitle),
+        actions: [
+          IconButton(
+            tooltip: l10n.profilesTitle,
+            icon: const Icon(Icons.people_outline),
+            onPressed: () => context.push('/profiles'),
+          ),
+          IconButton(
+            tooltip: l10n.settingsTitle,
+            icon: const Icon(Icons.settings_outlined),
+            onPressed: () => context.push('/settings'),
+          ),
+          const SizedBox(width: 8),
+        ],
+      ),
+      body: PageBody(
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  l10n.greeting(p.name),
+                  style: theme.textTheme.headlineMedium,
+                ),
+                const SizedBox(height: 4),
+                Text(l10n.homePlaceholder, style: muted),
+              ],
             ),
-            const SizedBox(height: 8),
-            FilledButton(
-              onPressed: () => context.push('/settings'),
-              child: Text(l10n.settingsTitle),
+          ),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 12,
+                    ),
+                    decoration: BoxDecoration(
+                      color: scheme.primaryContainer,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Text(
+                      p.targetLevel,
+                      style: theme.textTheme.headlineSmall?.copyWith(
+                        fontWeight: FontWeight.w700,
+                        color: scheme.onPrimaryContainer,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          l10n.homeLevel(p.targetLevel),
+                          style: theme.textTheme.titleMedium,
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          p.examDate == null
+                              ? l10n.setExamDate
+                              : days == null
+                              ? l10n.examPassed
+                              : l10n.daysLeft(days),
+                          style: muted,
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ],
-        ),
+          ),
+          Card(
+            color: scheme.primaryContainer,
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(
+                    Icons.school_outlined,
+                    size: 32,
+                    color: scheme.onPrimaryContainer,
+                  ),
+                  const SizedBox(height: 16),
+                  Text(
+                    l10n.practice,
+                    style: theme.textTheme.titleLarge?.copyWith(
+                      color: scheme.onPrimaryContainer,
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  // Exam modules arrive in Phase 2.
+                  FilledButton(onPressed: null, child: Text(l10n.comingSoon)),
+                ],
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

@@ -60,5 +60,20 @@
   "stopRecording": "Остановить",
   "recognitionTime": "Распознавание: {ms} мс",
   "micDenied": "Нет разрешения на микрофон",
-  "pickImage": "Выбрать изображение"
+  "pickImage": "Выбрать изображение",
+  "welcome": "Добро пожаловать",
+  "greeting": "Привет, {name}",
+  "practice": "Практика",
+  "comingSoon": "Скоро",
+  "examCountdown": "Отсчёт до экзамена",
+  "setExamDate": "Укажите дату экзамена в настройках",
+  "activeBadge": "Активный",
+  "formatPending": "Данные о формате ожидаются",
+  "sectionProfile": "Профиль",
+  "sectionAi": "Провайдер ИИ",
+  "sectionSpeech": "Речь",
+  "sectionModels": "Модели",
+  "sectionImage": "Изображение",
+  "moreActions": "Другие действия",
+  "examPassed": "Дата экзамена прошла"
 }

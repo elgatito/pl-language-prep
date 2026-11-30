@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import '../l10n/app_localizations.dart';
 import '../storage/providers.dart';
 import '../storage/transfer.dart';
+import 'layout.dart';
 
 class ProfilesScreen extends ConsumerWidget {
   const ProfilesScreen({super.key});
@@ -100,13 +101,14 @@ class ProfilesScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final active = ref.watch(activeIdProvider).value;
+    final scheme = Theme.of(context).colorScheme;
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.profilesTitle),
         actions: [
           IconButton(
             tooltip: l10n.importProfile,
-            icon: const Icon(Icons.file_open),
+            icon: const Icon(Icons.file_open_outlined),
             onPressed: () => _import(context, ref),
           ),
         ],
@@ -116,33 +118,54 @@ class ProfilesScreen extends ConsumerWidget {
         icon: const Icon(Icons.add),
         label: Text(l10n.newProfile),
       ),
-      body: ListView(
+      body: PageBody(
         children: [
           for (final p in ref.watch(profilesProvider).value ?? const [])
-            ListTile(
-              leading: Icon(
-                p.id == active
-                    ? Icons.radio_button_checked
-                    : Icons.radio_button_off,
-              ),
-              title: Text(p.name),
-              onTap: () => ref.read(activeIdProvider.notifier).set(p.id),
-              trailing: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  IconButton(
-                    tooltip: l10n.exportProfile,
-                    icon: const Icon(Icons.file_upload),
-                    onPressed: () => _export(context, ref, p.id, p.name),
+            Card(
+              clipBehavior: Clip.antiAlias,
+              child: ListTile(
+                contentPadding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
+                leading: CircleAvatar(
+                  backgroundColor: p.id == active
+                      ? scheme.primary
+                      : scheme.surfaceContainerHighest,
+                  foregroundColor: p.id == active
+                      ? scheme.onPrimary
+                      : scheme.onSurfaceVariant,
+                  child: Text(
+                    String.fromCharCode(p.name.runes.first).toUpperCase(),
                   ),
-                  IconButton(
-                    tooltip: l10n.deleteProfile,
-                    icon: const Icon(Icons.delete),
-                    onPressed: () => _delete(context, ref, p.id, p.name),
-                  ),
-                ],
+                ),
+                title: Text(p.name, overflow: TextOverflow.ellipsis),
+                subtitle: p.id == active
+                    ? Text(
+                        l10n.activeBadge,
+                        style: TextStyle(color: scheme.primary),
+                      )
+                    : null,
+                onTap: () => ref.read(activeIdProvider.notifier).set(p.id),
+                trailing: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    PopupMenuButton<VoidCallback>(
+                      tooltip: l10n.moreActions,
+                      onSelected: (f) => f(),
+                      itemBuilder: (_) => [
+                        PopupMenuItem(
+                          value: () => _export(context, ref, p.id, p.name),
+                          child: Text(l10n.exportProfile),
+                        ),
+                        PopupMenuItem(
+                          value: () => _delete(context, ref, p.id, p.name),
+                          child: Text(l10n.deleteProfile),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
               ),
             ),
+          const SizedBox(height: 48), // clear of the FAB
         ],
       ),
     );

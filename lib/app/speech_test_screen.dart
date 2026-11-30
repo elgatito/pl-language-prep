@@ -11,6 +11,7 @@ import '../l10n/app_localizations.dart';
 import '../speech/model_download.dart';
 import '../speech/models.dart';
 import '../speech/offline_speech.dart';
+import 'layout.dart';
 
 /// Developer spike screen: downloads models and times TTS / STT / pickers.
 class SpeechTestScreen extends StatefulWidget {
@@ -142,93 +143,153 @@ class _SpeechTestScreenState extends State<SpeechTestScreen> {
     ];
     final voices = installed.where((m) => m.kind == ModelKind.tts);
     final whispers = installed.where((m) => m.kind == ModelKind.stt);
+    final muted = Theme.of(context).textTheme.bodySmall
+        ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant);
     String mb(int b) => '${(b / 1e6).round()} MB';
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.speechTest)),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
+      body: PageBody(
         children: [
-          for (final m in speechModels)
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Text(m.label),
-              subtitle: Text('${mb(m.size)} · ${m.license}'),
-              trailing: _progress.containsKey(m.id)
-                  ? SizedBox(
-                      width: 80,
-                      child: LinearProgressIndicator(value: _progress[m.id]),
-                    )
-                  : installed.contains(m)
-                  ? Text(l10n.installed)
-                  : FilledButton(
-                      onPressed: () => _download(m),
-                      child: Text(l10n.download),
+          SectionCard(
+            title: l10n.sectionModels,
+            children: [
+              for (final m in speechModels)
+                Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            m.label,
+                            style: Theme.of(context).textTheme.bodyLarge,
+                          ),
+                          Text('${mb(m.size)} · ${m.license}', style: muted),
+                        ],
+                      ),
                     ),
-            ),
-          const Divider(),
-          Text(
-            l10n.textToSpeech,
-            style: Theme.of(context).textTheme.titleMedium,
-          ),
-          TextField(
-            controller: _text,
-            decoration: InputDecoration(labelText: l10n.sampleText),
-          ),
-          const SizedBox(height: 8),
-          DropdownMenu<String>(
-            key: ValueKey(voices.length),
-            label: Text(l10n.voice),
-            initialSelection: voices.any((m) => m.id == _voice) ? _voice : null,
-            dropdownMenuEntries: [
-              for (final m in voices)
-                DropdownMenuEntry(value: m.id, label: m.label),
+                    const SizedBox(width: 16),
+                    if (_progress.containsKey(m.id))
+                      SizedBox(
+                        width: 96,
+                        child: LinearProgressIndicator(
+                          value: _progress[m.id],
+                          borderRadius: BorderRadius.circular(4),
+                        ),
+                      )
+                    else if (installed.contains(m))
+                      Chip(
+                        avatar: const Icon(Icons.check, size: 18),
+                        label: Text(l10n.installed),
+                        side: BorderSide.none,
+                      )
+                    else
+                      FilledButton.tonal(
+                        onPressed: () => _download(m),
+                        child: Text(l10n.download),
+                      ),
+                  ],
+                ),
             ],
-            onSelected: (v) => setState(() => _voice = v),
           ),
-          Row(
+          SectionCard(
+            title: l10n.textToSpeech,
             children: [
-              FilledButton(
-                onPressed: _busy || _voice == null ? null : _speak,
-                child: Text(l10n.speak),
+              TextField(
+                controller: _text,
+                decoration: InputDecoration(labelText: l10n.sampleText),
               ),
-              const SizedBox(width: 16),
-              if (_synthMs != null) Text(l10n.synthTime(_synthMs!)),
+              DropdownMenu<String>(
+                expandedInsets: EdgeInsets.zero,
+                key: ValueKey(voices.length),
+                label: Text(l10n.voice),
+                initialSelection: voices.any((m) => m.id == _voice)
+                    ? _voice
+                    : null,
+                dropdownMenuEntries: [
+                  for (final m in voices)
+                    DropdownMenuEntry(value: m.id, label: m.label),
+                ],
+                onSelected: (v) => setState(() => _voice = v),
+              ),
+              Row(
+                children: [
+                  FilledButton.icon(
+                    icon: const Icon(Icons.volume_up_outlined),
+                    onPressed: _busy || _voice == null ? null : _speak,
+                    label: Text(l10n.speak),
+                  ),
+                  const SizedBox(width: 16),
+                  if (_synthMs != null)
+                    Flexible(
+                      child: Text(l10n.synthTime(_synthMs!), style: muted),
+                    ),
+                ],
+              ),
             ],
           ),
-          const Divider(),
-          Text(
-            l10n.speechToText,
-            style: Theme.of(context).textTheme.titleMedium,
-          ),
-          DropdownMenu<String>(
-            key: ValueKey('w${whispers.length}'),
-            label: Text(l10n.whisperModel),
-            initialSelection: whispers.any((m) => m.id == _whisper)
-                ? _whisper
-                : null,
-            dropdownMenuEntries: [
-              for (final m in whispers)
-                DropdownMenuEntry(value: m.id, label: m.label),
-            ],
-            onSelected: (v) => setState(() => _whisper = v),
-          ),
-          Row(
+          SectionCard(
+            title: l10n.speechToText,
             children: [
-              FilledButton(
-                onPressed: (_busy || _whisper == null) && !_recording
-                    ? null
-                    : _toggleRecord,
-                child: Text(_recording ? l10n.stopRecording : l10n.record),
+              DropdownMenu<String>(
+                expandedInsets: EdgeInsets.zero,
+                key: ValueKey('w${whispers.length}'),
+                label: Text(l10n.whisperModel),
+                initialSelection: whispers.any((m) => m.id == _whisper)
+                    ? _whisper
+                    : null,
+                dropdownMenuEntries: [
+                  for (final m in whispers)
+                    DropdownMenuEntry(value: m.id, label: m.label),
+                ],
+                onSelected: (v) => setState(() => _whisper = v),
               ),
-              const SizedBox(width: 16),
-              if (_sttMs != null) Text(l10n.recognitionTime(_sttMs!)),
+              Row(
+                children: [
+                  FilledButton.icon(
+                    icon: Icon(_recording ? Icons.stop : Icons.mic_none),
+                    onPressed: (_busy || _whisper == null) && !_recording
+                        ? null
+                        : _toggleRecord,
+                    label: Text(_recording ? l10n.stopRecording : l10n.record),
+                  ),
+                  const SizedBox(width: 16),
+                  if (_sttMs != null)
+                    Flexible(
+                      child: Text(l10n.recognitionTime(_sttMs!), style: muted),
+                    ),
+                ],
+              ),
+              if (_transcript != null)
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: Theme.of(context)
+                        .colorScheme
+                        .surfaceContainerHighest,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: SelectableText(_transcript!),
+                ),
             ],
           ),
-          if (_transcript != null) SelectableText(_transcript!),
-          const Divider(),
-          OutlinedButton(onPressed: _pickImage, child: Text(l10n.pickImage)),
-          if (_image != null) Image.file(File(_image!), height: 240),
+          SectionCard(
+            title: l10n.sectionImage,
+            children: [
+              OutlinedButton.icon(
+                icon: const Icon(Icons.image_outlined),
+                onPressed: _pickImage,
+                label: Text(l10n.pickImage),
+              ),
+              if (_image != null)
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(12),
+                  child: Image.file(File(_image!), height: 240),
+                ),
+            ],
+          ),
         ],
       ),
     );

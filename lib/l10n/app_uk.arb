@@ -60,5 +60,20 @@
   "stopRecording": "Зупинити",
   "recognitionTime": "Розпізнавання: {ms} мс",
   "micDenied": "Немає дозволу на мікрофон",
-  "pickImage": "Обрати зображення"
+  "pickImage": "Обрати зображення",
+  "welcome": "Ласкаво просимо",
+  "greeting": "Привіт, {name}",
+  "practice": "Практика",
+  "comingSoon": "Незабаром",
+  "examCountdown": "Відлік до іспиту",
+  "setExamDate": "Вкажіть дату іспиту в налаштуваннях",
+  "activeBadge": "Активний",
+  "formatPending": "Дані про формат очікуються",
+  "sectionProfile": "Профіль",
+  "sectionAi": "Провайдер ШІ",
+  "sectionSpeech": "Мовлення",
+  "sectionModels": "Моделі",
+  "sectionImage": "Зображення",
+  "moreActions": "Більше дій",
+  "examPassed": "Дата іспиту минула"
 }

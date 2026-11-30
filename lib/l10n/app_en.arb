@@ -116,5 +116,27 @@
     }
   },
   "micDenied": "Microphone permission denied",
-  "pickImage": "Pick image"
+  "pickImage": "Pick image",
+  "welcome": "Welcome",
+  "greeting": "Hello, {name}",
+  "@greeting": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "practice": "Practice",
+  "comingSoon": "Coming soon",
+  "examCountdown": "Exam countdown",
+  "setExamDate": "Set your exam date in Settings",
+  "activeBadge": "Active",
+  "formatPending": "Format data pending",
+  "sectionProfile": "Profile",
+  "sectionAi": "AI provider",
+  "sectionSpeech": "Speech",
+  "sectionModels": "Models",
+  "sectionImage": "Image",
+  "moreActions": "More actions",
+  "examPassed": "Exam date has passed"
 }
