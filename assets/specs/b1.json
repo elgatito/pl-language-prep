@@ -2,7 +2,13 @@
   "level": "B1",
   "specVersion": 1,
   "complete": true,
-  "sources": ["arkusz B1 2021-06", "Pisanie B1", "Mówienie B1", "certyfikatpolski.pl Struktura egzaminu"],
+  "sources": [
+    "arkusz B1 2021-06",
+    "Pisanie B1",
+    "Mówienie B1",
+    "certyfikatpolski.pl Struktura egzaminu",
+    "NAWA 2023 (B1 thematic catalogue)"
+  ],
   "written": {
     "breakMinutes": 10,
     "maxMinutes": 190,
@@ -10,56 +16,200 @@
     "threshold": 0.5,
     "modules": [
       {
-        "id": "listening", "minutes": 30, "maxPoints": 30,
+        "id": "listening",
+        "minutes": 30,
+        "maxPoints": 30,
         "tasks": [
-          { "type": "mc_situation", "items": 14, "points": 0.5, "options": 3, "plays": 1 },
-          { "type": "mc_dialogue", "items": 8, "points": 1, "options": 3, "plays": 2 },
-          { "type": "true_false", "items": 5, "points": 1, "plays": 2 },
-          { "type": "match_columns", "items": 5, "points": 1, "plays": 2 },
-          { "type": "match_images", "items": 10, "points": 0.5, "images": 8, "plays": 2 }
+          {
+            "type": "mc_situation",
+            "items": 14,
+            "points": 0.5,
+            "options": 3,
+            "plays": 1
+          },
+          {
+            "type": "mc_dialogue",
+            "items": 8,
+            "points": 1,
+            "options": 3,
+            "plays": 2
+          },
+          {
+            "type": "true_false",
+            "items": 5,
+            "points": 1,
+            "plays": 2
+          },
+          {
+            "type": "match_columns",
+            "items": 5,
+            "points": 1,
+            "plays": 2
+          },
+          {
+            "type": "match_images",
+            "items": 10,
+            "points": 0.5,
+            "images": 8,
+            "plays": 2
+          }
         ]
       },
       {
-        "id": "reading", "minutes": 40, "maxPoints": 30,
+        "id": "reading",
+        "minutes": 40,
+        "maxPoints": 30,
         "tasks": [
-          { "type": "mc_fragments", "items": 5, "points": 1 },
-          { "type": "true_false", "items": 7, "points": 1 },
-          { "type": "insert_fragments", "items": 7, "points": 1, "distractors": 1 },
-          { "type": "match_titles", "items": 7, "points": 1 },
-          { "type": "lexical_choice", "items": 8, "points": 0.5 }
+          {
+            "type": "mc_fragments",
+            "items": 5,
+            "points": 1
+          },
+          {
+            "type": "true_false",
+            "items": 7,
+            "points": 1
+          },
+          {
+            "type": "insert_fragments",
+            "items": 7,
+            "points": 1,
+            "distractors": 1
+          },
+          {
+            "type": "match_titles",
+            "items": 7,
+            "points": 1
+          },
+          {
+            "type": "lexical_choice",
+            "items": 8,
+            "points": 0.5
+          }
         ]
       },
       {
-        "id": "grammar", "minutes": 45, "maxPoints": 30,
+        "id": "grammar",
+        "minutes": 45,
+        "maxPoints": 30,
         "tasks": [
-          { "type": "choose_form", "area": "declension", "items": 10, "points": 0.5 },
-          { "type": "fill_from_box", "area": "conjunctions", "items": 5, "points": 0.5, "distractors": 1 },
-          { "type": "choose_form", "area": "comparison", "items": 5, "points": 0.5 },
-          { "type": "write_form", "area": "present_future", "items": 10, "points": 0.5 },
-          { "type": "ask_question", "items": 5, "points": 0.5 },
-          { "type": "transform", "items": 5, "points": 1 },
-          { "type": "choose_form", "area": "aspect_mood", "items": 10, "points": 0.5 },
-          { "type": "choose_form", "area": "prepositions", "items": 5, "points": 0.5 }
+          {
+            "type": "choose_form",
+            "area": "declension",
+            "items": 10,
+            "points": 0.5
+          },
+          {
+            "type": "fill_from_box",
+            "area": "conjunctions",
+            "items": 5,
+            "points": 0.5,
+            "distractors": 1
+          },
+          {
+            "type": "choose_form",
+            "area": "comparison",
+            "items": 5,
+            "points": 0.5
+          },
+          {
+            "type": "write_form",
+            "area": "present_future",
+            "items": 10,
+            "points": 0.5
+          },
+          {
+            "type": "ask_question",
+            "items": 5,
+            "points": 0.5
+          },
+          {
+            "type": "transform",
+            "items": 5,
+            "points": 1
+          },
+          {
+            "type": "choose_form",
+            "area": "aspect_mood",
+            "items": 10,
+            "points": 0.5
+          },
+          {
+            "type": "choose_form",
+            "area": "prepositions",
+            "items": 5,
+            "points": 0.5
+          }
         ]
       },
-      { "id": "writing", "minutes": 75, "maxPoints": 30 }
+      {
+        "id": "writing",
+        "minutes": 75,
+        "maxPoints": 30
+      }
     ],
     "writing": {
       "setsToChooseFrom": 3,
       "tasks": [
-        { "id": "a", "targetWords": [25, 50] },
-        { "id": "b", "targetWords": [150, 175], "photoPromptAllowed": true }
+        {
+          "id": "a",
+          "targetWords": [
+            25,
+            50
+          ]
+        },
+        {
+          "id": "b",
+          "targetWords": [
+            150,
+            175
+          ],
+          "photoPromptAllowed": true
+        }
       ],
       "lengthToleranceWords": 20,
       "assessors": 2,
       "step": 0.25,
       "rubric": [
-        { "id": "task_completion", "sub": { "content": 2.5, "form": 1.5, "length": 1 } },
-        { "id": "language_means", "sub": { "lexis": 2, "syntax": 2, "style": 1 } },
-        { "id": "correctness", "sub": { "grammar": 3.5, "orthography_punctuation": 1.5 } }
+        {
+          "id": "task_completion",
+          "sub": {
+            "content": 2.5,
+            "form": 1.5,
+            "length": 1
+          }
+        },
+        {
+          "id": "language_means",
+          "sub": {
+            "lexis": 2,
+            "syntax": 2,
+            "style": 1
+          }
+        },
+        {
+          "id": "correctness",
+          "sub": {
+            "grammar": 3.5,
+            "orthography_punctuation": 1.5
+          }
+        }
       ],
-      "errorCategories": ["grammar", "lexical", "style", "punctuation", "orthography", "style_minor"],
-      "orthographyScope": ["alphabet", "voiced_voiceless", "hard_soft", "capitals", "punctuation_basic"]
+      "errorCategories": [
+        "grammar",
+        "lexical",
+        "style",
+        "punctuation",
+        "orthography",
+        "style_minor"
+      ],
+      "orthographyScope": [
+        "alphabet",
+        "voiced_voiceless",
+        "hard_soft",
+        "capitals",
+        "punctuation_basic"
+      ]
     }
   },
   "oral": {
@@ -70,23 +220,73 @@
     "prepMinutes": 5,
     "warmupMinutes": 1,
     "tasks": [
-      { "id": "photo", "minutes": 5 },
-      { "id": "monologue", "minutes": 5 },
-      { "id": "dialogue", "minutes": 5 }
+      {
+        "id": "photo",
+        "minutes": 5
+      },
+      {
+        "id": "monologue",
+        "minutes": 5
+      },
+      {
+        "id": "dialogue",
+        "minutes": 5
+      }
     ],
     "rubric": [
-      { "id": "communication" },
-      { "id": "task_completion" },
-      { "id": "grammar" },
-      { "id": "vocabulary" },
-      { "id": "pronunciation", "needsAudio": true }
+      {
+        "id": "communication"
+      },
+      {
+        "id": "task_completion"
+      },
+      {
+        "id": "grammar"
+      },
+      {
+        "id": "vocabulary"
+      },
+      {
+        "id": "pronunciation",
+        "needsAudio": true
+      }
     ],
     "rubricVerified": false
   },
-  "topics": [],
+  "topics": [
+    "Człowiek: dane osobowe, wygląd, ubiór, moda, cechy charakteru, rodzina, przyjaciele, relacje międzyludzkie, utrzymywanie kontaktów",
+    "Dom, mieszkanie, otoczenie: rodzaj i wielkość mieszkania, okolica, pomieszczenia, meble i wyposażenie, atrakcje miejsca zamieszkania",
+    "Życie codzienne: czynności dnia codziennego, obowiązki, przedmioty codziennego użytku, pory roku, dni tygodnia, godziny",
+    "Czas wolny, rozrywka: kino, teatr, koncerty, wystawy i muzea, hobby i zainteresowania, gry, uprawianie sportu",
+    "Podróże: środki transportu, bagaż, dworzec autobusowy i kolejowy, lotnisko, wakacje i wypoczynek, informacja turystyczna",
+    "Stosunki społeczne: prawo i porządek, problemy społeczne",
+    "Zdrowie i higiena osobista: części ciała, higiena, samopoczucie, choroby, wizyta u lekarza, apteka",
+    "Edukacja: przedmioty nauczania, szkoła i zajęcia szkolne, nauczyciele i uczniowie, przybory szkolne, oceny, rodzaje szkół",
+    "Praca: nazwy zawodów, rodzaje pracy, czas pracy, urlop",
+    "Zakupy: sklepy, artykuły spożywcze i kosmetyczne, miary, wagi, ilości, pieniądze",
+    "Żywność i napoje: dania, posiłki, napoje, przybory kuchenne, nakrycie stołu, lokale gastronomiczne, zdrowe odżywianie",
+    "Usługi: bank, poczta, biblioteka, punkty usługowe (pralnia, fotograf, fryzjer)",
+    "Miejsca: rodzaj, położenie i wielkość miejscowości, instytucje, zabytki, atrakcje turystyczne",
+    "Środowisko naturalne: rośliny, zwierzęta, krajobraz, pogoda, pory roku, ochrona przyrody, ekologia, klimat",
+    "Technika i media: odkrycia i wynalazki, urządzenia techniczne, radio, telewizja, prasa, internet",
+    "Tradycje, zwyczaje, święta: uroczystości rodzinne, święta religijne i państwowe (3 Maja, 11 Listopada), Sylwester, Nowy Rok, zwyczaje narodowe",
+    "Tematy ogólne: warunki i poziom życia, styl życia, aktualności, wydarzenia kulturalne, polityczne i społeczne"
+  ],
   "textTypes": [
-    "zyczenia", "pozdrowienia", "zaproszenie", "zawiadomienie", "ogloszenie",
-    "list_formalny", "list_nieformalny", "opis_osoby", "opis_przedmiotu", "opis_miejsca",
-    "charakterystyka", "opowiadanie", "sprawozdanie", "recenzja", "esej"
+    "zyczenia",
+    "pozdrowienia",
+    "zaproszenie",
+    "zawiadomienie",
+    "ogloszenie",
+    "list_formalny",
+    "list_nieformalny",
+    "opis_osoby",
+    "opis_przedmiotu",
+    "opis_miejsca",
+    "charakterystyka",
+    "opowiadanie",
+    "sprawozdanie",
+    "recenzja",
+    "esej"
   ]
 }
