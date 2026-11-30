@@ -83,6 +83,10 @@ flutter:
   assets:
     - assets/specs/
     - assets/photos/
+    - assets/packs/B1/
+    - assets/packs/B1/img/
+    - assets/packs/B2/
+    - assets/packs/B2/img/
 
   # To add assets to your application, add an assets section, like this:
   # assets:
