@@ -1,0 +1,29 @@
+{
+  "level": "A1",
+  "specVersion": 1,
+  "complete": false,
+  "sources": [
+    "certyfikatpolski.pl Struktura egzaminu"
+  ],
+  "written": {
+    "breakMinutes": 10,
+    "maxMinutes": 120,
+    "passRule": "aggregate",
+    "threshold": 0.5,
+    "modules": [
+      {
+        "id": "listening"
+      },
+      {
+        "id": "reading"
+      },
+      {
+        "id": "writing"
+      }
+    ]
+  },
+  "oral": {
+    "maxMinutes": 10,
+    "threshold": 0.5
+  }
+}
