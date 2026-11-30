@@ -65,7 +65,7 @@ Rules that apply to the whole exam:
 
 **Points**: listening **30** · reading **30** · grammar **30** · writing **30** · speaking **40**. The pass mark is 50% of each, so 15 / 15 / 15 / 15 / 20.
 
-Every task starts with a worked example (PRZYKŁAD), and a generated test does the same. Texts are adapted from real media (radio, TV, press), with a "Na podstawie: …" line. Generated texts are original but imitate those genres: a radio report, an announcement, a guide's talk, a press article.
+Every task starts with a worked example (PRZYKŁAD), and a generated test does the same. In box tasks the example uses its own box entry, so the box holds items + 1 + distractors (reading III and IV: no distractors; grammar II: one unused word). Texts are adapted from real media (radio, TV, press), with a "Na podstawie: …" line. Generated texts are original but imitate those genres: a radio report, an announcement, a guide's talk, a press article.
 
 **Listening** (5 tasks, up to 30 min, 30 pts):
 
@@ -83,7 +83,7 @@ Every task starts with a worked example (PRZYKŁAD), and a generated test does t
 |---|---|---|
 | I | short text fragments → choose the right answer | 5 × 1 = 5 |
 | II | one text → TAK/NIE statements | 7 × 1 = 7 |
-| III | one text with removed fragments → insert fragments A–H (one is extra) | 7 × 1 = 7 |
+| III | one text with removed fragments → insert fragments A–H (7 items + 1 for the example; no extra) | 7 × 1 = 7 |
 | IV | match titles (column I) to text fragments (column II) | 7 × 1 = 7 |
 | V | a text with lexical choices in brackets → underline the best one | 8 × 0.5 = 4 |
 
