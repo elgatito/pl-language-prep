@@ -6,20 +6,45 @@ import 'scoring.dart';
 import 'session.dart';
 import 'spec.dart';
 
-Json buildResult(ExamSpec spec, WrittenContent content, ExamSession s) => {
-  'modules': [
-    for (final id in s.submitted)
-      () {
-        final m = spec.written.modules.firstWhere((m) => m.id == id);
-        final r = scoreModule(
-          m,
-          content.modules.firstWhere((c) => c.id == id),
-          s.answers,
-        );
-        return {'id': id, 'score': r.score, 'max': r.max};
-      }(),
-  ],
-  'explanations': <String, String>{},
+Json buildResult(ExamSpec spec, WrittenContent content, ExamSession s) {
+  Module module(String id) =>
+      spec.written.modules.firstWhere((m) => m.id == id);
+  final set = int.tryParse(s.answers[writingSetRef] ?? '');
+  final taken = s.submitted.contains('writing');
+  return {
+    'modules': [
+      for (final id in s.submitted)
+        if (id != 'writing')
+          () {
+            final r = scoreModule(
+              module(id),
+              content.modules.firstWhere((c) => c.id == id),
+              s.answers,
+            );
+            return {'id': id, 'score': r.score, 'max': r.max};
+          }()
+        // No set chosen: nothing to grade. Otherwise the module row is added
+        // when grading finishes (writing_flow.dart).
+        else if (set == null)
+          {'id': id, 'score': 0.0, 'max': module(id).maxPoints},
+    ],
+    if (taken && set != null) 'writing': writingStart(set),
+    'explanations': <String, String>{},
+  };
+}
+
+/// Key of the chosen writing set in the session's answers.
+const writingSetRef = 'writing/set';
+
+/// The writing part of a result before any page is added. [status] moves
+/// capture -> confirm -> pending -> graded; texts and pages are never dropped.
+///   {"status", "set", "pages": [media path], "transcription": {a,b,notes},
+///    "confirmed": {a,b}, "edits": [{task,original,confirmed}],
+///    "grade": WritingGrade json, "modelAnswers": {a,b}}
+Json writingStart(int set) => {
+  'status': 'capture',
+  'set': set,
+  'pages': <String>[],
 };
 
 /// Pass/fail over the modules actually taken.

@@ -221,7 +221,7 @@
       }
     }
   },
-  "resultsNote": "Writing and speaking are not included yet.",
+  "resultsNote": "Speaking is not included yet.",
   "reviewAnswers": "Review answers",
   "reviewTitle": "Review",
   "yourAnswer": "Your answer",
@@ -243,5 +243,95 @@
         "type": "String"
       }
     }
-  }
+  },
+  "writingNote": "In the exam you write by hand on paper. Do the same here. When the module ends, you will photograph or scan your pages.",
+  "writingPagesTitle": "Your pages",
+  "writingCaptureHint": "Photograph or scan every page of your answer, in order. Task a and task b may share a page.",
+  "addPhoto": "Take a photo",
+  "addFromFiles": "Choose images or PDF",
+  "noPagesYet": "No pages yet.",
+  "pageLabel": "Page {n}",
+  "@pageLabel": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "moveUp": "Move up",
+  "moveDown": "Move down",
+  "notAnImage": "This file is not an image or a PDF.",
+  "transcribe": "Read my handwriting",
+  "transcribing": "Reading your handwriting…",
+  "transcribeFailed": "Could not read the pages: {reason}",
+  "@transcribeFailed": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "transcriptionTitle": "Check the transcription",
+  "confirmHint": "Fix only what the AI misread. Do not correct your own mistakes: they count in the grade. Write [nieczytelne] for a word that is illegible.",
+  "readerNotes": "Notes from the reader",
+  "wordCount": "{count} words · required {target} ± {tol}",
+  "@wordCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "target": {
+        "type": "int"
+      },
+      "tol": {
+        "type": "int"
+      }
+    }
+  },
+  "confirmAndGrade": "Confirm and grade",
+  "grading": "Grading with two examiners… this can take a minute.",
+  "gradeAgain": "Grade again",
+  "gradeFailed": "Grading failed: {reason}. Your texts are saved.",
+  "@gradeFailed": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "writingStatusCapture": "Writing: add the pages of your handwritten answer",
+  "writingStatusConfirm": "Writing: check the transcription",
+  "writingStatusPending": "Writing: grading pending",
+  "continueWriting": "Continue",
+  "writingFeedback": "Writing feedback",
+  "assessor": "Assessor {x}",
+  "@assessor": {
+    "placeholders": {
+      "x": {
+        "type": "String"
+      }
+    }
+  },
+  "yourText": "Your text",
+  "errorsTitle": "Errors",
+  "notFoundInText": "Not found in the text",
+  "whatsMissing": "What is missing",
+  "examinerComment": "Examiner comment",
+  "editLogTitle": "Your edits to the transcription",
+  "transcriptionLabel": "Transcription",
+  "confirmedLabel": "Confirmed",
+  "showModelAnswer": "Show a model answer",
+  "modelAnswerTitle": "Model answer",
+  "modelAnswerFailed": "Could not get a model answer: {reason}",
+  "@modelAnswerFailed": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "saveExample": "Save to My examples",
+  "exampleSaved": "Saved",
+  "myExamples": "My examples",
+  "noExamples": "No saved examples yet. Save a model answer from your writing feedback."
 }

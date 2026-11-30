@@ -135,6 +135,11 @@ class HomeScreen extends ConsumerWidget {
               ),
             ],
           ),
+          OutlinedButton.icon(
+            onPressed: () => context.push('/examples'),
+            icon: const Icon(Icons.bookmarks_outlined),
+            label: Text(l10n.myExamples),
+          ),
           if (recent.isNotEmpty)
             SectionCard(
               title: l10n.recentAttempts,
@@ -163,6 +168,15 @@ class _AttemptRow extends StatelessWidget {
               '${moduleName(m['id'] as String)}: '
                   '${fmtScore((m['score'] as num).toDouble())} / '
                   '${fmtScore((m['max'] as num).toDouble())}',
+            // Writing waits for its pages or its grade.
+            if ((jsonDecode(attempt.resultJson!) as Map)['writing']
+                case final Map w)
+              if (w['status'] != 'graded')
+                switch (w['status']) {
+                  'capture' => l10n.writingStatusCapture,
+                  'confirm' => l10n.writingStatusConfirm,
+                  _ => l10n.writingStatusPending,
+                },
           ]
         : [l10n.inProgress];
     return InkWell(

@@ -5,7 +5,7 @@ import 'dart:io';
 
 part 'database.g.dart';
 
-const profileSchemaVersion = 2;
+const profileSchemaVersion = 3;
 
 class Profile extends Table {
   TextColumn get id => text()();
@@ -40,7 +40,7 @@ class Test extends Table {
 
 // ARCHITECTURE §5's module_run is folded into stateJson (the serialized
 // ExamSession, written on every transition) until grading needs its own rows.
-// media, explanation and saved_example tables come with their features.
+// media and explanation tables come with their features.
 class Attempt extends Table {
   TextColumn get id => text()();
   TextColumn get testId => text().references(Test, #id)();
@@ -55,7 +55,21 @@ class Attempt extends Table {
   Set<Column> get primaryKey => {id};
 }
 
-@DriftDatabase(tables: [Profile, Test, Attempt])
+// A model answer the user kept; taskRef is e.g. "writing/a".
+class SavedExample extends Table {
+  TextColumn get id => text()();
+  TextColumn get attemptId => text().references(Attempt, #id)();
+  TextColumn get taskRef => text()();
+  TextColumn get kind => text()(); // writing|speaking
+  TextColumn get title => text()();
+  TextColumn get content => text().named('text')();
+  DateTimeColumn get createdAt => dateTime()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+@DriftDatabase(tables: [Profile, Test, Attempt, SavedExample])
 class ProfileDatabase extends _$ProfileDatabase {
   ProfileDatabase(File file, {DatabaseSetup? setup})
     : super(NativeDatabase(file, setup: setup));
@@ -73,6 +87,7 @@ class ProfileDatabase extends _$ProfileDatabase {
         await m.createTable(test);
         await m.createTable(attempt);
       }
+      if (from < 3) await m.createTable(savedExample);
     },
   );
 }

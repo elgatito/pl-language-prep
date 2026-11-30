@@ -16,6 +16,7 @@ const _moduleNames = {
   'listening': 'Rozumienie ze słuchu',
   'reading': 'Rozumienie tekstów pisanych',
   'grammar': 'Poprawność gramatyczna',
+  'writing': 'Pisanie',
 };
 
 String moduleName(String id) => _moduleNames[id] ?? id;

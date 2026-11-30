@@ -10,6 +10,7 @@
 // For the index types [Item.answers] holds that one index as a string.
 
 import 'spec.dart';
+import 'writing_content.dart';
 
 const taskTypes = [
   'mc',
@@ -98,17 +99,24 @@ class ModuleContent {
 }
 
 class WrittenContent {
-  WrittenContent(this.modules);
+  WrittenContent(this.modules, [this.writing = const []]);
 
   WrittenContent.fromJson(Json j)
     : modules = [
         for (final m in j['modules'] as List) ModuleContent.fromJson(m as Json),
+      ],
+      // Tests generated before the writing module have no such key.
+      writing = [
+        for (final s in (j['writing'] as List?) ?? const [])
+          WritingSet.fromJson(s as Json),
       ];
 
   final List<ModuleContent> modules;
+  final List<WritingSet> writing; // the sets to choose from; empty if none
 
   Json toJson() => {
     'modules': [for (final m in modules) m.toJson()],
+    if (writing.isNotEmpty) 'writing': [for (final s in writing) s.toJson()],
   };
 }
 

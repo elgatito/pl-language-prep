@@ -1,4 +1,4 @@
-// Generates a full written test (listening + reading + grammar) into the profile DB.
+// Generates a full written test (listening + reading + grammar + writing) into the profile DB.
 
 import 'dart:convert';
 import 'dart:math';
@@ -9,6 +9,7 @@ import 'package:uuid/uuid.dart';
 import '../ai/generation.dart';
 import '../ai/listening_generation.dart';
 import '../ai/llm.dart';
+import '../ai/writing_generation.dart';
 import '../storage/database.dart';
 import 'spec.dart';
 
@@ -71,11 +72,29 @@ Future<String> generateWrittenTest(
       modules.add(r.content.toJson());
       topics.addAll(r.topics);
     }
+    final writing = spec.written.writing == null
+        ? null
+        : await generateWritingSets(
+            spec: spec,
+            provider: provider,
+            apiKey: apiKey,
+            model: model,
+            avoidTopics: [...seen, ...topics],
+            random: random,
+            llm: llm,
+          );
+    if (writing != null) topics.addAll(writing.topics);
     await (db.update(db.test)..where((t) => t.id.equals(id))).write(
       TestCompanion(
         status: const Value('ready'),
         topicsJson: Value(jsonEncode(topics)),
-        contentJson: Value(jsonEncode({'modules': modules})),
+        contentJson: Value(
+          jsonEncode({
+            'modules': modules,
+            if (writing != null)
+              'writing': [for (final s in writing.sets) s.toJson()],
+          }),
+        ),
       ),
     );
   } catch (_) {

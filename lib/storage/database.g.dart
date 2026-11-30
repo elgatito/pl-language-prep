@@ -1710,17 +1710,480 @@ class AttemptCompanion extends UpdateCompanion<AttemptData> {
   }
 }
 
+class $SavedExampleTable extends SavedExample
+    with TableInfo<$SavedExampleTable, SavedExampleData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SavedExampleTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _attemptIdMeta = const VerificationMeta(
+    'attemptId',
+  );
+  @override
+  late final GeneratedColumn<String> attemptId = GeneratedColumn<String>(
+    'attempt_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES attempt (id)',
+    ),
+  );
+  static const VerificationMeta _taskRefMeta = const VerificationMeta(
+    'taskRef',
+  );
+  @override
+  late final GeneratedColumn<String> taskRef = GeneratedColumn<String>(
+    'task_ref',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _kindMeta = const VerificationMeta('kind');
+  @override
+  late final GeneratedColumn<String> kind = GeneratedColumn<String>(
+    'kind',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _titleMeta = const VerificationMeta('title');
+  @override
+  late final GeneratedColumn<String> title = GeneratedColumn<String>(
+    'title',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _contentMeta = const VerificationMeta(
+    'content',
+  );
+  @override
+  late final GeneratedColumn<String> content = GeneratedColumn<String>(
+    'text',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    attemptId,
+    taskRef,
+    kind,
+    title,
+    content,
+    createdAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'saved_example';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<SavedExampleData> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('attempt_id')) {
+      context.handle(
+        _attemptIdMeta,
+        attemptId.isAcceptableOrUnknown(data['attempt_id']!, _attemptIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_attemptIdMeta);
+    }
+    if (data.containsKey('task_ref')) {
+      context.handle(
+        _taskRefMeta,
+        taskRef.isAcceptableOrUnknown(data['task_ref']!, _taskRefMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_taskRefMeta);
+    }
+    if (data.containsKey('kind')) {
+      context.handle(
+        _kindMeta,
+        kind.isAcceptableOrUnknown(data['kind']!, _kindMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_kindMeta);
+    }
+    if (data.containsKey('title')) {
+      context.handle(
+        _titleMeta,
+        title.isAcceptableOrUnknown(data['title']!, _titleMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_titleMeta);
+    }
+    if (data.containsKey('text')) {
+      context.handle(
+        _contentMeta,
+        content.isAcceptableOrUnknown(data['text']!, _contentMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_contentMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  SavedExampleData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SavedExampleData(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      attemptId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}attempt_id'],
+      )!,
+      taskRef: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}task_ref'],
+      )!,
+      kind: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}kind'],
+      )!,
+      title: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}title'],
+      )!,
+      content: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}text'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+    );
+  }
+
+  @override
+  $SavedExampleTable createAlias(String alias) {
+    return $SavedExampleTable(attachedDatabase, alias);
+  }
+}
+
+class SavedExampleData extends DataClass
+    implements Insertable<SavedExampleData> {
+  final String id;
+  final String attemptId;
+  final String taskRef;
+  final String kind;
+  final String title;
+  final String content;
+  final DateTime createdAt;
+  const SavedExampleData({
+    required this.id,
+    required this.attemptId,
+    required this.taskRef,
+    required this.kind,
+    required this.title,
+    required this.content,
+    required this.createdAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['attempt_id'] = Variable<String>(attemptId);
+    map['task_ref'] = Variable<String>(taskRef);
+    map['kind'] = Variable<String>(kind);
+    map['title'] = Variable<String>(title);
+    map['text'] = Variable<String>(content);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    return map;
+  }
+
+  SavedExampleCompanion toCompanion(bool nullToAbsent) {
+    return SavedExampleCompanion(
+      id: Value(id),
+      attemptId: Value(attemptId),
+      taskRef: Value(taskRef),
+      kind: Value(kind),
+      title: Value(title),
+      content: Value(content),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory SavedExampleData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SavedExampleData(
+      id: serializer.fromJson<String>(json['id']),
+      attemptId: serializer.fromJson<String>(json['attemptId']),
+      taskRef: serializer.fromJson<String>(json['taskRef']),
+      kind: serializer.fromJson<String>(json['kind']),
+      title: serializer.fromJson<String>(json['title']),
+      content: serializer.fromJson<String>(json['content']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'attemptId': serializer.toJson<String>(attemptId),
+      'taskRef': serializer.toJson<String>(taskRef),
+      'kind': serializer.toJson<String>(kind),
+      'title': serializer.toJson<String>(title),
+      'content': serializer.toJson<String>(content),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+    };
+  }
+
+  SavedExampleData copyWith({
+    String? id,
+    String? attemptId,
+    String? taskRef,
+    String? kind,
+    String? title,
+    String? content,
+    DateTime? createdAt,
+  }) => SavedExampleData(
+    id: id ?? this.id,
+    attemptId: attemptId ?? this.attemptId,
+    taskRef: taskRef ?? this.taskRef,
+    kind: kind ?? this.kind,
+    title: title ?? this.title,
+    content: content ?? this.content,
+    createdAt: createdAt ?? this.createdAt,
+  );
+  SavedExampleData copyWithCompanion(SavedExampleCompanion data) {
+    return SavedExampleData(
+      id: data.id.present ? data.id.value : this.id,
+      attemptId: data.attemptId.present ? data.attemptId.value : this.attemptId,
+      taskRef: data.taskRef.present ? data.taskRef.value : this.taskRef,
+      kind: data.kind.present ? data.kind.value : this.kind,
+      title: data.title.present ? data.title.value : this.title,
+      content: data.content.present ? data.content.value : this.content,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SavedExampleData(')
+          ..write('id: $id, ')
+          ..write('attemptId: $attemptId, ')
+          ..write('taskRef: $taskRef, ')
+          ..write('kind: $kind, ')
+          ..write('title: $title, ')
+          ..write('content: $content, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, attemptId, taskRef, kind, title, content, createdAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SavedExampleData &&
+          other.id == this.id &&
+          other.attemptId == this.attemptId &&
+          other.taskRef == this.taskRef &&
+          other.kind == this.kind &&
+          other.title == this.title &&
+          other.content == this.content &&
+          other.createdAt == this.createdAt);
+}
+
+class SavedExampleCompanion extends UpdateCompanion<SavedExampleData> {
+  final Value<String> id;
+  final Value<String> attemptId;
+  final Value<String> taskRef;
+  final Value<String> kind;
+  final Value<String> title;
+  final Value<String> content;
+  final Value<DateTime> createdAt;
+  final Value<int> rowid;
+  const SavedExampleCompanion({
+    this.id = const Value.absent(),
+    this.attemptId = const Value.absent(),
+    this.taskRef = const Value.absent(),
+    this.kind = const Value.absent(),
+    this.title = const Value.absent(),
+    this.content = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  SavedExampleCompanion.insert({
+    required String id,
+    required String attemptId,
+    required String taskRef,
+    required String kind,
+    required String title,
+    required String content,
+    required DateTime createdAt,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       attemptId = Value(attemptId),
+       taskRef = Value(taskRef),
+       kind = Value(kind),
+       title = Value(title),
+       content = Value(content),
+       createdAt = Value(createdAt);
+  static Insertable<SavedExampleData> custom({
+    Expression<String>? id,
+    Expression<String>? attemptId,
+    Expression<String>? taskRef,
+    Expression<String>? kind,
+    Expression<String>? title,
+    Expression<String>? content,
+    Expression<DateTime>? createdAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (attemptId != null) 'attempt_id': attemptId,
+      if (taskRef != null) 'task_ref': taskRef,
+      if (kind != null) 'kind': kind,
+      if (title != null) 'title': title,
+      if (content != null) 'text': content,
+      if (createdAt != null) 'created_at': createdAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  SavedExampleCompanion copyWith({
+    Value<String>? id,
+    Value<String>? attemptId,
+    Value<String>? taskRef,
+    Value<String>? kind,
+    Value<String>? title,
+    Value<String>? content,
+    Value<DateTime>? createdAt,
+    Value<int>? rowid,
+  }) {
+    return SavedExampleCompanion(
+      id: id ?? this.id,
+      attemptId: attemptId ?? this.attemptId,
+      taskRef: taskRef ?? this.taskRef,
+      kind: kind ?? this.kind,
+      title: title ?? this.title,
+      content: content ?? this.content,
+      createdAt: createdAt ?? this.createdAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (attemptId.present) {
+      map['attempt_id'] = Variable<String>(attemptId.value);
+    }
+    if (taskRef.present) {
+      map['task_ref'] = Variable<String>(taskRef.value);
+    }
+    if (kind.present) {
+      map['kind'] = Variable<String>(kind.value);
+    }
+    if (title.present) {
+      map['title'] = Variable<String>(title.value);
+    }
+    if (content.present) {
+      map['text'] = Variable<String>(content.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SavedExampleCompanion(')
+          ..write('id: $id, ')
+          ..write('attemptId: $attemptId, ')
+          ..write('taskRef: $taskRef, ')
+          ..write('kind: $kind, ')
+          ..write('title: $title, ')
+          ..write('content: $content, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$ProfileDatabase extends GeneratedDatabase {
   _$ProfileDatabase(QueryExecutor e) : super(e);
   $ProfileDatabaseManager get managers => $ProfileDatabaseManager(this);
   late final $ProfileTable profile = $ProfileTable(this);
   late final $TestTable test = $TestTable(this);
   late final $AttemptTable attempt = $AttemptTable(this);
+  late final $SavedExampleTable savedExample = $SavedExampleTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
   @override
-  List<DatabaseSchemaEntity> get allSchemaEntities => [profile, test, attempt];
+  List<DatabaseSchemaEntity> get allSchemaEntities => [
+    profile,
+    test,
+    attempt,
+    savedExample,
+  ];
 }
 
 typedef $$ProfileTableCreateCompanionBuilder = ProfileCompanion Function({
@@ -2455,6 +2918,24 @@ final class $$AttemptTableReferences
       manager.$state.copyWith(prefetchedData: [item]),
     );
   }
+
+  static MultiTypedResultKey<$SavedExampleTable, List<SavedExampleData>>
+  _savedExampleRefsTable(_$ProfileDatabase db) => MultiTypedResultKey.fromTable(
+    db.savedExample,
+    aliasName: 'attempt__id__saved_example__attempt_id',
+  );
+
+  $$SavedExampleTableProcessedTableManager get savedExampleRefs {
+    final manager = $$SavedExampleTableTableManager(
+      $_db,
+      $_db.savedExample,
+    ).filter((f) => f.attemptId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_savedExampleRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $$AttemptTableFilterComposer
@@ -2522,6 +3003,31 @@ class $$AttemptTableFilterComposer
           ),
     );
     return composer;
+  }
+
+  Expression<bool> savedExampleRefs(
+    Expression<bool> Function($$SavedExampleTableFilterComposer f) f,
+  ) {
+    final $$SavedExampleTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.savedExample,
+      getReferencedColumn: (t) => t.attemptId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SavedExampleTableFilterComposer(
+            $db: $db,
+            $table: $db.savedExample,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
   }
 }
 
@@ -2649,6 +3155,31 @@ class $$AttemptTableAnnotationComposer
     );
     return composer;
   }
+
+  Expression<T> savedExampleRefs<T extends Object>(
+    Expression<T> Function($$SavedExampleTableAnnotationComposer a) f,
+  ) {
+    final $$SavedExampleTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.savedExample,
+      getReferencedColumn: (t) => t.attemptId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SavedExampleTableAnnotationComposer(
+            $db: $db,
+            $table: $db.savedExample,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$AttemptTableTableManager
@@ -2664,7 +3195,7 @@ class $$AttemptTableTableManager
           $$AttemptTableUpdateCompanionBuilder,
           (AttemptData, $$AttemptTableReferences),
           AttemptData,
-          PrefetchHooks Function({bool testId})
+          PrefetchHooks Function({bool testId, bool savedExampleRefs})
         > {
   $$AttemptTableTableManager(_$ProfileDatabase db, $AttemptTable table)
     : super(
@@ -2729,10 +3260,10 @@ class $$AttemptTableTableManager
                 ),
               )
               .toList(),
-          prefetchHooksCallback: ({testId = false}) {
+          prefetchHooksCallback: ({testId = false, savedExampleRefs = false}) {
             return PrefetchHooks(
               db: db,
-              explicitlyWatchedTables: [],
+              explicitlyWatchedTables: [if (savedExampleRefs) db.savedExample],
               addJoins:
                   <
                     T extends TableManagerState<
@@ -2765,7 +3296,27 @@ class $$AttemptTableTableManager
                     return state;
                   },
               getPrefetchedDataCallback: (items) async {
-                return [];
+                return [
+                  if (savedExampleRefs)
+                    await $_getPrefetchedDataByColumns<
+                      AttemptData,
+                      $AttemptTable,
+                      SavedExampleData,
+                      $SavedExampleTable
+                    >(
+                      currentTable: table,
+                      referencedTable: $$AttemptTableReferences
+                          ._savedExampleRefsTable(db),
+                      managerFromTypedResult: (p0) => $$AttemptTableReferences(
+                        db,
+                        table,
+                        p0,
+                      ).savedExampleRefs,
+                      currentColumn: 'id',
+                      referencedColumn: 'attempt_id',
+                      typedResults: items,
+                    ),
+                ];
               },
             );
           },
@@ -2785,7 +3336,367 @@ typedef $$AttemptTableProcessedTableManager =
       $$AttemptTableUpdateCompanionBuilder,
       (AttemptData, $$AttemptTableReferences),
       AttemptData,
-      PrefetchHooks Function({bool testId})
+      PrefetchHooks Function({bool testId, bool savedExampleRefs})
+    >;
+typedef $$SavedExampleTableCreateCompanionBuilder =
+    SavedExampleCompanion Function({
+      required String id,
+      required String attemptId,
+      required String taskRef,
+      required String kind,
+      required String title,
+      required String content,
+      required DateTime createdAt,
+      Value<int> rowid,
+    });
+typedef $$SavedExampleTableUpdateCompanionBuilder =
+    SavedExampleCompanion Function({
+      Value<String> id,
+      Value<String> attemptId,
+      Value<String> taskRef,
+      Value<String> kind,
+      Value<String> title,
+      Value<String> content,
+      Value<DateTime> createdAt,
+      Value<int> rowid,
+    });
+
+final class $$SavedExampleTableReferences
+    extends
+        BaseReferences<
+          _$ProfileDatabase,
+          $SavedExampleTable,
+          SavedExampleData
+        > {
+  $$SavedExampleTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $AttemptTable _attemptIdTable(_$ProfileDatabase db) =>
+      db.attempt.createAlias('saved_example__attempt_id__attempt__id');
+
+  $$AttemptTableProcessedTableManager get attemptId {
+    final $_column = $_itemColumn<String>('attempt_id')!;
+
+    final manager = $$AttemptTableTableManager(
+      $_db,
+      $_db.attempt,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_attemptIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$SavedExampleTableFilterComposer
+    extends Composer<_$ProfileDatabase, $SavedExampleTable> {
+  $$SavedExampleTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get taskRef => $composableBuilder(
+    column: $table.taskRef,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get content => $composableBuilder(
+    column: $table.content,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$AttemptTableFilterComposer get attemptId {
+    final $$AttemptTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.attemptId,
+      referencedTable: $db.attempt,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AttemptTableFilterComposer(
+            $db: $db,
+            $table: $db.attempt,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$SavedExampleTableOrderingComposer
+    extends Composer<_$ProfileDatabase, $SavedExampleTable> {
+  $$SavedExampleTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get taskRef => $composableBuilder(
+    column: $table.taskRef,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get content => $composableBuilder(
+    column: $table.content,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$AttemptTableOrderingComposer get attemptId {
+    final $$AttemptTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.attemptId,
+      referencedTable: $db.attempt,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AttemptTableOrderingComposer(
+            $db: $db,
+            $table: $db.attempt,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$SavedExampleTableAnnotationComposer
+    extends Composer<_$ProfileDatabase, $SavedExampleTable> {
+  $$SavedExampleTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get taskRef =>
+      $composableBuilder(column: $table.taskRef, builder: (column) => column);
+
+  GeneratedColumn<String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => column);
+
+  GeneratedColumn<String> get title =>
+      $composableBuilder(column: $table.title, builder: (column) => column);
+
+  GeneratedColumn<String> get content =>
+      $composableBuilder(column: $table.content, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  $$AttemptTableAnnotationComposer get attemptId {
+    final $$AttemptTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.attemptId,
+      referencedTable: $db.attempt,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AttemptTableAnnotationComposer(
+            $db: $db,
+            $table: $db.attempt,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$SavedExampleTableTableManager
+    extends
+        RootTableManager<
+          _$ProfileDatabase,
+          $SavedExampleTable,
+          SavedExampleData,
+          $$SavedExampleTableFilterComposer,
+          $$SavedExampleTableOrderingComposer,
+          $$SavedExampleTableAnnotationComposer,
+          $$SavedExampleTableCreateCompanionBuilder,
+          $$SavedExampleTableUpdateCompanionBuilder,
+          (SavedExampleData, $$SavedExampleTableReferences),
+          SavedExampleData,
+          PrefetchHooks Function({bool attemptId})
+        > {
+  $$SavedExampleTableTableManager(
+    _$ProfileDatabase db,
+    $SavedExampleTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SavedExampleTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SavedExampleTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$SavedExampleTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> attemptId = const Value.absent(),
+                Value<String> taskRef = const Value.absent(),
+                Value<String> kind = const Value.absent(),
+                Value<String> title = const Value.absent(),
+                Value<String> content = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => SavedExampleCompanion(
+                id: id,
+                attemptId: attemptId,
+                taskRef: taskRef,
+                kind: kind,
+                title: title,
+                content: content,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String attemptId,
+                required String taskRef,
+                required String kind,
+                required String title,
+                required String content,
+                required DateTime createdAt,
+                Value<int> rowid = const Value.absent(),
+              }) => SavedExampleCompanion.insert(
+                id: id,
+                attemptId: attemptId,
+                taskRef: taskRef,
+                kind: kind,
+                title: title,
+                content: content,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$SavedExampleTable, SavedExampleData>(table),
+                  $$SavedExampleTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({attemptId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (attemptId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.attemptId,
+                        referencedTable: $$SavedExampleTableReferences
+                            ._attemptIdTable(db),
+                        referencedColumn: $$SavedExampleTableReferences
+                            ._attemptIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$SavedExampleTableProcessedTableManager =
+    ProcessedTableManager<
+      _$ProfileDatabase,
+      $SavedExampleTable,
+      SavedExampleData,
+      $$SavedExampleTableFilterComposer,
+      $$SavedExampleTableOrderingComposer,
+      $$SavedExampleTableAnnotationComposer,
+      $$SavedExampleTableCreateCompanionBuilder,
+      $$SavedExampleTableUpdateCompanionBuilder,
+      (SavedExampleData, $$SavedExampleTableReferences),
+      SavedExampleData,
+      PrefetchHooks Function({bool attemptId})
     >;
 
 class $ProfileDatabaseManager {
@@ -2796,4 +3707,6 @@ class $ProfileDatabaseManager {
   $$TestTableTableManager get test => $$TestTableTableManager(_db, _db.test);
   $$AttemptTableTableManager get attempt =>
       $$AttemptTableTableManager(_db, _db.attempt);
+  $$SavedExampleTableTableManager get savedExample =>
+      $$SavedExampleTableTableManager(_db, _db.savedExample);
 }

@@ -10,6 +10,7 @@ import 'package:path/path.dart' as path;
 
 import '../ai/generation.dart';
 import '../ai/llm.dart';
+import '../ai/transcription.dart';
 import '../exam/content.dart';
 import '../exam/generate_test.dart';
 import '../exam/listening_content.dart';
@@ -30,6 +31,9 @@ final activeDbProvider = FutureProvider<ProfileDatabase>((ref) async {
 
 /// Overridden in tests so no request leaves the process.
 final llmProvider = Provider<LlmCall>((ref) => generateJson);
+
+/// Page transcription; overridden in tests like [llmProvider].
+final visionProvider = Provider<VisionCall>((ref) => generateJson);
 
 /// The active profile's tests for its target level, newest first.
 final testsProvider = StreamProvider<List<TestData>>((ref) async* {
@@ -199,3 +203,31 @@ final attemptBundleProvider = FutureProvider.autoDispose
         listeningOf(t.contentJson),
       );
     });
+
+/// Read-modify-write of an attempt's result, so concurrent changes to other
+/// keys are not lost; refreshes [attemptBundleProvider].
+Future<void> patchResult(
+  WidgetRef ref,
+  String attemptId,
+  void Function(Json result) change,
+) async {
+  final db = await ref.read(activeDbProvider.future);
+  final row = await (db.select(
+    db.attempt,
+  )..where((t) => t.id.equals(attemptId))).getSingle();
+  final r = jsonDecode(row.resultJson!) as Json;
+  change(r);
+  await (db.update(db.attempt)..where((t) => t.id.equals(attemptId))).write(
+    AttemptCompanion(resultJson: Value(jsonEncode(r))),
+  );
+  ref.invalidate(attemptBundleProvider(attemptId));
+}
+
+final savedExamplesProvider = StreamProvider<List<SavedExampleData>>((
+  ref,
+) async* {
+  final db = await ref.watch(activeDbProvider.future);
+  yield* (db.select(
+    db.savedExample,
+  )..orderBy([(t) => OrderingTerm.desc(t.createdAt)])).watch();
+});

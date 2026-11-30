@@ -18,6 +18,15 @@ import 'layout.dart';
 import 'levels.dart';
 import 'task_view.dart';
 
+/// The spec's modules this test has content for, in spec order.
+List<Module> presentModules(ExamSpec spec, WrittenContent content) => [
+  for (final m in spec.written.modules)
+    if (m.id == 'writing'
+        ? content.writing.isNotEmpty
+        : content.modules.any((c) => c.id == m.id))
+      m,
+];
+
 /// Creates the attempt row for [moduleId] (one module) or the whole paper.
 Future<String> startAttempt(
   ProfileDatabase db,
@@ -33,12 +42,9 @@ Future<String> startAttempt(
       (moduleId == null || moduleId == 'listening')) {
     throw StateError('listening audio is not rendered');
   }
-  // Spec order, only modules the content has (writing comes later).
   final plan = [
-    for (final m in spec.written.modules)
-      if (content.modules.any((c) => c.id == m.id) &&
-          (moduleId == null || m.id == moduleId))
-        ModulePlan(m.id, m.minutes!),
+    for (final m in presentModules(spec, content))
+      if (moduleId == null || m.id == moduleId) ModulePlan(m.id, m.minutes!),
   ];
   final session = ExamSession.start(
     DateTime.now,
@@ -282,10 +288,7 @@ class _TestCard extends ConsumerWidget {
     final content = WrittenContent.fromJson(
       jsonDecode(test.contentJson) as Json,
     );
-    final modules = [
-      for (final m in spec.written.modules)
-        if (content.modules.any((c) => c.id == m.id)) m,
-    ];
+    final modules = presentModules(spec, content);
     // Without its recordings the listening module cannot run, so neither can
     // the full exam; reading and grammar practice still can.
     final l = listeningOf(test.contentJson);

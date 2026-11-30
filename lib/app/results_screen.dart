@@ -17,7 +17,7 @@ import 'exam_providers.dart';
 import 'layout.dart';
 import 'task_view.dart';
 
-Color _okColor(BuildContext context) =>
+Color okColor(BuildContext context) =>
     Theme.of(context).brightness == Brightness.dark
     ? const Color(0xFF81C784)
     : const Color(0xFF2E7D32);
@@ -56,7 +56,7 @@ class ResultsScreen extends ConsumerWidget {
                     Text(
                       v.passed ? l10n.passed : l10n.notPassed,
                       style: theme.textTheme.labelLarge?.copyWith(
-                        color: v.passed ? _okColor(context) : scheme.error,
+                        color: v.passed ? okColor(context) : scheme.error,
                       ),
                     ),
                   ],
@@ -66,10 +66,10 @@ class ResultsScreen extends ConsumerWidget {
                   style: theme.textTheme.headlineMedium,
                 ),
                 // The tick marks the pass threshold.
-                _ScoreBar(
+                ScoreBar(
                   fraction: v.max == 0 ? 0 : v.score / v.max,
                   threshold: threshold,
-                  color: v.passed ? _okColor(context) : scheme.error,
+                  color: v.passed ? okColor(context) : scheme.error,
                 ),
                 if (!v.passed)
                   Text(
@@ -80,6 +80,31 @@ class ResultsScreen extends ConsumerWidget {
                   ),
               ],
             ),
+          if (result['writing'] case final Map w)
+            if (w['status'] != 'graded')
+              SectionCard(
+                title: moduleName('writing'),
+                children: [
+                  Text(switch (w['status']) {
+                    'capture' => l10n.writingStatusCapture,
+                    'confirm' => l10n.writingStatusConfirm,
+                    _ => l10n.writingStatusPending,
+                  }),
+                  FilledButton(
+                    onPressed: () => context.push('/writing/$attemptId'),
+                    child: Text(
+                      w['status'] == 'pending'
+                          ? l10n.gradeAgain
+                          : l10n.continueWriting,
+                    ),
+                  ),
+                ],
+              )
+            else
+              OutlinedButton(
+                onPressed: () => context.push('/writing/$attemptId'),
+                child: Text(l10n.writingFeedback),
+              ),
           Text(
             l10n.resultsNote,
             style: theme.textTheme.bodyMedium?.copyWith(
@@ -96,8 +121,9 @@ class ResultsScreen extends ConsumerWidget {
   }
 }
 
-class _ScoreBar extends StatelessWidget {
-  const _ScoreBar({
+class ScoreBar extends StatelessWidget {
+  const ScoreBar({
+    super.key,
     required this.fraction,
     required this.threshold,
     required this.color,
@@ -158,52 +184,53 @@ class ReviewScreen extends ConsumerWidget {
       appBar: AppBar(title: Text(l10n.reviewTitle)),
       body: PageBody(
         children: [
-          for (final m in result['modules'] as List) ...[
-            Text(
-              moduleName((m as Map)['id'] as String),
-              style: theme.textTheme.titleLarge,
-            ),
-            for (final (t, task)
-                in b.content.modules
-                    .firstWhere((c) => c.id == m['id'])
-                    .tasks
-                    .indexed)
-              SectionCard(
-                title: 'Zadanie ${t + 1}',
-                children: [
-                  Text(
-                    task.instruction,
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                  for (final (i, item) in task.items.indexed)
-                    _ReviewItem(
-                      key: ValueKey(itemRef(m['id'] as String, t, i)),
-                      attemptId: attemptId,
-                      itemKey: itemRef(m['id'] as String, t, i),
-                      task: task,
-                      item: item,
-                      number: i + 1,
-                      answer: answers[itemRef(m['id'] as String, t, i)],
-                      points: b.spec.written.modules
-                          .firstWhere((s) => s.id == m['id'])
-                          .tasks[t]
-                          .points,
-                      explanations: explanations,
-                      transcript: m['id'] == 'listening'
-                          ? () {
-                              final lt = b.listening!.tasks[t];
-                              final shared = lt.recording.transcript;
-                              return shared.isNotEmpty
-                                  ? shared
-                                  : lt.items[i].recording.transcript;
-                            }()
-                          : null,
-                    ),
-                ],
+          for (final m in result['modules'] as List)
+            if ((m as Map)['id'] != 'writing') ...[
+              Text(
+                moduleName(m['id'] as String),
+                style: theme.textTheme.titleLarge,
               ),
-          ],
+              for (final (t, task)
+                  in b.content.modules
+                      .firstWhere((c) => c.id == m['id'])
+                      .tasks
+                      .indexed)
+                SectionCard(
+                  title: 'Zadanie ${t + 1}',
+                  children: [
+                    Text(
+                      task.instruction,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                    for (final (i, item) in task.items.indexed)
+                      _ReviewItem(
+                        key: ValueKey(itemRef(m['id'] as String, t, i)),
+                        attemptId: attemptId,
+                        itemKey: itemRef(m['id'] as String, t, i),
+                        task: task,
+                        item: item,
+                        number: i + 1,
+                        answer: answers[itemRef(m['id'] as String, t, i)],
+                        points: b.spec.written.modules
+                            .firstWhere((s) => s.id == m['id'])
+                            .tasks[t]
+                            .points,
+                        explanations: explanations,
+                        transcript: m['id'] == 'listening'
+                            ? () {
+                                final lt = b.listening!.tasks[t];
+                                final shared = lt.recording.transcript;
+                                return shared.isNotEmpty
+                                    ? shared
+                                    : lt.items[i].recording.transcript;
+                              }()
+                            : null,
+                      ),
+                  ],
+                ),
+            ],
         ],
       ),
     );
@@ -298,7 +325,7 @@ class _ReviewItemState extends ConsumerState<_ReviewItem> {
       activeProfileProvider.select((p) => p.value?.nativeLang ?? 'en'),
     );
     final ok = isCorrect(widget.item, widget.answer);
-    final color = ok ? _okColor(context) : scheme.error;
+    final color = ok ? okColor(context) : scheme.error;
     final explanation = widget.explanations[_cacheKey(lang)] as String?;
     final answer = widget.answer == null || widget.answer!.trim().isEmpty
         ? null

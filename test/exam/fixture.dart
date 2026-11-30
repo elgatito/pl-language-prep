@@ -327,6 +327,8 @@ Future<String> insertFixtureTest(
               if (listening != null) listening.toJson(),
               for (final m in (content ?? fixtureContent).modules) m.toJson(),
             ],
+            if (content != null && content.writing.isNotEmpty)
+              'writing': [for (final w in content.writing) w.toJson()],
           }),
         ),
       );

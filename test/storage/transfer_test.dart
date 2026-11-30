@@ -93,7 +93,7 @@ void main() {
     expect(Directory('${root.path}/import-staging').listSync(), isEmpty);
   });
 
-  test('imports a schema v1 profile and migrates it to v2', () async {
+  test('imports a schema v1 profile and migrates it to v3', () async {
     final v1 = File('${root.path}/v1.db');
     sqlite.sqlite3.open(v1.path)
       ..execute('''
@@ -118,8 +118,9 @@ void main() {
     expect((await db.select(db.profile).getSingle()).name, 'Olga');
     expect(await db.select(db.test).get(), isEmpty);
     expect(await db.select(db.attempt).get(), isEmpty);
+    expect(await db.select(db.savedExample).get(), isEmpty);
     final version = await db.customSelect('PRAGMA user_version').getSingle();
-    expect(version.data.values.first, 2);
+    expect(version.data.values.first, 3);
   });
 
   test('rejects unsafe or unexpected entries', () async {

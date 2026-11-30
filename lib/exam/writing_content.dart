@@ -9,6 +9,7 @@ class WritingTaskContent {
     required this.textType,
     required this.targetWords,
     this.photoSpec,
+    this.photoPath,
   });
 
   WritingTaskContent.fromJson(Json j)
@@ -17,19 +18,23 @@ class WritingTaskContent {
       targetWords = j['targetWords'] as int,
       photoSpec = (j['photoSpec'] as String?)?.trim().isEmpty ?? true
           ? null
-          : j['photoSpec'] as String;
+          : j['photoSpec'] as String,
+      photoPath = j['photoPath'] as String?;
 
   final String instruction; // Polish, ends with the required "N słów"
   final String textType; // a spec textTypes id
   final int targetWords;
   // Polish scene description for the image pipeline; task b only.
   final String? photoSpec;
+  // Illustration under the profile media folder, once the image pipeline made it.
+  final String? photoPath;
 
   Json toJson() => {
     'instruction': instruction,
     'textType': textType,
     'targetWords': targetWords,
     'photoSpec': photoSpec ?? '',
+    if (photoPath != null) 'photoPath': photoPath,
   };
 }
 

@@ -11,6 +11,11 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pl_test_prep/app/create_profile_screen.dart';
+import 'package:image/image.dart' as img;
+import 'package:pl_test_prep/ai/writing_grading.dart';
+import 'package:pl_test_prep/app/examples_screen.dart';
+import 'package:pl_test_prep/app/writing_screen.dart';
+import 'package:pl_test_prep/exam/writing_content.dart';
 import 'package:pl_test_prep/app/exam_providers.dart';
 import 'package:pl_test_prep/app/exam_screen.dart';
 import 'package:pl_test_prep/app/listening_panel.dart';
@@ -86,6 +91,160 @@ DateTime _t = DateTime.utc(2026, 3, 2, 9);
 DateTime _clock() => _t;
 void _at(int minutes) => _t = DateTime.utc(2026, 3, 2, 9, minutes);
 
+WritingTaskContent _wt(String type, int words, String text, [String? photo]) =>
+    WritingTaskContent(
+      instruction: '$text $words słów.',
+      textType: type,
+      targetWords: words,
+      photoSpec: photo,
+    );
+
+final _shotSets = [
+  WritingSet(
+    a: _wt(
+      'zyczenia',
+      40,
+      'Twoja koleżanka z pracy wychodzi za mąż. Napisz do niej życzenia.',
+    ),
+    b: _wt(
+      'list_nieformalny',
+      160,
+      'Twój przyjaciel z zagranicy pyta, jak spędzasz wolny czas. '
+          'Napisz do niego list: opisz swoje hobby i zaproponuj wspólny wyjazd.',
+    ),
+  ),
+  WritingSet(
+    a: _wt(
+      'zaproszenie',
+      40,
+      'Organizujesz urodziny. Napisz zaproszenie dla koleżanki: podaj '
+          'miejsce, czas i poproś o odpowiedź.',
+    ),
+    b: _wt(
+      'sprawozdanie',
+      160,
+      'Byłeś na wycieczce szkolnej do Krakowa. Napisz sprawozdanie dla '
+          'nauczyciela: opisz program, atrakcje i swoje wrażenia.',
+    ),
+  ),
+  WritingSet(
+    a: _wt(
+      'ogloszenie',
+      40,
+      'Chcesz sprzedać rower. Napisz ogłoszenie na tablicę w akademiku.',
+    ),
+    b: _wt(
+      'opowiadanie',
+      160,
+      'Napisz opowiadanie o rodzinnych wakacjach. Proszę wykorzystać tę '
+          'fotografię.',
+      'Rodzina na statku: rodzice i dwoje dzieci stoją na pokładzie, za nimi morze i wyspa.',
+    ),
+  ),
+];
+
+// Confirmed texts of the feedback shot; the errors below quote them.
+const _textA =
+    'Warszawa, 12 maja\nCześć Kasiu!\nZapraszam Cię na moje urodziny. '
+    'Impreza będzie w sobotę na godzinie 18.00 w moim domu przy ulicy Długiej 5. '
+    'Przynieś dobry humor i ulubioną muzyke! Mam nadzieję, że przyjdziesz.\n'
+    'Pozdrawiam,\nAnia';
+const _textB =
+    'W zeszłym roku pojechałem z rodziną na wakacje nad morze. Podróż statkiem '
+    'trwała długo, ale wszyscy byli bardzo szczęśliwi. Mama robiła zdjęcia, a tata '
+    'opowiadał dzieciom o swoim dzieciństwie. Kiedy dopłynęliśmy na wyspa, '
+    'zobaczyliśmy piękną plażę i małe miasteczko. Zamieszkaliśmy w niewielkim '
+    'hotelu niedaleko portu. Każdego dnia chodziliśmy na spacer po plaży i '
+    'zbieraliśmy muszle. Pewnego wieczoru zerwała się burza i musieliśmy zostać '
+    'w pokoju. Graliśmy w karty i jedliśmy pyszne kanapki. Następnego ranka '
+    'pogoda była już ładna i znów poszliśmy nad morze. To były najlepsze wakacje '
+    'w moim życiu, bo cała rodzina była razem i nikt się nie śpieszył. Chciałbym '
+    'jeszcze raz tam wrócić w przyszłym roku, razem z przyjaciółmi.';
+
+WritingError _e(String q, String cat, String fix, String why) =>
+    WritingError(quote: q, category: cat, correction: fix, explanation: why);
+
+Assessment _assessor(Map<String, double> scores, String comment) => Assessment(
+  scores: scores,
+  reasons: {
+    'content': 'Усі пункти завдання виконано.',
+    'form': 'Є місце й дата, привітання та підпис.',
+    'length': 'Текст b коротший за потрібний.',
+    'lexis': 'Лексика відповідна, але небагата.',
+    'syntax': 'Переважно прості речення.',
+    'style': 'Стиль відповідає неформальному листу.',
+    'grammar': 'Кілька помилок у відмінках.',
+    'orthography_punctuation': 'Одна орфографічна помилка.',
+  },
+  errors: [],
+  missing: ['Wykonanie zadania: додайте, що ви принесете на свято (treść).'],
+  comment: comment,
+  commentTranslation: 'Робота добра: тема розкрита, форма дотримана, є кілька помилок у відмінках. Оцінка: dobra.',
+);
+
+final _grade = WritingGrade(
+  a: _assessor(
+    {
+      'content': 2.25,
+      'form': 1.25,
+      'length': 0.75,
+      'lexis': 1.5,
+      'syntax': 1.5,
+      'style': 0.75,
+      'grammar': 2.5,
+      'orthography_punctuation': 1.0,
+    },
+    'Praca spełnia wymagania co do formy i treści. Tekst jest spójny, '
+    'zawiera nieliczne błędy fleksyjne. Ocena: dobra.',
+  ),
+  b: _assessor(
+    {
+      'content': 2.0,
+      'form': 1.5,
+      'length': 0.5,
+      'lexis': 1.25,
+      'syntax': 1.5,
+      'style': 0.75,
+      'grammar': 2.25,
+      'orthography_punctuation': 1.25,
+    },
+    'Wypowiedź jest zrozumiała i dobrze zorganizowana. Błędy nie '
+    'zakłócają komunikacji. Ocena: dobra.',
+  ),
+  errors: [
+    _e(
+      'na godzinie',
+      'grammar',
+      'o godzinie',
+      'Godzinę podajemy przyimkiem «o» + miejscownik: «o godzinie 18.00».',
+    ),
+    _e(
+      'muzyke',
+      'orthography',
+      'muzykę',
+      'Samogłoska nosowa «ę» w bierniku: «muzykę».',
+    ),
+    _e(
+      'na wyspa',
+      'grammar',
+      'na wyspę',
+      'Po «dopłynąć na» używamy biernika: «na wyspę».',
+    ),
+    _e(
+      'nikt się nie śpieszył',
+      'style_minor',
+      'nikt się nie spieszył',
+      'Częściej pisze się «spieszyć się» bez «ś».',
+    ),
+    _e(
+      'zrobiła zdjęcia mamie',
+      'lexical',
+      'mama robiła zdjęcia',
+      'Błąd nie występuje w tekście: przykład cytatu, którego nie znaleziono.',
+    ),
+  ],
+);
+
 // Reordered so the interesting task types sit at the top of the viewport.
 final _shotContent = WrittenContent([
   ModuleContent(
@@ -100,7 +259,7 @@ final _shotContent = WrittenContent([
       for (final i in [3, 1, 0, 2]) fixtureContent.modules[1].tasks[i],
     ],
   ),
-]);
+], _shotSets);
 
 /// Seeds the profile DB for a screen and returns nothing; see the cases below.
 Future<void> _seed(String screen, ProfileDatabase db, Directory media) async {
@@ -246,6 +405,128 @@ Future<void> _seed(String screen, ProfileDatabase db, Directory media) async {
       _at(82);
     case 'results' || 'review':
       await attempt('a1', finished(), done: true);
+    case 'writing-sets' || 'writing-progress':
+      _at(0);
+      final s = ExamSession.start(
+        _clock,
+        plan: [ModulePlan('writing', 75)],
+        breakMinutes: 10,
+      );
+      if (screen == 'writing-progress') s.answer(writingSetRef, '2');
+      await attempt('a1', s);
+      _at(screen == 'writing-sets' ? 4 : 23);
+    case 'writing-capture' ||
+        'writing-confirm' ||
+        'writing-feedback' ||
+        'writing-feedback-text' ||
+        'writing-feedback-errors' ||
+        'examples':
+      _at(0);
+      final s = ExamSession.start(
+        _clock,
+        plan: [ModulePlan('writing', 75)],
+        breakMinutes: 10,
+      )..answer(writingSetRef, '1');
+      _at(70);
+      s.submitModule();
+      final r = buildResult(spec, _shotContent, s);
+      final w = r['writing'] as Json;
+      if (screen == 'writing-capture') {
+        final dir = Directory(p.join(media.path, 'a1', 'writing'));
+        await dir.create(recursive: true);
+        for (final n in [1, 2]) {
+          final page = img.Image(width: 300, height: 400);
+          img.fill(page, color: img.ColorRgb8(250, 247, 238));
+          for (var y = 40; y < 380; y += 22) {
+            img.drawLine(
+              page,
+              x1: 24,
+              y1: y,
+              x2: 276,
+              y2: y,
+              color: img.ColorRgb8(150, 170, 200),
+            );
+            img.drawLine(
+              page,
+              x1: 30,
+              y1: y - 6,
+              x2: 30 + (n * 53 + y * 7) % 200 + 40,
+              y2: y - 7,
+              color: img.ColorRgb8(40, 50, 120),
+              thickness: 2,
+            );
+          }
+          await File(p.join(dir.path, 'page_$n.jpg'))
+              .writeAsBytes(img.encodeJpg(page));
+          (w['pages'] as List).add('a1/writing/page_$n.jpg');
+        }
+      } else {
+        w['transcription'] = {
+          'a': _textA,
+          'b': _textB.replaceFirst('Chciałbym', '[nieczytelne]'),
+          'notes': ['Słowo na początku ostatniego zdania było nieczytelne.'],
+        };
+        w['confirmed'] = {'a': _textA, 'b': _textB};
+        if (screen == 'writing-confirm') w['status'] = 'confirm';
+        if (screen.startsWith('writing-feedback')) {
+          w
+            ..['status'] = 'graded'
+            ..['grade'] = _grade.toJson()
+            ..['edits'] = [
+              {
+                'task': 'b',
+                'original': (w['transcription'] as Json)['b'],
+                'confirmed': _textB,
+              },
+            ]
+            ..['modelAnswers'] = {
+              'b':
+                  'Wakacje nad morzem. Latem pojechałem z rodziną na wyspę. '
+                  'Płynęliśmy statkiem, a mama robiła zdjęcia. Wieczorem '
+                  'zerwała się burza, więc graliśmy w karty. Było cudownie!',
+            };
+          (r['modules'] as List).add({
+            'id': 'writing',
+            'score': _grade.total(spec.written.writing!),
+            'max': 30.0,
+          });
+        }
+      }
+      await insertAttempt(
+        db,
+        'a1',
+        s,
+        finished: true,
+        resultJson: jsonEncode(r),
+      );
+      if (screen == 'examples') {
+        for (final (i, t) in [
+          (
+            'a',
+            'Zapraszam Cię na moje urodziny w sobotę o godzinie 18.00 do mojego domu na ulicy Długiej 5. Będzie muzyka i pyszne jedzenie. Proszę o odpowiedź do czwartku.',
+          ),
+          (
+            'b',
+            'Wakacje nad morzem. Latem pojechałem z rodziną na wyspę. Płynęliśmy statkiem, a mama robiła zdjęcia.',
+          ),
+        ].indexed) {
+          await db
+              .into(db.savedExample)
+              .insert(
+                SavedExampleCompanion.insert(
+                  id: 'e$i',
+                  attemptId: 'a1',
+                  taskRef: 'writing/${t.$1}',
+                  kind: 'writing',
+                  title: t.$1 == 'a'
+                      ? _shotSets[1].a.instruction
+                      : _shotSets[1].b.instruction,
+                  content: t.$2,
+                  createdAt: DateTime(2026, 3, 2, 12 + i),
+                ),
+              );
+        }
+      }
   }
 }
 
@@ -259,6 +540,14 @@ const _b1 = {
   'break',
   'results',
   'review',
+  'writing-sets',
+  'writing-progress',
+  'writing-capture',
+  'writing-confirm',
+  'writing-feedback',
+  'writing-feedback-text',
+  'writing-feedback-errors',
+  'examples',
 };
 
 void main() {
@@ -300,6 +589,14 @@ void main() {
     'break': ExamScreen(attemptId: 'a1', now: _clock),
     'results': const ResultsScreen(attemptId: 'a1'),
     'review': const ReviewScreen(attemptId: 'a1'),
+    'writing-sets': ExamScreen(attemptId: 'a1', now: _clock),
+    'writing-progress': ExamScreen(attemptId: 'a1', now: _clock),
+    'writing-capture': const WritingScreen(attemptId: 'a1'),
+    'writing-confirm': const WritingScreen(attemptId: 'a1'),
+    'writing-feedback': const WritingScreen(attemptId: 'a1'),
+    'writing-feedback-text': const WritingScreen(attemptId: 'a1'),
+    'writing-feedback-errors': const WritingScreen(attemptId: 'a1'),
+    'examples': const ExamplesScreen(),
     'profiles': const ProfilesScreen(),
     'settings': const SettingsScreen(),
     'speech': const SpeechTestScreen(),
@@ -387,6 +684,18 @@ void main() {
           for (var i = 0; i < 30; i++) {
             await tester.runAsync(
               () => Future<void>.delayed(const Duration(milliseconds: 50)),
+            );
+            await tester.pump(const Duration(milliseconds: 100));
+          }
+          // The feedback is long: scroll to its texts or its error list.
+          final scrollTo = {
+            'writing-feedback-text': 'Ваш текст',
+            'writing-feedback-errors': 'Помилки',
+          }[s.key];
+          if (scrollTo != null) {
+            await Scrollable.ensureVisible(
+              tester.element(find.textContaining(scrollTo).first),
+              alignment: 0,
             );
             await tester.pump(const Duration(milliseconds: 100));
           }

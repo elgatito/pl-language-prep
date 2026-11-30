@@ -35,6 +35,13 @@ class WritingError {
   final String category;
   final String correction;
   final String explanation; // native language
+
+  Json toJson() => {
+    'quote': quote,
+    'category': category,
+    'correction': correction,
+    'explanation': explanation,
+  };
 }
 
 class Assessment {
@@ -55,10 +62,46 @@ class Assessment {
   final List<String> missing;
   final String comment; // Polish, ends with a verbal grade
   final String commentTranslation;
+
+  // Stored in the attempt's result; scores are already snapped.
+  Assessment.fromJson(Json j)
+    : scores = {
+        for (final e in (j['scores'] as Json).entries)
+          e.key: (e.value as num).toDouble(),
+      },
+      reasons = Map<String, String>.from(j['reasons'] as Map),
+      errors = [
+        for (final e in j['errors'] as List) WritingError.fromJson(e as Json),
+      ],
+      missing = List<String>.from(j['missing'] as List),
+      comment = j['comment'] as String,
+      commentTranslation = j['commentTranslation'] as String;
+
+  Json toJson() => {
+    'scores': scores,
+    'reasons': reasons,
+    'errors': [for (final e in errors) e.toJson()],
+    'missing': missing,
+    'comment': comment,
+    'commentTranslation': commentTranslation,
+  };
 }
 
 class WritingGrade {
   WritingGrade({required this.a, required this.b, required this.errors});
+
+  WritingGrade.fromJson(Json j)
+    : a = Assessment.fromJson(j['a'] as Json),
+      b = Assessment.fromJson(j['b'] as Json),
+      errors = [
+        for (final e in j['errors'] as List) WritingError.fromJson(e as Json),
+      ];
+
+  Json toJson() => {
+    'a': a.toJson(),
+    'b': b.toJson(),
+    'errors': [for (final e in errors) e.toJson()],
+  };
 
   final Assessment a;
   final Assessment b;

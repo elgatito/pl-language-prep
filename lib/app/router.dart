@@ -6,8 +6,10 @@ import 'home_screen.dart';
 import 'practice_screen.dart';
 import 'profiles_screen.dart';
 import 'results_screen.dart';
+import 'examples_screen.dart';
 import 'settings_screen.dart';
 import 'speech_test_screen.dart';
+import 'writing_screen.dart';
 
 final router = GoRouter(
   routes: [
@@ -42,6 +44,15 @@ final router = GoRouter(
       path: '/review/:id',
       builder: (context, state) =>
           ReviewScreen(attemptId: state.pathParameters['id']!),
+    ),
+    GoRoute(
+      path: '/writing/:id',
+      builder: (context, state) =>
+          WritingScreen(attemptId: state.pathParameters['id']!),
+    ),
+    GoRoute(
+      path: '/examples',
+      builder: (context, state) => const ExamplesScreen(),
     ),
     GoRoute(
       path: '/speech-test',

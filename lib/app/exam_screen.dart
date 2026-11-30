@@ -20,6 +20,7 @@ import 'layout.dart';
 import 'listening_panel.dart';
 import 'results_screen.dart';
 import 'task_view.dart';
+import 'writing_view.dart';
 
 /// Runs an attempt: restores its persisted [ExamSession], saves it after every
 /// transition and answer, and shows the results once the session is done.
@@ -128,6 +129,19 @@ class _ExamScreenState extends ConsumerState<ExamScreen> {
     if (finalize && mounted) {
       ref.invalidate(attemptBundleProvider(widget.attemptId));
     }
+  }
+
+  Future<void> _chooseSet(int i) async {
+    if (_session!.answers.containsKey(writingSetRef)) return; // locked
+    if (!await _confirm(
+      'Zestaw nr ${i + 1}',
+      'Wybieram zestaw nr ${i + 1}. Wyboru nie można zmienić.',
+      'Wybieram',
+      AppLocalizations.of(context).cancel,
+    )) {
+      return;
+    }
+    _answer(writingSetRef, '$i', typed: false);
   }
 
   void _answer(String itemRef, String value, {required bool typed}) {
@@ -304,27 +318,37 @@ class _ExamScreenState extends ConsumerState<ExamScreen> {
                     Expanded(
                       child: PageBody(
                         key: ValueKey(s.moduleId),
-                        children: [
-                          for (final (i, t)
-                              in _bundle!.content.modules
-                                  .firstWhere((m) => m.id == s.moduleId)
-                                  .tasks
-                                  .indexed)
-                            TaskView(
-                              moduleId: s.moduleId!,
-                              index: i,
-                              task: t,
-                              answers: s.answers,
-                              onAnswer: _answer,
-                              listening: listening
-                                  ? _bundle!.listening!.tasks[i]
-                                  : null,
-                              mediaDir: _media,
-                              activeItem: playing?.task == i
-                                  ? playing!.item
-                                  : null,
-                            ),
-                        ],
+                        children: s.moduleId == 'writing'
+                            ? writingChildren(
+                                context,
+                                sets: _bundle!.content.writing,
+                                chosen: int.tryParse(
+                                  s.answers[writingSetRef] ?? '',
+                                ),
+                                onChoose: _chooseSet,
+                                mediaDir: _media,
+                              )
+                            : [
+                                for (final (i, t)
+                                    in _bundle!.content.modules
+                                        .firstWhere((m) => m.id == s.moduleId)
+                                        .tasks
+                                        .indexed)
+                                  TaskView(
+                                    moduleId: s.moduleId!,
+                                    index: i,
+                                    task: t,
+                                    answers: s.answers,
+                                    onAnswer: _answer,
+                                    listening: listening
+                                        ? _bundle!.listening!.tasks[i]
+                                        : null,
+                                    mediaDir: _media,
+                                    activeItem: playing?.task == i
+                                        ? playing!.item
+                                        : null,
+                                  ),
+                              ],
                       ),
                     ),
                   ],

@@ -11,6 +11,7 @@ import 'package:pl_test_prep/exam/spec.dart';
 import 'package:pl_test_prep/storage/database.dart';
 
 import 'listening_fixture.dart';
+import 'writing_test.dart' show validSets;
 
 final spec = ExamSpec.fromJson(
   jsonDecode(File('assets/specs/b1.json').readAsStringSync()) as Json,
@@ -109,6 +110,8 @@ void main() {
         ? noProblems()
         : n == 'listening'
         ? validListening(mod('listening'))
+        : n == 'writing_sets'
+        ? validSets()
         : valid(n),
   );
 
@@ -325,6 +328,19 @@ void main() {
         'grammar',
       ]);
       expect(jsonDecode(row.topicsJson) as List, isNotEmpty);
+      // The sets are kept under their own key; their topics are avoided later.
+      expect(content.writing, hasLength(3));
+      expect(content.writing.first.a.textType, 'zyczenia');
+      expect((jsonDecode(row.contentJson) as Json).keys, [
+        'modules',
+        'writing',
+      ]);
+    });
+
+    test('a test stored without writing has no writing module', () {
+      final c = WrittenContent.fromJson({'modules': []});
+      expect(c.writing, isEmpty);
+      expect(c.toJson().containsKey('writing'), isFalse);
     });
 
     test('avoids topics of existing tests', () async {
