@@ -288,7 +288,7 @@ These are the checklist for the audio-based pronunciation assessment, and for it
 - Speech must work without an OpenAI key. The baseline is an offline Polish TTS and STT engine. The app downloads it on first run (with a progress bar and checksum check) before the first listening or speaking session.
 - Target: the examiner starts replying within **4 s** after the user stops speaking, on a mid-range Android phone. This is checked in the Phase 1 spike.
 - After the session, the whole transcript, with timings, is graded with the speaking rubric: points per criterion, errors with corrections, and explanations in the native language.
-- **Pronunciation & intonation** are graded only when the provider can analyse audio (OpenAI audio models). The grader uses the B1 pronunciation checklist (§1.5) and points to the exact words, e.g. "*wiesz* sounded like *wieś*". Otherwise the criterion shows "not assessed" and is left out of the percentage. The app says so clearly.
+- **Pronunciation & intonation** are graded only when the provider can analyse audio (OpenAI audio models). Status: not implemented yet. OpenAI documents audio input for Chat Completions (`input_audio`, gpt-audio-1.5), but not text-only output with audio input, nor a size limit. One live request will settle it. The grader uses the B1 pronunciation checklist (§1.5) and points to the exact words, e.g. "*wiesz* sounded like *wieś*". Otherwise the criterion shows "not assessed" and is left out of the percentage. The app says so clearly.
 - Model answers follow the official patterns:
   - photo description: general → detail, with the *plan* vocabulary
   - monologue: introduction → aspects → conclusion, with linking phrases
@@ -314,6 +314,7 @@ These are the checklist for the audio-based pronunciation assessment, and for it
 ### F10 Settings
 - Provider (Claude / OpenAI), API key, model (default Claude `claude-opus-5-5`; the user may pick a cheaper one), speech backend (provider / offline), "Generate photos" (needs an OpenAI key), native language, target level, and exam date.
 - An OpenAI key can be added next to a Claude key, only for speech and photos.
+- **Advanced (per profile)**: OpenAI text-to-speech, speech-to-text and image model ids (empty = default; OpenAI retires gpt-4o-mini-tts on 2027-01-06), the offline examiner voice, and the Whisper size (tiny/base/small).
 - **Audio devices**: microphone (input) and speaker/headset (output) can be chosen from the devices the platform reports, each with a "System default" option and a short test (record 3 s and play it back; play a sample sentence).
   - The choice is saved **per device, app-wide**, not per profile, because device IDs belong to one machine and must not travel in an exported profile.
   - If a saved device is missing (unplugged), the app falls back to the system default and says so once.
