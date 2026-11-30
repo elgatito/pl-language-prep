@@ -59,22 +59,6 @@ Future<Map<String, dynamic>> generateJson({
   http.Client? client,
   Future<void> Function(Duration) delay = Future.delayed,
 }) async {
-  final claude = provider == 'claude';
-  final fallback = claude && _fallbackModels.contains(model);
-  final url = Uri.parse(
-    claude
-        ? 'https://api.anthropic.com/v1/messages'
-        : 'https://api.openai.com/v1/responses',
-  );
-  final headers = {
-    'content-type': 'application/json',
-    if (claude) ...{
-      'x-api-key': apiKey,
-      'anthropic-version': '2026-10-21',
-      if (fallback) 'anthropic-beta': 'server-side-fallback-2026-07-01',
-    } else
-      'Authorization': 'Bearer $apiKey',
-  };
   final b64 = [for (final a in attachments) base64Encode(a.bytes)];
   Map<String, dynamic> claudeBlock(int i) => {
     'type': attachments[i].mediaType == 'application/pdf'
@@ -97,54 +81,138 @@ Future<Map<String, dynamic>> generateJson({
         : {'type': 'input_image', 'image_url': url};
   }
 
+  final text = await _send(
+    provider: provider,
+    apiKey: apiKey,
+    model: model,
+    effort: effort,
+    maxTokens: maxTokens,
+    client: client,
+    delay: delay,
+    system: system,
+    claudeMessages: [
+      {
+        'role': 'user',
+        'content': attachments.isEmpty
+            ? prompt
+            : [
+                for (var i = 0; i < attachments.length; i++) claudeBlock(i),
+                {'type': 'text', 'text': prompt},
+              ],
+      },
+    ],
+    openAiInput: attachments.isEmpty
+        ? prompt
+        : [
+            {
+              'role': 'user',
+              'content': [
+                for (var i = 0; i < attachments.length; i++) openAiPart(i),
+                {'type': 'input_text', 'text': prompt},
+              ],
+            },
+          ],
+    claudeFormat: {'type': 'json_schema', 'schema': schema},
+    openAiFormat: {
+      'type': 'json_schema',
+      'name': schemaName,
+      'schema': schema,
+      'strict': true,
+    },
+  );
+  try {
+    return jsonDecode(text) as Map<String, dynamic>;
+  } catch (_) {
+    throw const LlmException(LlmReason.unexpected);
+  }
+}
+
+/// One non-streaming plain-text reply to a conversation ([messages] are
+/// {role: user|assistant, text}); same errors and retries as [generateJson].
+Future<String> generateText({
+  required String provider,
+  required String apiKey,
+  required String model,
+  required String system,
+  required List<Map<String, String>> messages,
+  String effort = 'low',
+  int maxTokens = 1024,
+  http.Client? client,
+  Future<void> Function(Duration) delay = Future.delayed,
+}) => _send(
+  provider: provider,
+  apiKey: apiKey,
+  model: model,
+  effort: effort,
+  maxTokens: maxTokens,
+  client: client,
+  delay: delay,
+  system: system,
+  claudeMessages: [
+    for (final m in messages) {'role': m['role'], 'content': m['text']},
+  ],
+  openAiInput: [
+    for (final m in messages)
+      {
+        'role': m['role'],
+        'content': [
+          {
+            'type': m['role'] == 'assistant' ? 'output_text' : 'input_text',
+            'text': m['text'],
+          },
+        ],
+      },
+  ],
+);
+
+/// Shared transport: headers, fallbacks, retry, error mapping. Returns the
+/// reply text; a null format means plain text.
+Future<String> _send({
+  required String provider,
+  required String apiKey,
+  required String model,
+  required String system,
+  required String effort,
+  required int maxTokens,
+  required List<Map<String, dynamic>> claudeMessages,
+  required Object openAiInput,
+  Map<String, dynamic>? claudeFormat,
+  Map<String, dynamic>? openAiFormat,
+  http.Client? client,
+  required Future<void> Function(Duration) delay,
+}) async {
+  final claude = provider == 'claude';
+  final fallback = claude && _fallbackModels.contains(model);
+  final url = Uri.parse(
+    claude
+        ? 'https://api.anthropic.com/v1/messages'
+        : 'https://api.openai.com/v1/responses',
+  );
+  final headers = {
+    'content-type': 'application/json',
+    if (claude) ...{
+      'x-api-key': apiKey,
+      'anthropic-version': '2026-10-21',
+      if (fallback) 'anthropic-beta': 'server-side-fallback-2026-07-01',
+    } else
+      'Authorization': 'Bearer $apiKey',
+  };
   final body = jsonEncode(
     claude
         ? {
             'model': model,
             'max_tokens': maxTokens,
             'system': system,
-            'messages': [
-              {
-                'role': 'user',
-                'content': attachments.isEmpty
-                    ? prompt
-                    : [
-                        for (var i = 0; i < attachments.length; i++)
-                          claudeBlock(i),
-                        {'type': 'text', 'text': prompt},
-                      ],
-              },
-            ],
-            'output_config': {
-              'effort': effort,
-              'format': {'type': 'json_schema', 'schema': schema},
-            },
+            'messages': claudeMessages,
+            'output_config': {'effort': effort, 'format': ?claudeFormat},
             if (fallback) 'fallbacks': 'default',
           }
         : {
             'model': model,
             'instructions': system,
-            'input': attachments.isEmpty
-                ? prompt
-                : [
-                    {
-                      'role': 'user',
-                      'content': [
-                        for (var i = 0; i < attachments.length; i++)
-                          openAiPart(i),
-                        {'type': 'input_text', 'text': prompt},
-                      ],
-                    },
-                  ],
+            'input': openAiInput,
             'max_output_tokens': maxTokens,
-            'text': {
-              'format': {
-                'type': 'json_schema',
-                'name': schemaName,
-                'schema': schema,
-                'strict': true,
-              },
-            },
+            if (openAiFormat != null) 'text': {'format': openAiFormat},
             // reasoning.effort is only valid on reasoning families (o*, gpt-5*).
             if (model.startsWith('o') || model.startsWith('gpt-5'))
               'reasoning': {'effort': effort},
@@ -161,7 +229,7 @@ Future<Map<String, dynamic>> generateJson({
             .post(url, headers: headers, body: body)
             .timeout(const Duration(minutes: 10));
         if (res.statusCode == 200) {
-          return claude ? _parseClaude(res.body) : _parseOpenAi(res.body);
+          return claude ? _claudeText(res.body) : _openAiText(res.body);
         }
         final secs = int.tryParse(res.headers['retry-after'] ?? '');
         if (secs != null) retryAfter = Duration(seconds: min(secs, 60));
@@ -198,7 +266,7 @@ Future<Map<String, dynamic>> generateJson({
   }
 }
 
-Map<String, dynamic> _parseClaude(String body) {
+String _claudeText(String body) {
   try {
     final r = jsonDecode(body) as Map;
     switch (r['stop_reason']) {
@@ -211,11 +279,10 @@ Map<String, dynamic> _parseClaude(String body) {
       default:
         throw const LlmException(LlmReason.unexpected);
     }
-    final text = [
+    return [
       for (final b in r['content'] as List)
         if ((b as Map)['type'] == 'text') b['text'] as String,
     ].join();
-    return jsonDecode(text) as Map<String, dynamic>;
   } on LlmException {
     rethrow;
   } catch (_) {
@@ -223,7 +290,7 @@ Map<String, dynamic> _parseClaude(String body) {
   }
 }
 
-Map<String, dynamic> _parseOpenAi(String body) {
+String _openAiText(String body) {
   try {
     final r = jsonDecode(body) as Map;
     final text = StringBuffer();
@@ -246,7 +313,7 @@ Map<String, dynamic> _parseOpenAi(String body) {
     if (r['status'] != 'completed') {
       throw const LlmException(LlmReason.unexpected);
     }
-    return jsonDecode(text.toString()) as Map<String, dynamic>;
+    return text.toString();
   } on LlmException {
     rethrow;
   } catch (_) {
