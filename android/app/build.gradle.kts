@@ -52,6 +52,14 @@ android {
             signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
         }
     }
+
+    // Android lint crashes on a plugin's Java source (image_picker ExifDataCopier, NoSuchMethodError
+    // in lint's JavaDocParser). Lint is not our quality gate (flutter analyze + tests are), so skip
+    // the release-time lint run instead of failing the build.
+    lint {
+        checkReleaseBuilds = false
+        abortOnError = false
+    }
 }
 
 kotlin {

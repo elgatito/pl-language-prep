@@ -39,9 +39,14 @@ Future<List<String>> generatePacks({
 }) async {
   final dir = Directory(p.join(root.path, level))..createSync(recursive: true);
   final avoid = <String>[
-    for (final f in dir.listSync().whereType<File>().where(
-      (f) => f.path.endsWith('.json'),
-    ))
+    // Sorted: listSync order differs between filesystems (CI vs. local).
+    for (final f
+        in dir
+            .listSync()
+            .whereType<File>()
+            .where((f) => f.path.endsWith('.json'))
+            .toList()
+          ..sort((a, b) => a.path.compareTo(b.path)))
       ...List<String>.from(
         (jsonDecode(f.readAsStringSync()) as Json)['topics'] as List,
       ),
