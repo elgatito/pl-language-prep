@@ -19,6 +19,7 @@ import '../speech/model_download.dart';
 import '../speech/models.dart';
 import '../speech/openai_tts.dart';
 import '../storage/database.dart';
+import '../storage/profile_store.dart';
 import '../storage/providers.dart';
 import 'levels.dart';
 
@@ -94,16 +95,24 @@ ListeningContent? listeningOf(String contentJson) {
   return m == null ? null : ListeningContent.fromJson(m as Json);
 }
 
-/// Every recording with a script has its audio file.
-bool listeningRendered(ListeningContent c) => [
-  for (final t in c.tasks)
-    for (final r in [
-      t.recording,
-      t.example.recording,
-      ...t.items.map((i) => i.recording),
-    ])
-      if (r.segments.isNotEmpty) r,
-].every((r) => r.path != null);
+/// The profile's media folder: recordings and illustrations.
+Directory profileMedia(ProfileStore store, String profileId) =>
+    Directory(path.join(store.profileDir(profileId).path, 'media'));
+
+/// Every recording with a script has its audio file under [media].
+bool listeningRendered(ListeningContent c, Directory media) =>
+    [
+      for (final t in c.tasks)
+        for (final r in [
+          t.recording,
+          t.example.recording,
+          ...t.items.map((i) => i.recording),
+        ])
+          if (r.segments.isNotEmpty) r,
+    ].every(
+      (r) =>
+          r.path != null && File(path.join(media.path, r.path!)).existsSync(),
+    );
 
 class AudioNeedsVoices implements Exception {}
 
@@ -143,7 +152,7 @@ class AudioPrepNotifier extends Notifier<Map<String, AsyncValue<void>>> {
       await renderTestListening(
         db,
         testId,
-        mediaDir: Directory(path.join(store.profileDir(prof.id).path, 'media')),
+        mediaDir: profileMedia(store, prof.id),
         render: render,
       );
       state = {...state}..remove(testId);

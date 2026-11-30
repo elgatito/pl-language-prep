@@ -356,12 +356,21 @@ void main() {
 
     await tester.runAsync(() async {
       final test = await db.select(db.test).getSingle();
+      final media = Directory(
+        p.join(store.profileDir(profileId).path, 'media'),
+      );
       final spec = ExamSpec.fromJson(
         jsonDecode(File('assets/specs/b1.json').readAsStringSync()) as Json,
       );
-      expect(startAttempt(db, test, spec, null), throwsStateError);
-      expect(startAttempt(db, test, spec, 'listening'), throwsStateError);
-      await startAttempt(db, test, spec, 'reading');
+      expect(
+        startAttempt(db, test, spec, null, media: media),
+        throwsStateError,
+      );
+      expect(
+        startAttempt(db, test, spec, 'listening', media: media),
+        throwsStateError,
+      );
+      await startAttempt(db, test, spec, 'reading', media: media);
     });
 
     // The offline voices are not installed: say so, and offer the way out.
@@ -427,6 +436,30 @@ void main() {
       // Answering is allowed while it plays.
       await tester.tap(find.text('A. dla ogłoszenia').last);
       await tester.pump();
+      await close(tester);
+    });
+
+    testWidgets('a missing recording shows an error, not a spinner', (
+      tester,
+    ) async {
+      await prepare(tester, listening: listening);
+      await tester.runAsync(() async {
+        await insertAttempt(db, 'a1', start(listeningPlan));
+        File(
+          p.join(
+            store.profileDir(profileId).path,
+            'media/t1/listening/s_1.wav',
+          ),
+        ).deleteSync();
+      });
+      await show(
+        tester,
+        ExamScreen(attemptId: 'a1', now: () => now),
+        overrides: [listeningOutProvider.overrideWithValue(_FakeOut())],
+      );
+      expect(find.textContaining('missing or damaged'), findsOneWidget);
+      expect(find.textContaining('clock keeps running'), findsOneWidget);
+      expect(find.text('30:00'), findsOneWidget);
       await close(tester);
     });
 

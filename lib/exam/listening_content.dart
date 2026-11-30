@@ -54,6 +54,11 @@ class Recording {
       path = j['path'] as String?;
 
   final List<Segment> segments;
+
+  /// The script, one line per segment with its speaker.
+  String get transcript =>
+      segments.map((s) => '${s.speaker}: ${s.text}').join('\n');
+
   // Rendered WAV, relative to the profile's media/ folder; null until rendered.
   String? path;
 

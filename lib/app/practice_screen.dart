@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -22,12 +23,13 @@ Future<String> startAttempt(
   ProfileDatabase db,
   TestData test,
   ExamSpec spec,
-  String? moduleId,
-) async {
+  String? moduleId, {
+  required Directory media,
+}) async {
   final content = WrittenContent.fromJson(jsonDecode(test.contentJson) as Json);
   final l = listeningOf(test.contentJson);
   if (l != null &&
-      !listeningRendered(l) &&
+      !listeningRendered(l, media) &&
       (moduleId == null || moduleId == 'listening')) {
     throw StateError('listening audio is not rendered');
   }
@@ -145,6 +147,11 @@ class _TestCard extends ConsumerWidget {
   final bool
   generating; // the running generation, if any, owns a 'generating' row
 
+  Directory _media(WidgetRef ref) => profileMedia(
+    ref.read(profileStoreProvider),
+    ref.read(activeIdProvider).value!,
+  );
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
@@ -164,7 +171,8 @@ class _TestCard extends ConsumerWidget {
     final listening = test.status == 'ready'
         ? listeningOf(test.contentJson)
         : null;
-    final audioReady = listening == null || listeningRendered(listening);
+    final audioReady =
+        listening == null || listeningRendered(listening, _media(ref));
     final prep = ref.watch(audioPrepProvider)[test.id];
     final open = attempts.where((a) => a.finishedAt == null).firstOrNull;
     // A 'generating' row nobody is working on (app was killed) is stale.
@@ -281,7 +289,7 @@ class _TestCard extends ConsumerWidget {
     // Without its recordings the listening module cannot run, so neither can
     // the full exam; reading and grammar practice still can.
     final l = listeningOf(test.contentJson);
-    final noAudio = l != null && !listeningRendered(l);
+    final noAudio = l != null && !listeningRendered(l, _media(ref));
     if (!context.mounted) return;
     final pick = await showDialog<String>(
       context: context,
@@ -317,7 +325,13 @@ class _TestCard extends ConsumerWidget {
     );
     if (pick == null || !context.mounted) return;
     final db = await ref.read(activeDbProvider.future);
-    final id = await startAttempt(db, test, spec, pick.isEmpty ? null : pick);
+    final id = await startAttempt(
+      db,
+      test,
+      spec,
+      pick.isEmpty ? null : pick,
+      media: _media(ref),
+    );
     if (context.mounted) context.push('/exam/$id');
   }
 }

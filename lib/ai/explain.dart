@@ -30,6 +30,7 @@ Future<String> explainItem({
   required TaskContent task,
   required Item item,
   required String? userAnswer,
+  String? transcript, // listening: what the recording says
 }) async {
   final lang = languageNames[nativeLang] ?? nativeLang;
   final r = await llm(
@@ -42,6 +43,8 @@ Future<String> explainItem({
     prompt: [
       'Task (${task.type}): ${task.instruction}',
       if (task.passage.isNotEmpty) 'Passage: ${task.passage}',
+      if (transcript != null && transcript.isNotEmpty)
+        'Recording transcript:\n$transcript',
       if (task.box.isNotEmpty) 'Box: ${task.box.join(' | ')}',
       'Item: ${item.prompt}',
       if (item.options.isNotEmpty) 'Options: ${item.options.join(' | ')}',

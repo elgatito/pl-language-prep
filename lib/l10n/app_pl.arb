@@ -99,6 +99,7 @@
       }
     }
   },
+  "audioMissing": "Brakuje nagrań lub są uszkodzone. Zegar egzaminu nadal biegnie. Przejdź do Praktyki, dotknij „Przygotuj nagrania”, a potem wznów test.",
   "audioNotReady": "Najpierw przygotuj nagrania",
   "bestScore": "Najlepszy wynik: {percent}%",
   "resume": "Wznów",

@@ -93,6 +93,12 @@ void main() {
     'image count': (j) => j['t5']['imageSpecs'].removeLast(),
     'image index out of range': (j) => j['t5']['items'][0]['answers'] = ['11'],
     'image used twice': (j) => j['t5']['items'][1]['answers'] = ['1'],
+    'prompt repeats the recording (case, spacing ignored)': (j) =>
+        j['t1']['items'][0]['prompt'] = 'Ona mówi:  DZIEŃ   dobry.',
+    'option repeats the recording': (j) =>
+        j['t2']['items'][0]['options'][1] = 'Dzień dobry. Dzień dobry.',
+    'statement repeats the shared recording': (j) =>
+        j['t3']['items'][0]['prompt'] = 'Dzień dobry. Dzień dobry.',
     'dialogue with one speaker': (j) {
       final s = j['t2']['items'][0]['recording']['segments'] as List;
       s[1]['speaker'] = 's1';

@@ -162,6 +162,7 @@
       }
     }
   },
+  "audioMissing": "The listening audio is missing or damaged. The exam clock keeps running. Go to Practice, tap “Prepare audio”, then resume this test.",
   "audioNotReady": "Prepare the audio first",
   "bestScore": "Best: {percent}%",
   "@bestScore": {

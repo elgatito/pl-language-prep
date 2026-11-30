@@ -191,6 +191,15 @@ class ReviewScreen extends ConsumerWidget {
                           .tasks[t]
                           .points,
                       explanations: explanations,
+                      transcript: m['id'] == 'listening'
+                          ? () {
+                              final lt = b.listening!.tasks[t];
+                              final shared = lt.recording.transcript;
+                              return shared.isNotEmpty
+                                  ? shared
+                                  : lt.items[i].recording.transcript;
+                            }()
+                          : null,
                     ),
                 ],
               ),
@@ -212,6 +221,7 @@ class _ReviewItem extends ConsumerStatefulWidget {
     required this.answer,
     required this.points,
     required this.explanations,
+    this.transcript,
   });
 
   final String attemptId, itemKey;
@@ -221,6 +231,7 @@ class _ReviewItem extends ConsumerStatefulWidget {
   final String? answer;
   final double points;
   final Map<String, dynamic> explanations;
+  final String? transcript;
 
   @override
   ConsumerState<_ReviewItem> createState() => _ReviewItemState();
@@ -255,6 +266,7 @@ class _ReviewItemState extends ConsumerState<_ReviewItem> {
         task: widget.task,
         item: widget.item,
         userAnswer: widget.answer,
+        transcript: widget.transcript,
       );
       // Re-read so a concurrent explanation of another item is not lost.
       final db = await ref.read(activeDbProvider.future);

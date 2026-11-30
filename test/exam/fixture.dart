@@ -143,16 +143,18 @@ ListeningContent fixtureListening({
   Recording rec(String name, String text) => Recording([
     Segment(speaker: 'a', gender: 'f', text: text),
   ], path: rendered ? 't1/listening/$name.wav' : null);
+  // [script] is what is said; the prompt is the stem on the answer sheet.
   ListeningItem own(
     String name,
-    String prompt,
+    String script,
     List<String> answers, [
     List<String> options = const [],
+    String prompt = '',
   ]) => ListeningItem(
-    prompt: prompt,
+    prompt: prompt.isEmpty ? 'Ta wypowiedź jest typowa' : prompt,
     options: options,
     answers: answers,
-    recording: rec(name, prompt),
+    recording: rec(name, script),
   );
   ListeningItem shared(
     String prompt,
@@ -203,6 +205,7 @@ ListeningContent fixtureListening({
         'Gdzie jest dworzec?',
         ['2'],
         ['Dworzec jest blisko.', 'Dworzec jest zamknięty.', 'Nie wiadomo.'],
+        'Z tego dialogu dowiadujemy się, że',
       ),
       items: [
         own(
@@ -214,12 +217,14 @@ ListeningContent fixtureListening({
             'Kobieta sprzedała płaszcz.',
             'Kobieta zgubiła płaszcz.',
           ],
+          'Z tego dialogu dowiadujemy się, że',
         ),
         own(
           'd_2',
           'Jutro będzie padać.',
           ['1'],
           ['Będzie słonecznie.', 'Będzie deszcz.', 'Będzie śnieg.'],
+          'Z tego dialogu dowiadujemy się, że',
         ),
       ],
     ),
@@ -263,10 +268,16 @@ ListeningContent fixtureListening({
         'Kucharz przygotowuje zupę.',
         'Studenci uczą się w bibliotece.',
       ],
-      example: own('i_ex', 'Tekst 1', ['2']),
+      example: own(
+        'i_ex',
+        'Rano gram w parku na gitarze.',
+        ['2'],
+        [],
+        'Tekst 1',
+      ),
       items: [
-        own('i_1', 'Tekst 2', ['0']),
-        own('i_2', 'Tekst 3', ['5']),
+        own('i_1', 'Cała rodzina siada do stołu.', ['0'], [], 'Tekst 2'),
+        own('i_2', 'Lubię czytać nad wodą.', ['5'], [], 'Tekst 3'),
       ],
     ),
   ];

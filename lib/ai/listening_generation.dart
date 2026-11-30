@@ -47,6 +47,9 @@ String _prompt(Module m, ExamSpec spec, List<String> topics) =>
     '$listeningStyle\n'
     '${[for (var i = 0; i < m.tasks.length; i++) _brief(i + 1, m.tasks[i])].join('\n\n')}';
 
+String _flat(String s) =>
+    s.toLowerCase().split(RegExp(r'\s+')).where((w) => w.isNotEmpty).join(' ');
+
 /// Rules the spec imposes on [c]; empty when it conforms.
 List<String> validateListening(Module spec, ListeningContent c) {
   final errors = <String>[];
@@ -112,6 +115,17 @@ List<String> validateListening(Module spec, ListeningContent c) {
       final item = i == 0 ? tc.example : tc.items[i - 1];
       final where = i == 0 ? 'example' : 'item $i';
       recording(where, item.recording, wanted: !shared);
+      // The script must not be printed on the answer sheet.
+      for (final r in [item.recording, tc.recording]) {
+        final script = _flat(r.segments.map((s) => s.text).join(' '));
+        if (script.isNotEmpty &&
+            [
+              item.prompt,
+              ...item.options,
+            ].any((x) => _flat(x).contains(script))) {
+          err(where, 'prompt or options repeat the recording text');
+        }
+      }
       if (item.prompt.trim().isEmpty) err(where, 'empty prompt');
       final a = item.answers.length == 1 ? item.answers[0] : null;
       if (a == null) {

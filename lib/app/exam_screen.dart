@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart' hide Step;
 import 'package:path/path.dart' as p;
 
@@ -43,6 +44,7 @@ class _ExamScreenState extends ConsumerState<ExamScreen> {
   Timer? _ticker, _debounce;
   Directory? _media; // the profile's media folder (recordings, images)
   List<Step> _steps = const []; // the listening schedule, if the paper has one
+  bool _audioBroken = false; // a recording is missing or unreadable
 
   @override
   void initState() {
@@ -57,31 +59,33 @@ class _ExamScreenState extends ConsumerState<ExamScreen> {
     final b = await ref.read(attemptBundleProvider(widget.attemptId).future);
     _db = await ref.read(activeDbProvider.future);
     final id = await ref.read(activeIdProvider.future);
-    _media = Directory(
-      p.join(ref.read(profileStoreProvider).profileDir(id!).path, 'media'),
-    );
+    _media = profileMedia(ref.read(profileStoreProvider), id!);
     final l = b.listening;
     if (l != null) {
-      final paths = {
-        for (final t in l.tasks)
-          for (final r in [
-            t.recording,
-            t.example.recording,
-            ...t.items.map((i) => i.recording),
-          ])
-            if (r.path != null) r.path!,
-      };
-      final lengths = {
-        for (final (i, bytes) in (await Future.wait([
-          for (final f in paths) File(p.join(_media!.path, f)).readAsBytes(),
-        ])).indexed)
-          paths.elementAt(i): decodeWav(bytes).duration,
-      };
-      _steps = listeningSchedule(
-        b.spec.written.modules.firstWhere((m) => m.id == 'listening'),
-        l,
-        (r) => lengths[r.path]!,
-      );
+      try {
+        final paths = {
+          for (final t in l.tasks)
+            for (final r in [
+              t.recording,
+              t.example.recording,
+              ...t.items.map((i) => i.recording),
+            ])
+              if (r.path != null) r.path!,
+        };
+        final lengths = {
+          for (final (i, bytes) in (await Future.wait([
+            for (final f in paths) File(p.join(_media!.path, f)).readAsBytes(),
+          ])).indexed)
+            paths.elementAt(i): decodeWav(bytes).duration,
+        };
+        _steps = listeningSchedule(
+          b.spec.written.modules.firstWhere((m) => m.id == 'listening'),
+          l,
+          (r) => lengths[r.path]!,
+        );
+      } catch (_) {
+        _audioBroken = true; // the exam shows why; the clock keeps running
+      }
     }
     if (!mounted) return;
     final s = ExamSession.fromJson(
@@ -211,7 +215,8 @@ class _ExamScreenState extends ConsumerState<ExamScreen> {
     // Listening follows its schedule from the module start, so a restart
     // lands on the same step.
     final listening = s.moduleId == 'listening' && s.phase == Phase.module;
-    final pos = listening
+    final broken = listening && _audioBroken;
+    final pos = listening && !broken
         ? schedulePosition(
             _steps,
             widget.now().difference(
@@ -254,6 +259,8 @@ class _ExamScreenState extends ConsumerState<ExamScreen> {
                     _save();
                   },
                 )
+              : broken
+              ? _AudioBrokenView(clock: clock(28))
               : Column(
                   children: [
                     Container(
@@ -322,6 +329,37 @@ class _ExamScreenState extends ConsumerState<ExamScreen> {
                     ),
                   ],
                 ),
+        ),
+      ),
+    );
+  }
+}
+
+class _AudioBrokenView extends StatelessWidget {
+  const _AudioBrokenView({required this.clock});
+  final Widget clock;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 420),
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              clock,
+              const SizedBox(height: 16),
+              Text(l10n.audioMissing, textAlign: TextAlign.center),
+              const SizedBox(height: 24),
+              FilledButton(
+                onPressed: () => context.go('/practice'),
+                child: Text(l10n.practice),
+              ),
+            ],
+          ),
         ),
       ),
     );

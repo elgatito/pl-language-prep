@@ -115,8 +115,8 @@ Future<void> _seed(String screen, ProfileDatabase db, Directory media) async {
       : screen == 'practice'
       ? fixtureListening()
       : null;
-  if (screen.startsWith('exam-listening')) {
-    await writeFixtureAudio(media, listening!);
+  if (listening != null) {
+    await writeFixtureAudio(media, listening);
   }
   await insertFixtureTest(db, content: _shotContent, listening: listening);
   Future<void> extra(String id, String status, int day, {bool audio = true}) =>
