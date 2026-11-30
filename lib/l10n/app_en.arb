@@ -138,5 +138,6 @@
   "sectionModels": "Models",
   "sectionImage": "Image",
   "moreActions": "More actions",
-  "examPassed": "Exam date has passed"
+  "examPassed": "Exam date has passed",
+  "practiceBlurb": "Full exam simulation and section practice — coming in the next update"
 }

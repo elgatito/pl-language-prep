@@ -108,31 +108,30 @@ class HomeScreen extends ConsumerWidget {
               ),
             ),
           ),
-          Card(
-            color: scheme.primaryContainer,
-            child: Padding(
-              padding: const EdgeInsets.all(24),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+          // Exam modules arrive in Phase 2.
+          SectionCard(
+            children: [
+              Row(
                 children: [
-                  Icon(
-                    Icons.school_outlined,
-                    size: 32,
-                    color: scheme.onPrimaryContainer,
-                  ),
-                  const SizedBox(height: 16),
-                  Text(
-                    l10n.practice,
-                    style: theme.textTheme.titleLarge?.copyWith(
-                      color: scheme.onPrimaryContainer,
+                  Icon(Icons.school_outlined, size: 32, color: scheme.primary),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: Text(
+                      l10n.practice,
+                      style: theme.textTheme.titleLarge,
                     ),
                   ),
-                  const SizedBox(height: 16),
-                  // Exam modules arrive in Phase 2.
-                  FilledButton(onPressed: null, child: Text(l10n.comingSoon)),
+                  Chip(
+                    label: Text(l10n.comingSoon),
+                    visualDensity: VisualDensity.compact,
+                    side: BorderSide.none,
+                    backgroundColor: scheme.primaryContainer,
+                    labelStyle: TextStyle(color: scheme.onPrimaryContainer),
+                  ),
                 ],
               ),
-            ),
+              Text(l10n.practiceBlurb, style: muted),
+            ],
           ),
         ],
       ),

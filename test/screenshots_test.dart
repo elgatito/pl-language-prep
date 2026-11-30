@@ -78,6 +78,8 @@ void main() {
     'profiles': const ProfilesScreen(),
     'settings': const SettingsScreen(),
     'speech': const SpeechTestScreen(),
+    'home-en': const HomeScreen(),
+    'settings-en': const SettingsScreen(),
   };
   final sizes = {
     'phone': const Size(360, 780),
@@ -97,7 +99,7 @@ void main() {
             await tester.runAsync(() async {
               final id = await store.create(
                 name: 'Zażółć Анна',
-                nativeLang: 'uk',
+                nativeLang: s.key.endsWith('-en') ? 'en' : 'uk',
                 targetLevel: 'C1',
               );
               await store.create(name: 'Bartek', nativeLang: 'pl');
@@ -126,7 +128,9 @@ void main() {
                 key: key,
                 child: MaterialApp(
                   debugShowCheckedModeBanner: false,
-                  locale: Locale(s.key == 'create' ? 'en' : 'uk'),
+                  locale: Locale(
+                    s.key == 'create' || s.key.endsWith('-en') ? 'en' : 'uk',
+                  ),
                   supportedLocales: AppLocalizations.supportedLocales,
                   localizationsDelegates: [
                     AppLocalizations.delegate,
