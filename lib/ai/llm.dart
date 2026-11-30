@@ -34,6 +34,14 @@ const _fallbackModels = {
   'claude-fable-5-2',
 };
 
+/// A page image or PDF sent with the prompt ([mediaType]: image/jpeg,
+/// image/png or application/pdf).
+class Attachment {
+  const Attachment(this.bytes, this.mediaType);
+  final List<int> bytes;
+  final String mediaType;
+}
+
 /// One non-streaming JSON-schema generation. Failures throw
 /// [LlmException]; the key is never part of any message.
 /// [delay] is injectable so tests do not sleep during retry backoff.
@@ -46,6 +54,7 @@ Future<Map<String, dynamic>> generateJson({
   required String schemaName,
   required Map<String, dynamic> schema,
   String effort = 'medium',
+  List<Attachment> attachments = const [],
   int maxTokens = 16000,
   http.Client? client,
   Future<void> Function(Duration) delay = Future.delayed,
@@ -66,6 +75,28 @@ Future<Map<String, dynamic>> generateJson({
     } else
       'Authorization': 'Bearer $apiKey',
   };
+  final b64 = [for (final a in attachments) base64Encode(a.bytes)];
+  Map<String, dynamic> claudeBlock(int i) => {
+    'type': attachments[i].mediaType == 'application/pdf'
+        ? 'document'
+        : 'image',
+    'source': {
+      'type': 'base64',
+      'media_type': attachments[i].mediaType,
+      'data': b64[i],
+    },
+  };
+  Map<String, dynamic> openAiPart(int i) {
+    final url = 'data:${attachments[i].mediaType};base64,${b64[i]}';
+    return attachments[i].mediaType == 'application/pdf'
+        ? {
+            'type': 'input_file',
+            'filename': 'page${i + 1}.pdf',
+            'file_data': url,
+          }
+        : {'type': 'input_image', 'image_url': url};
+  }
+
   final body = jsonEncode(
     claude
         ? {
@@ -73,7 +104,16 @@ Future<Map<String, dynamic>> generateJson({
             'max_tokens': maxTokens,
             'system': system,
             'messages': [
-              {'role': 'user', 'content': prompt},
+              {
+                'role': 'user',
+                'content': attachments.isEmpty
+                    ? prompt
+                    : [
+                        for (var i = 0; i < attachments.length; i++)
+                          claudeBlock(i),
+                        {'type': 'text', 'text': prompt},
+                      ],
+              },
             ],
             'output_config': {
               'effort': effort,
@@ -84,7 +124,18 @@ Future<Map<String, dynamic>> generateJson({
         : {
             'model': model,
             'instructions': system,
-            'input': prompt,
+            'input': attachments.isEmpty
+                ? prompt
+                : [
+                    {
+                      'role': 'user',
+                      'content': [
+                        for (var i = 0; i < attachments.length; i++)
+                          openAiPart(i),
+                        {'type': 'input_text', 'text': prompt},
+                      ],
+                    },
+                  ],
             'max_output_tokens': maxTokens,
             'text': {
               'format': {
