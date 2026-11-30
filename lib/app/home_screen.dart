@@ -1,12 +1,17 @@
+import 'dart:convert';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_localizations.dart';
+import '../storage/database.dart';
 import '../storage/providers.dart';
 import 'create_profile_screen.dart';
 import 'days_left.dart';
+import 'exam_providers.dart';
 import 'layout.dart';
+import 'task_view.dart';
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
@@ -28,6 +33,7 @@ class HomeScreen extends ConsumerWidget {
     final muted = theme.textTheme.bodyMedium?.copyWith(
       color: scheme.onSurfaceVariant,
     );
+    final recent = (ref.watch(attemptsProvider).value ?? const []).take(3);
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.appTitle),
@@ -108,7 +114,6 @@ class HomeScreen extends ConsumerWidget {
               ),
             ),
           ),
-          // Exam modules arrive in Phase 2.
           SectionCard(
             children: [
               Row(
@@ -121,18 +126,72 @@ class HomeScreen extends ConsumerWidget {
                       style: theme.textTheme.titleLarge,
                     ),
                   ),
-                  Chip(
-                    label: Text(l10n.comingSoon),
-                    visualDensity: VisualDensity.compact,
-                    side: BorderSide.none,
-                    backgroundColor: scheme.primaryContainer,
-                    labelStyle: TextStyle(color: scheme.onPrimaryContainer),
-                  ),
                 ],
               ),
               Text(l10n.practiceBlurb, style: muted),
+              FilledButton(
+                onPressed: () => context.push('/practice'),
+                child: Text(l10n.openPractice),
+              ),
             ],
           ),
+          if (recent.isNotEmpty)
+            SectionCard(
+              title: l10n.recentAttempts,
+              children: [for (final a in recent) _AttemptRow(a)],
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _AttemptRow extends StatelessWidget {
+  const _AttemptRow(this.attempt);
+
+  final AttemptData attempt;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final done = attempt.resultJson != null;
+    final scores = done
+        ? [
+            for (final m
+                in (jsonDecode(attempt.resultJson!) as Map)['modules'] as List)
+              '${moduleName(m['id'] as String)}: '
+                  '${fmtScore((m['score'] as num).toDouble())} / '
+                  '${fmtScore((m['max'] as num).toDouble())}',
+          ]
+        : [l10n.inProgress];
+    return InkWell(
+      borderRadius: BorderRadius.circular(8),
+      onTap: () =>
+          context.push(done ? '/results/${attempt.id}' : '/exam/${attempt.id}'),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  '${MaterialLocalizations.of(context).formatMediumDate(attempt.startedAt)}'
+                  ' · ${attempt.mode == 'full_written' ? l10n.modeFull : l10n.modeSection}',
+                  style: theme.textTheme.titleSmall,
+                ),
+                for (final s in scores)
+                  Text(
+                    s,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          const Icon(Icons.chevron_right),
         ],
       ),
     );

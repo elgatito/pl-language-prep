@@ -127,7 +127,6 @@
     }
   },
   "practice": "Practice",
-  "comingSoon": "Coming soon",
   "examCountdown": "Exam countdown",
   "setExamDate": "Set your exam date in Settings",
   "activeBadge": "Active",
@@ -139,5 +138,97 @@
   "sectionImage": "Image",
   "moreActions": "More actions",
   "examPassed": "Exam date has passed",
-  "practiceBlurb": "Full exam simulation and section practice — coming in the next update"
+  "practiceBlurb": "Full written exam and section practice, with the real timers and scoring",
+  "openPractice": "Open practice",
+  "recentAttempts": "Recent attempts",
+  "modeFull": "Full exam",
+  "modeSection": "Section practice",
+  "inProgress": "In progress",
+  "generateTest": "Generate test",
+  "genLevelNotReady": "The exam format for this level is not available yet.",
+  "genNeedsKey": "Add your API key in Settings to generate tests.",
+  "genNeedsModel": "Choose a model in Settings to generate tests.",
+  "noTests": "No tests yet. Generate your first one.",
+  "testGenerating": "Generating…",
+  "testFailed": "Generation failed",
+  "bestScore": "Best: {percent}%",
+  "@bestScore": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "resume": "Resume",
+  "startTest": "Start test",
+  "fullWrittenExam": "Full written exam",
+  "fullExamHint": "{minutes} min with a break between the parts",
+  "@fullExamHint": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "minutesShort": "{minutes} min",
+  "@minutesShort": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "genFailed": "Test generation failed: {reason}",
+  "@genFailed": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "errRefused": "The model refused the request",
+  "errTruncated": "The response was cut off, try again",
+  "errInvalidRequest": "The provider rejected the request, check the model name",
+  "errQuality": "The generated test did not pass quality checks, try again",
+  "leaveTitle": "Leave the exam?",
+  "leaveBody": "The clock keeps running while you are away. If time runs out, the module is submitted.",
+  "leave": "Leave",
+  "stay": "Stay",
+  "submitTitle": "Finish this module?",
+  "submitBody": "You will not be able to return to it.",
+  "finish": "Finish",
+  "resultsTitle": "Results",
+  "passed": "Passed",
+  "notPassed": "Not passed",
+  "pointsMissing": "{points} points missing",
+  "@pointsMissing": {
+    "placeholders": {
+      "points": {
+        "type": "String"
+      }
+    }
+  },
+  "resultsNote": "Listening, writing and speaking are not included yet.",
+  "reviewAnswers": "Review answers",
+  "reviewTitle": "Review",
+  "yourAnswer": "Your answer",
+  "correctAnswer": "Correct answer",
+  "noAnswer": "No answer",
+  "pointsShort": "{points} pt",
+  "@pointsShort": {
+    "placeholders": {
+      "points": {
+        "type": "String"
+      }
+    }
+  },
+  "explain": "Explain",
+  "explainFailed": "Could not get an explanation: {reason}",
+  "@explainFailed": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  }
 }

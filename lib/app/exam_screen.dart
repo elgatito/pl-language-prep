@@ -1,0 +1,306 @@
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:drift/drift.dart' show Value;
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../exam/result.dart';
+import '../exam/session.dart';
+import '../l10n/app_localizations.dart';
+import '../storage/database.dart';
+import 'exam_providers.dart';
+import 'layout.dart';
+import 'results_screen.dart';
+import 'task_view.dart';
+
+/// Runs an attempt: restores its persisted [ExamSession], saves it after every
+/// transition and answer, and shows the results once the session is done.
+class ExamScreen extends ConsumerStatefulWidget {
+  const ExamScreen({
+    super.key,
+    required this.attemptId,
+    this.now = DateTime.now,
+  });
+
+  final String attemptId;
+  final DateTime Function() now; // injectable for tests
+
+  @override
+  ConsumerState<ExamScreen> createState() => _ExamScreenState();
+}
+
+class _ExamScreenState extends ConsumerState<ExamScreen> {
+  AttemptBundle? _bundle;
+  ProfileDatabase? _db;
+  ExamSession? _session;
+  Timer? _ticker, _debounce;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    // Held for the screen's life: an unwatched autoDispose provider can be
+    // disposed before its load finishes.
+    ref.listenManual(attemptBundleProvider(widget.attemptId), (_, _) {});
+    final b = await ref.read(attemptBundleProvider(widget.attemptId).future);
+    _db = await ref.read(activeDbProvider.future);
+    if (!mounted) return;
+    final s = ExamSession.fromJson(
+      jsonDecode(b.attempt.stateJson) as Map<String, dynamic>,
+      widget.now,
+    )..tick(); // a deadline that passed while away submits the module
+    setState(() {
+      _bundle = b;
+      _session = s;
+    });
+    if (b.attempt.finishedAt == null) await _save();
+    _ticker = Timer.periodic(const Duration(seconds: 1), (_) => _tick());
+  }
+
+  String _signature() => '${_session!.phase}${_session!.submitted.length}';
+
+  void _tick() {
+    final s = _session!;
+    final before = _signature();
+    s.tick();
+    setState(() {});
+    if (_signature() != before) _save();
+  }
+
+  Future<void> _save() async {
+    final s = _session!, b = _bundle!;
+    final done = s.phase == Phase.done;
+    final finalize = done && b.attempt.resultJson == null;
+    await (_db!.update(
+      _db!.attempt,
+    )..where((t) => t.id.equals(widget.attemptId))).write(
+      AttemptCompanion(
+        stateJson: Value(jsonEncode(s.toJson())),
+        finishedAt: finalize ? Value(widget.now()) : const Value.absent(),
+        resultJson: finalize
+            ? Value(jsonEncode(buildResult(b.spec, b.content, s)))
+            : const Value.absent(),
+      ),
+    );
+    if (finalize && mounted) {
+      ref.invalidate(attemptBundleProvider(widget.attemptId));
+    }
+  }
+
+  void _answer(String itemRef, String value, {required bool typed}) {
+    final before = _signature();
+    _session!.answer(itemRef, value);
+    setState(() {});
+    _debounce?.cancel();
+    if (_signature() != before || !typed) {
+      _save();
+    } else {
+      _debounce = Timer(const Duration(milliseconds: 500), _save);
+    }
+  }
+
+  @override
+  void dispose() {
+    _ticker?.cancel();
+    if (_debounce?.isActive ?? false) {
+      _debounce!.cancel();
+      _save();
+    }
+    super.dispose();
+  }
+
+  Future<bool> _confirm(
+    String title,
+    String body,
+    String yes,
+    String no,
+  ) async =>
+      await showDialog<bool>(
+        context: context,
+        builder: (c) => AlertDialog(
+          title: Text(title),
+          content: Text(body),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(c, false),
+              child: Text(no),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(c, true),
+              child: Text(yes),
+            ),
+          ],
+        ),
+      ) ??
+      false;
+
+  Future<void> _submit() async {
+    final l10n = AppLocalizations.of(context);
+    if (!await _confirm(
+      l10n.submitTitle,
+      l10n.submitBody,
+      l10n.finish,
+      l10n.cancel,
+    )) {
+      return;
+    }
+    _session!.submitModule();
+    setState(() {});
+    await _save();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = _session;
+    if (s == null) {
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    }
+    if (s.phase == Phase.done) {
+      return ResultsScreen(attemptId: widget.attemptId);
+    }
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final urgent = s.remaining < const Duration(minutes: 5);
+    Widget clock(double size) => Text(
+      fmtClock(s.remaining),
+      style: theme.textTheme.headlineMedium?.copyWith(
+        fontSize: size,
+        fontFeatures: const [FontFeature.tabularFigures()],
+        color: urgent ? theme.colorScheme.error : null,
+      ),
+    );
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) async {
+        if (didPop) return;
+        final navigator = Navigator.of(context);
+        if (await _confirm(
+          l10n.leaveTitle,
+          l10n.leaveBody,
+          l10n.leave,
+          l10n.stay,
+        )) {
+          navigator.pop();
+        }
+      },
+      child: Scaffold(
+        body: SafeArea(
+          child: s.phase == Phase.rest
+              ? _BreakView(
+                  clock: clock(56),
+                  next: moduleName(s.moduleId!),
+                  onStart: () {
+                    s.endBreakEarly();
+                    setState(() {});
+                    _save();
+                  },
+                )
+              : Column(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+                      decoration: BoxDecoration(
+                        border: Border(
+                          bottom: BorderSide(
+                            color: theme.colorScheme.outlineVariant,
+                          ),
+                        ),
+                      ),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  moduleName(s.moduleId!),
+                                  style: theme.textTheme.titleMedium,
+                                ),
+                                clock(28),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          FilledButton.tonal(
+                            onPressed: _submit,
+                            child: const Text('Zakończ moduł'),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Expanded(
+                      child: PageBody(
+                        key: ValueKey(s.moduleId),
+                        children: [
+                          for (final (i, t)
+                              in _bundle!.content.modules
+                                  .firstWhere((m) => m.id == s.moduleId)
+                                  .tasks
+                                  .indexed)
+                            TaskView(
+                              moduleId: s.moduleId!,
+                              index: i,
+                              task: t,
+                              answers: s.answers,
+                              onAnswer: _answer,
+                            ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+        ),
+      ),
+    );
+  }
+}
+
+class _BreakView extends StatelessWidget {
+  const _BreakView({
+    required this.clock,
+    required this.next,
+    required this.onStart,
+  });
+
+  final Widget clock;
+  final String next;
+  final VoidCallback onStart;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 420),
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text('Przerwa', style: theme.textTheme.headlineMedium),
+              const SizedBox(height: 16),
+              clock,
+              const SizedBox(height: 16),
+              Text(
+                next,
+                style: theme.textTheme.titleMedium?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 32),
+              FilledButton(
+                onPressed: onStart,
+                child: const Text('Rozpocznij następny moduł teraz'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
