@@ -69,6 +69,7 @@ dev_dependencies:
   flutter_lints: ^6.0.0
   drift_dev: ^2.35.3
   build_runner: ^2.17.1
+  msix: 3.18.0 # Windows MSIX installer (release.yml); MIT
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
@@ -126,3 +127,12 @@ hooks:
   user_defines:
     flutter_soloud:
       no_xiph_libs: true
+
+# Windows installer, built by .github/workflows/release.yml (dart run msix:create).
+# The publisher is read from the signing certificate; version and paths come from the command line.
+msix_config:
+  display_name: PL Test Preparation
+  publisher_display_name: PL Test Preparation
+  identity_name: com.pltestprep.pl-test-prep
+  logo_path: windows/packaging/logo.png
+  capabilities: internetClient, microphone, webcam

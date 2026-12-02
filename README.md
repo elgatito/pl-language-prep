@@ -22,7 +22,7 @@ Paste into PowerShell. It downloads the newest release, closes a running copy, u
 $a=(irm https://api.github.com/repos/elgatito/pl-language-prep/releases/latest).assets|?{$_.name -like '*windows-x64.zip'}; $z="$env:TEMP\$($a.name)"; $d="$env:USERPROFILE\pl-test-prep"; Stop-Process -Name pl_test_prep -EA 0; Start-Sleep 2; iwr $a.browser_download_url -OutFile $z; Expand-Archive $z $d -Force; Start-Process "$d\pl_test_prep.exe"
 ```
 
-Android and Linux builds are on the [releases page](https://github.com/elgatito/pl-language-prep/releases).
+Android and Linux builds are on the [releases page](https://github.com/elgatito/pl-language-prep/releases). Linux comes as a single-file AppImage (`chmod +x` and run) or a portable tar.gz; both need GTK 3, libsecret, `parecord`, `ffmpeg` and an XDG desktop portal installed (see [docs/RELEASING.md](docs/RELEASING.md#linux-appimage)). A Windows MSIX installer is attached only when the release was signed; see [how to trust it](docs/RELEASING.md#installing-the-msix).
 
 ## Testing status
 

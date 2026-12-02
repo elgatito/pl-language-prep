@@ -24,11 +24,11 @@ ENV DEBIAN_FRONTEND=noninteractive \
     PUB_CACHE=/home/dev/.pub-cache
 ENV PATH=/opt/flutter/bin:/opt/android-sdk/cmdline-tools/latest/bin:/opt/android-sdk/platform-tools:$PATH
 
-# Same Linux deps as .github/workflows/release.yml, plus tooling.
+# Same Linux deps as .github/workflows/release.yml, plus tooling (file: needed by appimagetool).
 RUN apt-get update && apt-get install -y --no-install-recommends \
       clang cmake ninja-build pkg-config libgtk-3-dev libsecret-1-dev \
       git curl unzip xz-utils zip ca-certificates openjdk-17-jdk-headless \
-      libglu1-mesa \
+      libglu1-mesa file \
     && rm -rf /var/lib/apt/lists/* \
     && git config --system --add safe.directory '*'
 

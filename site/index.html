@@ -67,9 +67,10 @@ footer{padding:24px 0 48px;color:var(--muted);font-size:.9rem}
   <h3>Android</h3>
   <p>Download the <code>.apk</code> for your phone's CPU: <strong>arm64-v8a</strong> suits most phones (recommended), armeabi-v7a is for older 32-bit phones, x86_64 is for emulators and some Chromebooks. If unsure, the universal APK works everywhere but is larger. Open it, and allow installing from unknown sources for your browser or file manager when asked.</p>
   <h3>Windows</h3>
-  <p>Unzip the archive and run <code>pl_test_prep.exe</code>. The app is not code-signed, so SmartScreen shows a warning: choose "More info", then "Run anyway".</p>
+  <p>Portable: unzip the archive and run <code>pl_test_prep.exe</code>. The app is not code-signed, so SmartScreen shows a warning: choose "More info", then "Run anyway".</p>
+  <p>Installer: when a release has a <code>.msix</code>, it is signed with the project's own certificate, which Windows does not trust by default. See <a href="https://github.com/elgatito/pl-language-prep/blob/main/docs/RELEASING.md#installing-the-msix">how to trust it</a>, or use the zip.</p>
   <h3>Linux</h3>
-  <p>Extract with <code>tar -xzf pl-test-prep-*-linux-x64.tar.gz</code> and run <code>bundle/pl_test_prep</code>. Needed on the system:</p>
+  <p>Single file: <code>chmod +x pl-test-prep-*-linux-x86_64.AppImage</code> and run it. Portable: extract with <code>tar -xzf pl-test-prep-*-linux-x64.tar.gz</code> and run <code>bundle/pl_test_prep</code>. Both need on the system (the AppImage does not bundle them):</p>
   <ul>
     <li>GTK 3, libsecret (with a keyring such as GNOME Keyring or KWallet)</li>
     <li><code>parecord</code> and <code>ffmpeg</code> for recording (PulseAudio, or PipeWire with <code>pipewire-pulse</code>)</li>
@@ -115,8 +116,10 @@ footer{padding:24px 0 48px;color:var(--muted);font-size:.9rem}
     ["android", "Android, armeabi-v7a: older 32-bit phones", /-android-armeabi-v7a\.apk$/],
     ["android", "Android, x86_64: emulators, some Chromebooks", /-android-x86_64\.apk$/],
     ["android", "Android, universal: any device, larger", /-android\.apk$/],
-    ["windows", "Windows (x64)", /-windows-x64\.zip$/, "Windows (x64)"],
-    ["linux", "Linux (x64)", /-linux-x64\.tar\.gz$/, "Linux (x64)"]
+    ["windows", "Windows installer (MSIX, x64)", /-windows-x64\.msix$/, "Windows installer"],
+    ["windows", "Windows (x64), portable zip", /-windows-x64\.zip$/, "Windows (portable)"],
+    ["linux", "Linux (x86_64), single file (AppImage)", /-linux-x86_64\.AppImage$/, "Linux (single file)"],
+    ["linux", "Linux (x64), portable tar.gz", /-linux-x64\.tar\.gz$/, "Linux (portable)"]
   ];
 
   function el(tag, attrs, text) {
