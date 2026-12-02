@@ -259,7 +259,7 @@
   "aboutTitle": "O aplikacji i prywatność",
   "aboutPurpose": "Darmowy symulator państwowego egzaminu z języka polskiego (certyfikat) z prawdziwymi limitami czasu i punktacją. Generuje testy z pomocą AI, ocenia wypracowania i wypowiedzi oraz pokazuje postępy.",
   "aboutPrivacyTitle": "Prywatność",
-  "aboutPrivacy": "Profile, odpowiedzi, nagrania i klucze API zostają na tym urządzeniu. Treść testów, strony z wypracowaniem i nagrane odpowiedzi trafiają tylko do wybranego dostawcy AI, z Twoim własnym kluczem (do OpenAI tylko po włączeniu jego opcji mowy lub zdjęć). Nie ma konta, analityki ani telemetrii.",
+  "aboutPrivacy": "Profile, odpowiedzi, nagrania i klucze API zostają na tym urządzeniu. Treść testów, strony z wypracowaniem i nagrane odpowiedzi trafiają tylko do wybranego dostawcy AI, z Twoim własnym kluczem (do OpenAI tylko po włączeniu jego opcji mowy lub zdjęć). Nie ma konta, analityki ani telemetrii. Jeśli włączysz transkrypcję systemu Android, Twoja mowa może trafić do usługi mowy telefonu (często Google), gdy nie ma zainstalowanego offline pakietu polskiego.",
   "aboutDisclaimerTitle": "Zastrzeżenie",
   "aboutDisclaimer": "Niezależny projekt open source. Nie jest związany z Państwową Komisją do spraw Poświadczania Znajomości Języka Polskiego jako Obcego, NAWA ani certyfikatpolski.pl, ani przez nie wspierany. Testy pisze AI; to materiał ćwiczeniowy, nie oficjalne arkusze egzaminacyjne.",
   "aboutLicenseTitle": "Licencja i kod źródłowy",
@@ -346,7 +346,7 @@
   "liveTranscription": "Transkrypcja na żywo",
   "liveWhisper": "Whisper (offline)",
   "liveSystem": "System Android",
-  "liveTranscriptionHint": "System Android: własny rozpoznawacz telefonu zapisuje Twoją wypowiedź w trakcie mówienia (polski; offline, gdy zainstalowano pakiet językowy, inaczej może użyć sieci). Dla takich wypowiedzi nie zapisuje się nagrania.",
+  "liveTranscriptionHint": "System Android: własny rozpoznawacz telefonu zapisuje Twoją wypowiedź w trakcie mówienia (polski). Używa offline pakietu języka polskiego, jeśli jest zainstalowany; w przeciwnym razie Twoja mowa trafia do usługi mowy telefonu (często Google) na jej zasadach prywatności. Dla takich wypowiedzi nie zapisuje się nagrania.",
   "oralRepeat": "Nie zrozumiałem. Proszę powtórzyć.",
   "systemRecognition": "Rozpoznawanie systemu Android"
 }

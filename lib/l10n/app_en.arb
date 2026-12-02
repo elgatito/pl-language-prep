@@ -447,7 +447,7 @@
   "aboutTitle": "About & privacy",
   "aboutPurpose": "A free, open-source simulator for the Polish state exam (Certyfikat), with the real timers and scoring. It generates practice tests with AI, grades your writing and speaking, and shows your progress.",
   "aboutPrivacyTitle": "Privacy",
-  "aboutPrivacy": "Your profiles, answers, recordings and API keys stay on this device. Test content, your writing pages and your spoken answers are sent only to the AI provider you chose, with your own key (and to OpenAI only if you turn on its speech or photo options). There is no account, no analytics and no telemetry.",
+  "aboutPrivacy": "Your profiles, answers, recordings and API keys stay on this device. Test content, your writing pages and your spoken answers are sent only to the AI provider you chose, with your own key (and to OpenAI only if you turn on its speech or photo options). There is no account, no analytics and no telemetry. If you turn on Android system transcription, your speech may be sent to your phone's speech service (often Google) when no offline Polish pack is installed.",
   "aboutDisclaimerTitle": "Disclaimer",
   "aboutDisclaimer": "An independent open-source project. It is not affiliated with, endorsed by or connected to the Państwowa Komisja do spraw Poświadczania Znajomości Języka Polskiego jako Obcego, NAWA or certyfikatpolski.pl. Tests are written by AI and are practice material, not official exam papers.",
   "aboutLicenseTitle": "License and source code",
@@ -534,7 +534,7 @@
   "liveTranscription": "Live transcription",
   "liveWhisper": "Whisper (offline)",
   "liveSystem": "Android system",
-  "liveTranscriptionHint": "Android system: the phone's own recognizer transcribes your turn while you speak (Polish; offline when its language pack is installed, else it may use the network). No recording is kept for such turns.",
+  "liveTranscriptionHint": "Android system: the phone's own recognizer transcribes your turn while you speak (Polish). It uses an offline Polish language pack if installed; otherwise your speech is sent to your phone's speech service (often Google) under its privacy terms. No recording is kept for these turns.",
   "oralRepeat": "I could not make that out. Please say it again.",
   "systemRecognition": "Android system recognition"
 }
