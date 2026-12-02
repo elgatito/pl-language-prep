@@ -121,7 +121,5 @@ jobs:
           version="${VERSION#v}"
           cd dist
           sha256sum pl-test-prep-* > SHA256SUMS.txt
-          flags=()
-          [[ "$version" == 0.* ]] && flags+=(--prerelease)
           gh release create "$VERSION" pl-test-prep-* SHA256SUMS.txt \
-            --verify-tag --generate-notes --title "PL Test Preparation $version" "${flags[@]}"
+            --verify-tag --generate-notes --title "PL Test Preparation $version"

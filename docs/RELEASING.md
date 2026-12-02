@@ -19,7 +19,7 @@
 git tag v0.1.0 && git push origin v0.1.0
 ```
 
-`release.yml` builds Android (a universal APK plus one per CPU: arm64-v8a, armeabi-v7a, x86_64), Windows and Linux, then creates the GitHub release with generated notes and `SHA256SUMS.txt`. The tag gives the app version (`v0.1.0` → `0.1.0`) and the run number gives the build number. Versions starting with `0.` are marked pre-release. If a run fails before the release job, fix it and push a new tag (or delete the tag and re-push it).
+`release.yml` builds Android (a universal APK plus one per CPU: arm64-v8a, armeabi-v7a, x86_64), Windows and Linux, then creates the GitHub release with generated notes and `SHA256SUMS.txt`. The tag gives the app version (`v0.1.0` → `0.1.0`) and the run number gives the build number. Releases are not marked pre-release, so GitHub's "latest release" (used by the site and the Windows one-liner) always points to the newest build. If a run fails before the release job, fix it and push a new tag (or delete the tag and re-push it).
 
 ## Verify a download
 

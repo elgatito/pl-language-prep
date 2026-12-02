@@ -14,6 +14,16 @@ Polish Language Preparation app: a free simulator for the Polish state certifica
 - Progress dashboard, weak spots, exam readiness, history; profiles with export and import
 - UI in English, Polish, Ukrainian, Belarusian and Russian; no telemetry, data stays on the device
 
+## Install the latest build on Windows
+
+Paste into PowerShell. It downloads the newest release, closes a running copy, unpacks it into `%USERPROFILE%\pl-test-prep` and starts it:
+
+```powershell
+$a=(irm https://api.github.com/repos/elgatito/pl-language-prep/releases/latest).assets|?{$_.name -like '*windows-x64.zip'}; $z="$env:TEMP\$($a.name)"; $d="$env:USERPROFILE\pl-test-prep"; Stop-Process -Name pl_test_prep -EA 0; Start-Sleep 2; iwr $a.browser_download_url -OutFile $z; Expand-Archive $z $d -Force; Start-Process "$d\pl_test_prep.exe"
+```
+
+Android and Linux builds are on the [releases page](https://github.com/elgatito/pl-language-prep/releases).
+
 ## Testing status
 
 Early release. Automated tests (unit, widget flows, screenshots) pass in CI. Not yet verified: speech, camera, recording and playback on real devices; the quality of generated tests and grading against the real APIs; OpenAI pronunciation grading (deferred); no bundled test packs have been generated yet. See [docs/PLAN.md](docs/PLAN.md).
