@@ -112,7 +112,7 @@ certyfikatpolski.pl blocks automated access. The files still to download, with t
 
 > **Status:** Implemented: About and privacy screen, accessibility pass (tooltips, 1.3x text scale checked), split-per-ABI APKs in the release workflow, site update. Still open: human check of the PL/UK/BE/RU strings, Windows MSIX and Linux packaging, and everything under "Testing status" in the README.
 - [ ] Human check of the PL, UK, BE, and RU UI strings; accessibility pass (font scaling, screen reader labels).
-- [ ] Packaging: Android AAB/APK, Windows MSIX, Linux AppImage or Flatpak. The speech models are downloaded, not bundled, which keeps the APK small.
+- [ ] Packaging: APKs (universal + per-ABI), Linux AppImage and signed Windows MSIX are done; still open: Android AAB for Google Play, Flatpak. The speech models are downloaded, not bundled, which keeps the APK small.
 - [x] Privacy note (data goes only to the chosen AI provider).
 
 **Total: about 15–16 weeks for one developer.** The first usable build comes after Phase 2 (about 3.5 weeks). Speech is de-risked in Phase 1.
