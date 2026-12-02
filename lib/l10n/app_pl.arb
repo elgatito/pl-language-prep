@@ -28,7 +28,6 @@
   "examDateNotSet": "Nie ustawiono",
   "clearDate": "Wyczyść datę",
   "provider": "Dostawca AI",
-  "model": "Model",
   "claudeApiKey": "Klucz API Claude",
   "openaiApiKey": "Klucz API OpenAI",
   "showKey": "Pokaż klucz",
@@ -39,9 +38,7 @@
   "needsOpenAiKey": "Wymaga klucza API OpenAI",
   "nameRequired": "Podaj nazwę",
   "testConnection": "Testuj połączenie",
-  "connectedModels": "Połączono — modele: {count}",
   "chooseModel": "Wybierz model",
-  "modelHelper": "Użyj „Testuj połączenie”, aby wybrać model",
   "errInvalidKey": "Nieprawidłowy klucz API",
   "errForbidden": "Ten klucz nie ma dostępu",
   "errRateLimited": "Przekroczono limit żądań, spróbuj później",
@@ -274,13 +271,73 @@
   "aboutPhotosNote": "Zdjęcia do części ustnej: autor, licencja, źródło.",
   "addIncludedTest": "Dodaj do moich testów",
   "advancedSection": "Zaawansowane",
-  "openaiTtsModelLabel": "Model mowy OpenAI",
-  "openaiTtsModelHelper": "OpenAI wycofuje gpt-4o-mini-tts 2027-01-06 — wpisz tu jego następcę",
-  "openaiSttModelLabel": "Model transkrypcji OpenAI",
-  "openaiImageModelLabel": "Model obrazów OpenAI",
-  "modelDefaultHelper": "Puste = domyślny ({model})",
   "examinerVoice": "Głos egzaminatora offline",
   "whisperTinyHint": "Najszybszy, najmniej dokładny",
   "whisperBaseHint": "Równowaga szybkości i dokładności",
-  "whisperSmallHint": "Najwolniejszy, najdokładniejszy"
+  "whisperSmallHint": "Najwolniejszy, najdokładniejszy",
+  "ok": "OK",
+  "purposeText": "Model tekstowy",
+  "purposeTextUse": "Do czego: tworzenie testów, ocena pisania i mówienia, rola egzaminatora, wyjaśnienia oraz odczyt pisma ręcznego ze zdjęć.",
+  "purposeTts": "Mowa (tekst na mowę)",
+  "purposeTtsUse": "Do czego: nagrania do słuchania i głos egzaminatora.",
+  "purposeStt": "Transkrypcja (mowa na tekst)",
+  "purposeSttUse": "Do czego: zamiana Twoich odpowiedzi ustnych na tekst.",
+  "purposeImage": "Generowanie obrazów",
+  "purposeImageUse": "Do czego: zdjęcia do egzaminu ustnego, obrazki do słuchania i polecenia do pisania.",
+  "altTts": "Używa głosów offline po polsku — klucz niepotrzebny",
+  "altStt": "Używa Whispera offline — klucz niepotrzebny",
+  "altImage": "Używa wbudowanego zestawu zdjęć — klucz niepotrzebny",
+  "modelNoKey": "Dodaj powyżej klucz API {provider}, aby wybrać model.",
+  "@modelNoKey": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "modelUnusedSpeech": "Nieużywane, dopóki silnik mowy to Offline.",
+  "modelUnusedPhotos": "Nieużywane, dopóki „Generuj zdjęcia” jest wyłączone.",
+  "tierRecommended": "Zalecany",
+  "tierPremium": "Najbardziej zaawansowany",
+  "tierCheaper": "Tańszy",
+  "tierCheapest": "Najtańszy",
+  "tierLegacy": "Wycofywany",
+  "noteBest": "Najlepsza jakość tworzenia i oceniania egzaminów",
+  "noteCheaper": "Tańszy i szybszy, dobra jakość",
+  "noteCheapest": "Najtańszy i najszybszy; wyraźnie słabszy w ocenianiu i złożonych testach",
+  "modelRetires": "Wyłączany {date}",
+  "@modelRetires": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "modelRetired": "Wyłączony {date}",
+  "@modelRetired": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "modelOthers": "Inne dostępne modele",
+  "modelCustom": "Własny…",
+  "modelCustomTitle": "Podaj identyfikator modelu",
+  "modelIdLabel": "Identyfikator modelu",
+  "modelNotInList": "Brak na liście modeli Twojego konta",
+  "modelsRefresh": "Odśwież listę modeli",
+  "connectedUsable": "Połączono — modeli: {count}; przydatnych w aplikacji: {usable}",
+  "@connectedUsable": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "usable": {
+        "type": "int"
+      }
+    }
+  },
+  "applyRecommended": "Użyj zalecanych modeli",
+  "close": "Zamknij"
 }

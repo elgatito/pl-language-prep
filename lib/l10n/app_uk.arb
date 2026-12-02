@@ -28,7 +28,6 @@
   "examDateNotSet": "Не вказано",
   "clearDate": "Очистити дату",
   "provider": "Провайдер ШІ",
-  "model": "Модель",
   "claudeApiKey": "API-ключ Claude",
   "openaiApiKey": "API-ключ OpenAI",
   "showKey": "Показати ключ",
@@ -39,9 +38,7 @@
   "needsOpenAiKey": "Потрібен API-ключ OpenAI",
   "nameRequired": "Введіть ім’я",
   "testConnection": "Перевірити з’єднання",
-  "connectedModels": "З’єднано — моделей: {count}",
   "chooseModel": "Виберіть модель",
-  "modelHelper": "Скористайтеся «Перевірити з’єднання», щоб вибрати модель",
   "errInvalidKey": "Недійсний API-ключ",
   "errForbidden": "Цей ключ не має доступу",
   "errRateLimited": "Перевищено ліміт запитів, спробуйте пізніше",
@@ -274,13 +271,73 @@
   "aboutPhotosNote": "Фотографії усної частини: автор, ліцензія, джерело.",
   "addIncludedTest": "Додати до моїх тестів",
   "advancedSection": "Додатково",
-  "openaiTtsModelLabel": "Модель мовлення OpenAI",
-  "openaiTtsModelHelper": "OpenAI вимикає gpt-4o-mini-tts 2027-01-06 — введіть тут її наступницю",
-  "openaiSttModelLabel": "Модель транскрипції OpenAI",
-  "openaiImageModelLabel": "Модель зображень OpenAI",
-  "modelDefaultHelper": "Порожньо = типова ({model})",
   "examinerVoice": "Голос екзаменатора офлайн",
   "whisperTinyHint": "Найшвидша, найменш точна",
   "whisperBaseHint": "Баланс швидкості й точності",
-  "whisperSmallHint": "Найповільніша, найточніша"
+  "whisperSmallHint": "Найповільніша, найточніша",
+  "ok": "OK",
+  "purposeText": "Текстова модель",
+  "purposeTextUse": "Для чого: створення тестів, оцінювання письма й мовлення, роль екзаменатора, пояснення та розпізнавання рукописного тексту на фото.",
+  "purposeTts": "Озвучення (текст у мовлення)",
+  "purposeTtsUse": "Для чого: записи для аудіювання та голос екзаменатора.",
+  "purposeStt": "Розпізнавання мовлення (мовлення в текст)",
+  "purposeSttUse": "Для чого: перетворення ваших усних відповідей на текст.",
+  "purposeImage": "Створення зображень",
+  "purposeImageUse": "Для чого: фото для усного іспиту, картинки до аудіювання та завдання з письма.",
+  "altTts": "Використовує офлайн-голоси польською — ключ не потрібен",
+  "altStt": "Використовує офлайн-Whisper — ключ не потрібен",
+  "altImage": "Використовує вбудований набір фото — ключ не потрібен",
+  "modelNoKey": "Додайте вище API-ключ {provider}, щоб вибрати модель.",
+  "@modelNoKey": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "modelUnusedSpeech": "Не використовується, поки мовлення — офлайн.",
+  "modelUnusedPhotos": "Не використовується, поки «Генерувати фото» вимкнено.",
+  "tierRecommended": "Рекомендовано",
+  "tierPremium": "Найпотужніша",
+  "tierCheaper": "Дешевша",
+  "tierCheapest": "Найдешевша",
+  "tierLegacy": "Знімається з підтримки",
+  "noteBest": "Найкраща якість створення й оцінювання іспитів",
+  "noteCheaper": "Дешевша й швидша, добра якість",
+  "noteCheapest": "Найдешевша й найшвидша; помітно слабша в оцінюванні та складних тестах",
+  "modelRetires": "Вимикається {date}",
+  "@modelRetires": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "modelRetired": "Вимкнено {date}",
+  "@modelRetired": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "modelOthers": "Інші доступні моделі",
+  "modelCustom": "Власна…",
+  "modelCustomTitle": "Введіть ідентифікатор моделі",
+  "modelIdLabel": "Ідентифікатор моделі",
+  "modelNotInList": "Немає у списку моделей вашого акаунта",
+  "modelsRefresh": "Оновити список моделей",
+  "connectedUsable": "З’єднано — моделей: {count}; придатних для застосунку: {usable}",
+  "@connectedUsable": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "usable": {
+        "type": "int"
+      }
+    }
+  },
+  "applyRecommended": "Використати рекомендовані моделі",
+  "close": "Закрити"
 }

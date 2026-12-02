@@ -49,7 +49,6 @@
   "examDateNotSet": "Not set",
   "clearDate": "Clear date",
   "provider": "AI provider",
-  "model": "Model",
   "claudeApiKey": "Claude API key",
   "openaiApiKey": "OpenAI API key",
   "showKey": "Show key",
@@ -81,16 +80,7 @@
     }
   },
   "testConnection": "Test connection",
-  "connectedModels": "Connected — {count} models",
-  "@connectedModels": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "chooseModel": "Choose a model",
-  "modelHelper": "Use Test connection to choose a model",
   "errInvalidKey": "Invalid API key",
   "errForbidden": "This key has no access",
   "errRateLimited": "Rate limit reached, try again later",
@@ -469,20 +459,73 @@
   "aboutPhotosNote": "Photos of the oral exam: author, license, source.",
   "addIncludedTest": "Add to my tests",
   "advancedSection": "Advanced",
-  "openaiTtsModelLabel": "OpenAI speech model",
-  "openaiTtsModelHelper": "OpenAI retires gpt-4o-mini-tts on 2027-01-06 — enter its successor here",
-  "openaiSttModelLabel": "OpenAI transcription model",
-  "openaiImageModelLabel": "OpenAI image model",
-  "modelDefaultHelper": "Empty = default ({model})",
-  "@modelDefaultHelper": {
+  "examinerVoice": "Offline examiner voice",
+  "whisperTinyHint": "Fastest, least accurate",
+  "whisperBaseHint": "Balanced speed and accuracy",
+  "whisperSmallHint": "Slowest, most accurate",
+  "ok": "OK",
+  "purposeText": "Text model",
+  "purposeTextUse": "Used for: writing tests, grading writing and speaking, playing the examiner, explanations, and reading handwriting from photos.",
+  "purposeTts": "Speech (text-to-speech)",
+  "purposeTtsUse": "Used for: listening recordings and the examiner’s voice.",
+  "purposeStt": "Transcription (speech-to-text)",
+  "purposeSttUse": "Used for: turning your spoken answers in the oral exam into text.",
+  "purposeImage": "Image generation",
+  "purposeImageUse": "Used for: oral exam photos, listening pictures and writing prompts.",
+  "altTts": "Uses the offline Polish voices — no key needed",
+  "altStt": "Uses offline Whisper — no key needed",
+  "altImage": "Uses the bundled photo pack — no key needed",
+  "modelNoKey": "Add your {provider} API key above to choose a model.",
+  "@modelNoKey": {
     "placeholders": {
-      "model": {
+      "provider": {
         "type": "String"
       }
     }
   },
-  "examinerVoice": "Offline examiner voice",
-  "whisperTinyHint": "Fastest, least accurate",
-  "whisperBaseHint": "Balanced speed and accuracy",
-  "whisperSmallHint": "Slowest, most accurate"
+  "modelUnusedSpeech": "Not used while the speech backend is Offline.",
+  "modelUnusedPhotos": "Not used while “Generate photos” is off.",
+  "tierRecommended": "Recommended",
+  "tierPremium": "Most capable",
+  "tierCheaper": "Cheaper",
+  "tierCheapest": "Cheapest",
+  "tierLegacy": "Being retired",
+  "noteBest": "Best quality for exam generation and grading",
+  "noteCheaper": "Cheaper and faster, good quality",
+  "noteCheapest": "Cheapest and fastest; noticeably weaker for grading and complex tests",
+  "modelRetires": "Shuts down {date}",
+  "@modelRetires": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "modelRetired": "Shut down {date}",
+  "@modelRetired": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "modelOthers": "Other available models",
+  "modelCustom": "Custom…",
+  "modelCustomTitle": "Enter a model id",
+  "modelIdLabel": "Model id",
+  "modelNotInList": "Not in your account’s list of models",
+  "modelsRefresh": "Refresh model list",
+  "connectedUsable": "Connected — {count} models; {usable} usable for this app",
+  "@connectedUsable": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "usable": {
+        "type": "int"
+      }
+    }
+  },
+  "applyRecommended": "Use recommended models",
+  "close": "Close"
 }

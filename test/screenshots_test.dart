@@ -32,6 +32,7 @@ import 'package:pl_test_prep/exam/spec.dart';
 import 'package:pl_test_prep/app/history_screen.dart';
 import 'package:pl_test_prep/app/home_screen.dart';
 import 'package:pl_test_prep/app/profiles_screen.dart';
+import 'package:pl_test_prep/app/models_section.dart';
 import 'package:pl_test_prep/app/settings_screen.dart';
 import 'package:pl_test_prep/app/speech_test_screen.dart';
 import 'package:pl_test_prep/app/theme.dart';
@@ -977,6 +978,10 @@ void main() {
     'speech': const SpeechTestScreen(),
     'home-en': const HomeScreen(),
     'settings-en': const SettingsScreen(),
+    'models-claude': const SettingsScreen(),
+    'models-claude-open': const SettingsScreen(),
+    'models-both': const SettingsScreen(),
+    'models-both-open': const SettingsScreen(),
   };
   final sizes = {
     'phone': const Size(360, 780),
@@ -991,7 +996,9 @@ void main() {
           tester,
         ) async {
           tester.view.physicalSize =
-              name.startsWith('dashboard') || name == 'settings-advanced'
+              name.startsWith('dashboard') ||
+                  name == 'settings-advanced' ||
+                  name.startsWith('models')
               ? Size(
                       sz.value.width,
                       name == 'settings-advanced' ? 2500 : 1900,
@@ -1014,6 +1021,17 @@ void main() {
                 key: apiKeyName(id, 'claude'),
                 value: 'k',
               );
+              if (name.startsWith('models')) {
+                await db.update(db.profile).write(
+                  const ProfileCompanion(model: Value('claude-opus-5-5')),
+                );
+              }
+              if (name.startsWith('models-both')) {
+                await store.secure.write(
+                  key: apiKeyName(id, 'openai'),
+                  value: 'k',
+                );
+              }
               await _seed(
                 name,
                 db,
@@ -1039,6 +1057,12 @@ void main() {
                   generationProvider.overrideWith(_Running.new),
                   audioPrepProvider.overrideWith(_Preparing.new),
                 ],
+                if (name.startsWith('models'))
+                  modelListProvider.overrideWith(
+                    (ref, a) async => a.$2 == 'claude'
+                        ? ['claude-opus-5-5', 'claude-sonnet-5-5', 'claude-haiku-5-5', 'claude-opus-4-1', 'claude-3-7-sonnet-latest']
+                        : ['gpt-6.2-sol', 'gpt-6.2-astra', 'gpt-6.1-terra', 'gpt-4o-mini-tts', 'tts-1', 'gpt-transcribe', 'gpt-4o-transcribe', 'whisper-1', 'gpt-image-1', 'gpt-image-2.6-flare', 'text-embedding-3-small', 'gpt-realtime'],
+                  ),
                 audioBackendProvider.overrideWithValue(_Devices()),
                 listeningOutProvider.overrideWithValue(_NoSound()),
                 oralAudioProvider.overrideWithValue(FakeOralAudio()),
@@ -1081,9 +1105,10 @@ void main() {
             'writing-feedback-errors': 'Помилки',
             'oral-feedback-transcript': 'Запис розмови',
             'settings': 'Звук',
+            if (name.startsWith('models')) name: 'Моделі',
           }[name];
           if (scrollTo != null) {
-            if (name == 'settings') {
+            if (name == 'settings' || name.startsWith('models')) {
               // The list is lazy: the Audio card is not built until scrolled to.
               await tester.scrollUntilVisible(
                 find.text(scrollTo),
@@ -1096,6 +1121,18 @@ void main() {
               alignment: 0,
             );
             await tester.pump(const Duration(milliseconds: 100));
+          }
+          if (name.endsWith('-open')) {
+            final dd = find.byType(DropdownButtonFormField<String>);
+            await tester.ensureVisible(
+              name.startsWith('models-both') ? dd.at(2) : dd.first,
+            );
+            await tester.pump(const Duration(milliseconds: 300));
+            await tester.tap(
+              name.startsWith('models-both') ? dd.at(2) : dd.first,
+            );
+            await tester.pump(const Duration(milliseconds: 500));
+            await tester.pump(const Duration(milliseconds: 500));
           }
           if (name == 'settings-advanced') {
             await tester.tap(find.text('Додатково'));

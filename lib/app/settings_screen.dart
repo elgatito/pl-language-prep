@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../ai/connection.dart';
+import '../ai/model_catalog.dart';
 import 'audio_section.dart';
 import '../l10n/app_localizations.dart';
 import '../storage/database.dart';
@@ -13,6 +14,7 @@ import 'languages.dart';
 import 'layout.dart';
 import 'levels.dart';
 import 'model_settings.dart';
+import 'models_section.dart';
 import '../speech/models.dart';
 
 class SettingsScreen extends ConsumerWidget {
@@ -123,26 +125,24 @@ class SettingsScreen extends ConsumerWidget {
                   ref,
                   ProfileCompanion(
                     provider: Value(s.first),
-                    model: Value(s.first == 'claude' ? 'claude-opus-5-5' : ''),
+                    model: Value(
+                      recommendedFor(s.first, ModelPurpose.text)!.id,
+                    ),
                   ),
                 ),
-              ),
-              _ModelField(
-                model: p.model,
-                onChanged: (v) => _save(ref, ProfileCompanion(model: Value(v))),
               ),
               _KeyField(
                 profileId: p.id,
                 provider: 'claude',
                 isActive: p.provider == 'claude',
-                onPick: (m) => _save(ref, ProfileCompanion(model: Value(m))),
+                onApply: (set) => _save(ref, recommendedCompanion(set)),
                 label: l10n.claudeApiKey,
               ),
               _KeyField(
                 profileId: p.id,
                 provider: 'openai',
                 isActive: p.provider == 'openai',
-                onPick: (m) => _save(ref, ProfileCompanion(model: Value(m))),
+                onApply: (set) => _save(ref, recommendedCompanion(set)),
                 label: l10n.openaiApiKey,
                 // Speech and photos need the key; drop them when it is cleared.
                 onCleared: () => _save(
@@ -153,6 +153,8 @@ class SettingsScreen extends ConsumerWidget {
                   ),
                 ),
               ),
+              const Divider(),
+              ModelsSection(p, (c) => _save(ref, c)),
             ],
           ),
           const AudioSection(),
@@ -217,13 +219,13 @@ class _KeyField extends ConsumerStatefulWidget {
     required this.provider,
     required this.label,
     required this.isActive,
-    required this.onPick,
+    required this.onApply,
     this.onCleared,
   });
 
   final String profileId, provider, label;
   final bool isActive;
-  final void Function(String model) onPick;
+  final void Function(Map<ModelPurpose, String> set) onApply;
   final VoidCallback? onCleared;
 
   @override
@@ -240,26 +242,35 @@ class _KeyFieldState extends ConsumerState<_KeyField> {
     setState(() => _testing = true);
     try {
       final models = await listModels(widget.provider, key);
+      ref.invalidate(modelListProvider((widget.profileId, widget.provider)));
       if (!mounted) return;
-      messenger.showSnackBar(
-        SnackBar(content: Text(l10n.connectedModels(models.length))),
+      final usable = [
+        for (final m in models)
+          if (purposeOf(widget.provider, m) != null) m,
+      ];
+      final set = recommendedSet(
+        widget.provider,
+        models,
+        includeText: widget.isActive,
       );
-      if (widget.isActive) {
-        final picked = await showDialog<String>(
-          context: context,
-          builder: (_) => SimpleDialog(
-            title: Text(l10n.chooseModel),
-            children: [
-              for (final m in models)
-                SimpleDialogOption(
-                  onPressed: () => Navigator.pop(context, m),
-                  child: Text(m),
-                ),
-            ],
-          ),
-        );
-        if (picked != null) widget.onPick(picked);
-      }
+      final apply = await showDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          content: Text(l10n.connectedUsable(models.length, usable.length)),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: Text(l10n.close),
+            ),
+            if (set.isNotEmpty)
+              FilledButton(
+                onPressed: () => Navigator.pop(ctx, true),
+                child: Text(l10n.applyRecommended),
+              ),
+          ],
+        ),
+      );
+      if (apply == true) widget.onApply(set);
     } on ConnectionException catch (e) {
       messenger.showSnackBar(
         SnackBar(
@@ -330,74 +341,11 @@ class _KeyFieldState extends ConsumerState<_KeyField> {
   }
 }
 
-class _ModelField extends StatefulWidget {
-  const _ModelField({required this.model, required this.onChanged});
-
-  final String model;
-  final void Function(String) onChanged;
-
-  @override
-  State<_ModelField> createState() => _ModelFieldState();
-}
-
-class _ModelFieldState extends State<_ModelField> {
-  late final _c = TextEditingController(text: widget.model);
-
-  @override
-  void didUpdateWidget(_ModelField old) {
-    super.didUpdateWidget(old);
-    // Model changed from outside (provider switch, picker), not by typing.
-    if (widget.model != old.model && widget.model != _c.text.trim()) {
-      _c.text = widget.model;
-    }
-  }
-
-  @override
-  void dispose() {
-    _c.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return TextField(
-      controller: _c,
-      decoration: InputDecoration(
-        labelText: l10n.model,
-        helperText: widget.model.isEmpty ? l10n.modelHelper : null,
-      ),
-      onChanged: (v) {
-        if (v.trim().isNotEmpty) widget.onChanged(v.trim());
-      },
-    );
-  }
-}
-
-/// Model choices; collapsed because the defaults suit most accounts.
+/// Offline speech models; collapsed because the defaults suit most users.
 class _Advanced extends StatelessWidget {
   const _Advanced(this.p, this.save);
   final ProfileData p;
   final Future<void> Function(ProfileCompanion) save;
-
-  Widget _field(
-    String label,
-    String? value,
-    String def,
-    ProfileCompanion Function(Value<String?>) change, {
-    String? helper,
-    required AppLocalizations l10n,
-  }) => TextFormField(
-    initialValue: value ?? '',
-    decoration: InputDecoration(
-      labelText: label,
-      hintText: def,
-      helperText: helper ?? l10n.modelDefaultHelper(def),
-      helperMaxLines: 3,
-    ),
-    // Empty goes back to the default.
-    onChanged: (v) => save(change(Value(v.trim().isEmpty ? null : v.trim()))),
-  );
 
   Widget _picker(
     String label,
@@ -428,28 +376,6 @@ class _Advanced extends StatelessWidget {
       'sherpa-onnx-whisper-small': l10n.whisperSmallHint,
     };
     final fields = [
-      _field(
-        l10n.openaiTtsModelLabel,
-        p.openaiTtsModel,
-        defaultTtsModel,
-        (v) => ProfileCompanion(openaiTtsModel: v),
-        helper: l10n.openaiTtsModelHelper,
-        l10n: l10n,
-      ),
-      _field(
-        l10n.openaiSttModelLabel,
-        p.openaiSttModel,
-        defaultSttModel,
-        (v) => ProfileCompanion(openaiSttModel: v),
-        l10n: l10n,
-      ),
-      _field(
-        l10n.openaiImageModelLabel,
-        p.openaiImageModel,
-        defaultImageModel,
-        (v) => ProfileCompanion(openaiImageModel: v),
-        l10n: l10n,
-      ),
       _picker(
         l10n.examinerVoice,
         ModelKind.tts,

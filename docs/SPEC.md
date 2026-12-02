@@ -318,9 +318,10 @@ These are the checklist for the audio-based pronunciation assessment, and for it
 - Import on another device creates a new profile. If the name is already taken, a suffix is added. The importer validates the manifest, rejects unsafe paths (zip-slip), checks size limits, and migrates the schema if needed.
 
 ### F10 Settings
-- Provider (Claude / OpenAI), API key, model (default Claude `claude-opus-5-5`; the user may pick a cheaper one), speech backend (provider / offline), "Generate photos" (needs an OpenAI key), native language, target level, and exam date.
+- Provider (Claude / OpenAI), API key, speech backend (provider / offline), "Generate photos" (needs an OpenAI key), native language, target level, and exam date.
 - An OpenAI key can be added next to a Claude key, only for speech and photos.
-- **Advanced (per profile)**: OpenAI text-to-speech, speech-to-text and image model ids (empty = default; OpenAI retires gpt-4o-mini-tts on 2027-01-06), the offline examiner voice, and the Whisper size (tiny/base/small).
+- **Models** (per profile), one row per purpose: text (tests, grading, examiner, explanations, handwriting; default Claude `claude-opus-5-5`), OpenAI text-to-speech, speech-to-text and image generation. Each row is a dropdown: recommended models first (tier badge, note, price), then the other models of that purpose from the provider's list-models endpoint, then "Custom…". Without an OpenAI key the row names the offline/bundled alternative. A saved id missing from the account's list gets a warning. Catalog and id classifier: `lib/ai/model_catalog.dart`. "Test connection" reports the usable-model count and offers the recommended set.
+- **Advanced (per profile)**: the offline examiner voice and the Whisper size (tiny/base/small).
 - **Audio devices**: microphone (input) and speaker/headset (output) can be chosen from the devices the platform reports, each with a "System default" option and a short test (record 3 s and play it back; play a sample sentence).
   - The choice is saved **per device, app-wide**, not per profile, because device IDs belong to one machine and must not travel in an exported profile.
   - If a saved device is missing (unplugged), the app falls back to the system default and says so once.
