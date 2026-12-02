@@ -84,7 +84,7 @@ void main() {
     expect(find.text('whisper-1'), findsNothing);
     await tester.tapAt(const Offset(5, 5));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('gpt-4o-mini-transcribe').first);
+    await tester.tap(find.text('gpt-transcribe').first);
     await tester.pumpAndSettle();
     expect(find.text('whisper-1'), findsWidgets);
     expect(find.text('text-embedding-3-small'), findsNothing);

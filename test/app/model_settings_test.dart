@@ -33,8 +33,8 @@ void main() {
   test('null columns read as the defaults', () {
     final p = profile();
     expect(p.ttsModel, 'gpt-4o-mini-tts');
-    expect(p.sttModel, 'gpt-4o-mini-transcribe');
-    expect(p.imageModel, 'gpt-image-1-mini');
+    expect(p.sttModel, 'gpt-transcribe');
+    expect(p.imageModel, 'gpt-image-2.6-flare');
     expect(p.oralVoice, 'vits-piper-pl_PL-gosia-medium-int8');
     expect(p.oralWhisper, 'sherpa-onnx-whisper-base');
     // The defaults exist in the manifest.

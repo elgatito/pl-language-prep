@@ -139,7 +139,7 @@ void main() {
     final row = await db.select(db.profile).getSingle();
     expect(row.name, 'Ola');
     expect(row.openaiSttModel, isNull);
-    expect(row.sttModel, 'gpt-4o-mini-transcribe');
+    expect(row.sttModel, 'gpt-transcribe');
     expect(row.oralVoice, 'vits-piper-pl_PL-gosia-medium-int8');
     await (db.update(db.profile)).write(
       const ProfileCompanion(offlineWhisper: Value('sherpa-onnx-whisper-tiny')),
