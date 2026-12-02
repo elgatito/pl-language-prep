@@ -56,6 +56,7 @@ void main() {
       }
       covered.addAll(p.topics);
     }
-    expect(covered.length, greaterThanOrEqualTo(10));
+    expect(covered.length, greaterThanOrEqualTo(17));
+    expect(parsed.length, greaterThanOrEqualTo(60));
   });
 }
