@@ -1,11 +1,15 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:path/path.dart' as p;
+import 'package:share_plus/share_plus.dart';
 
 import '../l10n/app_localizations.dart';
+import '../storage/export_target.dart';
 import '../storage/providers.dart';
 import '../storage/transfer.dart';
 import 'layout.dart';
@@ -58,17 +62,68 @@ class ProfilesScreen extends ConsumerWidget {
   ) async {
     final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
+    final navigator = Navigator.of(context, rootNavigator: true);
     final store = ref.read(profileStoreProvider);
-    final tmp = File(
-      '${store.root.path}/export-${DateTime.now().microsecondsSinceEpoch}.pltp',
+    final android = Platform.isAndroid;
+    // Desktop: ask for the folder first; file_picker's saveFile only accepts the whole file as bytes.
+    String? dir;
+    if (!android) {
+      dir = (await FilePicker.pickDirectory())?.toFilePath();
+      if (dir == null || !context.mounted) return;
+    }
+    final work = Directory(
+      '${store.root.path}/export-${DateTime.now().microsecondsSinceEpoch}',
+    )..createSync();
+    unawaited(
+      showDialog<void>(
+        context: context,
+        barrierDismissible: false,
+        builder: (_) => PopScope(
+          canPop: false,
+          child: AlertDialog(
+            content: Row(
+              children: [
+                const CircularProgressIndicator(),
+                const SizedBox(width: 24),
+                Expanded(child: Text(l10n.exportingProfile)),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
     try {
+      final tmp = exportTarget(work, name);
       await exportProfile(store, id, tmp);
-      // shortcut: file_picker's saveFile needs the whole zip in memory (large media can run out of
-      // memory, notably on Android); upgrade to a streaming SAF save.
-      final saved = await FilePicker.saveFile(
-        fileName: '$name.pltp',
-        bytes: await tmp.readAsBytes(),
+      if (android) {
+        // Hands the file to the share sheet by path (copied on disk, never loaded into memory).
+        await SharePlus.instance.share(
+          ShareParams(files: [XFile(tmp.path, mimeType: 'application/zip')]),
+        );
+        return;
+      }
+      final saved = await saveExport(
+        tmp,
+        Directory(dir!),
+        name,
+        (target) async =>
+            await showDialog<bool>(
+              context: context,
+              builder: (context) => AlertDialog(
+                content: Text(l10n.overwriteFileBody(p.basename(target.path))),
+                actions: [
+                  TextButton(
+                    onPressed: () => context.pop(false),
+                    child: Text(l10n.cancel),
+                  ),
+                  TextButton(
+                    onPressed: () => context.pop(true),
+                    child: Text(l10n.overwrite),
+                  ),
+                ],
+              ),
+            ) ??
+            false,
       );
       if (saved != null) {
         messenger.showSnackBar(SnackBar(content: Text(l10n.profileExported)));
@@ -76,7 +131,8 @@ class ProfilesScreen extends ConsumerWidget {
     } catch (e) {
       messenger.showSnackBar(SnackBar(content: Text(l10n.exportFailed('$e'))));
     } finally {
-      if (tmp.existsSync()) tmp.deleteSync();
+      navigator.pop();
+      if (work.existsSync()) work.deleteSync(recursive: true);
     }
   }
 

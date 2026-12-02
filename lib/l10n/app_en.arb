@@ -33,6 +33,16 @@
       }
     }
   },
+  "exportingProfile": "Exporting profile…",
+  "overwriteFileBody": "\"{file}\" already exists. Overwrite it?",
+  "@overwriteFileBody": {
+    "placeholders": {
+      "file": {
+        "type": "String"
+      }
+    }
+  },
+  "overwrite": "Overwrite",
   "cancel": "Cancel",
   "delete": "Delete",
   "examDate": "Exam date",

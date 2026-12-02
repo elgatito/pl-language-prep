@@ -309,6 +309,7 @@ These are the checklist for the audio-based pronunciation assessment, and for it
 
 ### F9 Export / import
 - Export a profile to one `.pltp` file (a zip): its database, media (scans, recordings, audio), and a manifest with the format version. API keys are left out.
+- Export never loads the zip into memory: it is built in a temp file, then copied to a folder the user picks (desktop; asks before overwriting) or handed to the system share sheet by path (Android).
 - Import on another device creates a new profile. If the name is already taken, a suffix is added. The importer validates the manifest, rejects unsafe paths (zip-slip), checks size limits, and migrates the schema if needed.
 
 ### F10 Settings
