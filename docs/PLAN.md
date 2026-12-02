@@ -81,7 +81,7 @@ certyfikatpolski.pl blocks automated access. The files still to download, with t
   - OpenAI image generation from the scene spec, with a vision check and one regeneration
   - CC0 pack fallback, picked by tag while avoiding recently used photos
   - the "Generate photos" setting
-- [ ] Build the CC0 photo pack (36 photos done, 16 of 17 topics; the pack is only the fallback behind generated photos): about 100 photos from Wikimedia Commons or Openverse (CC0/PD only) covering the B1/B2 topic list. `tool/describe_photos.dart` writes the tags and scene specs, and a human checks them.
+- [x] Build the CC0 photo pack (60 photos, all 17 topics; topic 6 has 1 photo and topic 12 only barbershops — the pack is only the fallback behind generated photos): about 100 photos from Wikimedia Commons or Openverse (CC0/PD only) covering the B1/B2 topic list. `tool/describe_photos.dart` writes the tags and scene specs, and a human checks them.
 - [x] Session: draw a set → prep timer → warm-up → 3 timed tasks.
 - [x] Turn loop: record → STT (Android live-turn engine as picked in Phase 1) → examiner (Polish-only system prompt with task card and time left) → TTS.
 - [x] Transcript and audio stored. A final Whisper transcript is used for grading. Rubric grading; pronunciation only when the backend can assess audio.
