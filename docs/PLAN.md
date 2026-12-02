@@ -12,9 +12,9 @@ certyfikatpolski.pl blocks automated access. The files still to download, with t
 - [ ] **B2 exam paper** (recent, like the 2021 B1 one). Needed for the B2 task, points, and timing tables, and the current B2 writing score card.
 - [ ] **"Mówienie B2"**, and an **oral score card** for either level. Needed for the split of the 40 oral points.
 - [ ] Optional: 1–2 more B1 papers from other years, to check whether the 2021 task structure is stable or varies between sessions.
-- [ ] Fill `assets/specs/b1.json` from SPEC §1.3–1.5, and `b2.json` once its paper is available.
+- [x] Fill `assets/specs/b1.json` from SPEC §1.3–1.5, and `b2.json` once its paper is available.
 - [ ] Check whether the 2026 amendment's implementing regulation changed the format.
-- [ ] Write the B1/B2 style notes in `assets/prompts/`: text lengths, task types, register, topic inventory. Paraphrase only; do not copy test content.
+- [x] Write the B1/B2 style notes (done as Dart constants in `lib/ai/prompts.dart` and `lib/ai/writing_forms.dart`, so the pure-Dart tools can use them): text lengths, task types, register, topic inventory. Paraphrase only; do not copy test content.
 
 ## Phase 1 — Skeleton + speech spike (≈1.5 weeks) — code done 2026-11-30, device checks pending
 - [x] Flutter 3.50 project (Android, Windows, Linux targets), Riverpod, go_router, l10n with 5 ARB files. EN is the source; PL, UK, BE, RU are machine-drafted and need a human check before release.
@@ -40,67 +40,67 @@ certyfikatpolski.pl blocks automated access. The files still to download, with t
 ## Phase 2 — Engine + reading & grammar (≈2 weeks) → first usable build
 
 > **Status:** Implemented (engine, LLM client, reading and grammar generation, scoring, review with explanations, history). Verify: generation quality against the real APIs.
-- [ ] Spec loader and session state machine with deadlines, breaks, an injected clock, and resume after kill.
-- [ ] LlmClient for Claude and OpenAI: JSON schema output, retry, refusal and error handling.
-- [ ] Generation of the reading and grammar modules in pure Dart: self-check pass, topic "avoid" list, background job.
-- [ ] Test pool screen: bundled and generated tests, plus "Generate more". Exam screen for reading and grammar (multiple choice, matching, gap-fill, true/false, open forms).
-- [ ] Auto-scoring with normalisation. Review screen with on-demand explanations in the native language.
-- [ ] Basic history list.
+- [x] Spec loader and session state machine with deadlines, breaks, an injected clock, and resume after kill.
+- [x] LlmClient for Claude and OpenAI: JSON schema output, retry, refusal and error handling.
+- [x] Generation of the reading and grammar modules in pure Dart: self-check pass, topic "avoid" list, background job.
+- [x] Test pool screen: bundled and generated tests, plus "Generate more". Exam screen for reading and grammar (multiple choice, matching, gap-fill, true/false, open forms).
+- [x] Auto-scoring with normalisation. Review screen with on-demand explanations in the native language.
+- [x] Basic history list.
 - **Tests**: scoring normalisation (diacritics count, case ignored); timer expiry auto-submits; resume after a simulated kill; the topic "avoid" list reaches the prompt.
 
 ## Phase 3 — Listening (≈1.5 weeks)
 
 > **Status:** Implemented (listening scripts, on-device audio rendering, exam player, picture task). Verify on devices: audio rendering and playback; real-API script quality.
-- [ ] Script generation with speaker, pause, and repeat markup.
-- [ ] SpeechClient TTS: offline Piper voices, plus OpenAI TTS as an option. Voice assignment per speaker.
-- [ ] Render audio and cache it: at generation time for generated tests, on first open for bundled tests.
-- [ ] Exam player: read-ahead time, plays set per task (B1 task I once, the others twice), fixed pauses, no seeking.
-- [ ] Picture-matching task (8 illustrations), using the image pipeline. This pulls the photo-pack and image-generation work from Phase 5 forward into this phase.
+- [x] Script generation with speaker, pause, and repeat markup.
+- [x] SpeechClient TTS: offline Piper voices, plus OpenAI TTS as an option. Voice assignment per speaker.
+- [x] Render audio and cache it: at generation time for generated tests, on first open for bundled tests.
+- [x] Exam player: read-ahead time, plays set per task (B1 task I once, the others twice), fixed pauses, no seeking.
+- [x] Picture-matching task (8 illustrations), using the image pipeline. This pulls the photo-pack and image-generation work from Phase 5 forward into this phase.
 - **Tests**: playback schedule built from the spec (a pure function).
 
 ## Phase 4 — Writing (≈2 weeks)
 
 > **Status:** Implemented (sets, capture with a 20 MB PDF / 25 MB request limit, transcription, two-assessor grading, feedback, model answers). Verify: camera on phones; grading and transcription quality with real API calls (grader calibration still to run).
-- [ ] Writing task sets (choose 1 of 3) under the module timer.
-- [ ] Capture: camera (Android) or file/PDF (desktop), several pages, reorder.
-- [ ] Vision transcription → confirm/fix screen with edit log → word count.
-- [ ] Two-assessor grading against the spec's score card (B1: t/f/o, l/s/st, g/o). Feedback screen: sub-scores, error list with highlights in the 6 official categories, an examiner comment in the official style, and "what's missing".
-- [ ] Text-type cards in `assets/prompts/forms/`, paraphrased from "Pisanie B1". The B2-only forms are written by us and checked by a teacher.
+- [x] Writing task sets (choose 1 of 3) under the module timer.
+- [x] Capture: camera (Android) or file/PDF (desktop), several pages, reorder.
+- [x] Vision transcription → confirm/fix screen with edit log → word count.
+- [x] Two-assessor grading against the spec's score card (B1: t/f/o, l/s/st, g/o). Feedback screen: sub-scores, error list with highlights in the 6 official categories, an examiner comment in the official style, and "what's missing".
+- [x] Text-type cards in `assets/prompts/forms/`, paraphrased from "Pisanie B1". The B2-only forms are written by us and checked by a teacher.
 - [ ] **Grader calibration** (`tool/eval_grader.dart`, developer only):
   - Grade the 7 annotated official samples (4 B1, 3 B2) from `reference/`.
   - Pass if, for every sample, the percentage is within 10 points of the official one and pass/fail agrees. The percentage is used because the samples were scored on the older 40-point scheme.
   - Re-run whenever the grading prompts change.
-- [ ] Model answer on demand; save to "My examples".
+- [x] Model answer on demand; save to "My examples".
 - **Tests**: word counter (Polish punctuation, hyphens, numbers); sub-scores clamped and summed (B1 total ≤ 30).
 
 ## Phase 5 — Speaking (≈3 weeks; core feature)
 
 > **Status:** Implemented (oral sets, photo pack with attributions, session, AI examiner turn loop, recording and offline STT, feedback). Verify on devices: recording, playback, Whisper speed. The OpenAI audio pronunciation path is deferred.
-- [ ] Oral set generation: task cards + scene specs.
-- [ ] Photos:
+- [x] Oral set generation: task cards + scene specs.
+- [x] Photos:
   - OpenAI image generation from the scene spec, with a vision check and one regeneration
   - CC0 pack fallback, picked by tag while avoiding recently used photos
   - the "Generate photos" setting
-- [ ] Build the CC0 photo pack: about 100 photos from Wikimedia Commons or Openverse (CC0/PD only) covering the B1/B2 topic list. `tool/describe_photos.dart` writes the tags and scene specs, and a human checks them.
-- [ ] Session: draw a set → prep timer → warm-up → 3 timed tasks.
-- [ ] Turn loop: record → STT (Android live-turn engine as picked in Phase 1) → examiner (Polish-only system prompt with task card and time left) → TTS.
-- [ ] Transcript and audio stored. A final Whisper transcript is used for grading. Rubric grading; pronunciation only when the backend can assess audio.
-- [ ] Model answers and saved examples.
+- [ ] Build the CC0 photo pack (36 photos done, 16 of 17 topics; the pack is only the fallback behind generated photos): about 100 photos from Wikimedia Commons or Openverse (CC0/PD only) covering the B1/B2 topic list. `tool/describe_photos.dart` writes the tags and scene specs, and a human checks them.
+- [x] Session: draw a set → prep timer → warm-up → 3 timed tasks.
+- [x] Turn loop: record → STT (Android live-turn engine as picked in Phase 1) → examiner (Polish-only system prompt with task card and time left) → TTS.
+- [x] Transcript and audio stored. A final Whisper transcript is used for grading. Rubric grading; pronunciation only when the backend can assess audio.
+- [x] Model answers and saved examples.
 - **Tests**: examiner turn assembly (with a stubbed LLM); oral state machine timings. Manual: 10 full oral sessions per level.
 
 ## Phase 6 — Full simulation + progress (≈1.5 weeks)
 
 > **Status:** Implemented (full written exam, oral as its own session, verdicts, dashboard limited to the target level, readiness, history).
-- [ ] Full written exam: all modules in order with breaks. Oral as a separate session.
-- [ ] Overall result using the level's pass rule.
-- [ ] Dashboard: per-section trend charts with the threshold line, weak spots, readiness, and exam-date countdown.
+- [x] Full written exam: all modules in order with breaks. Oral as a separate session.
+- [x] Overall result using the level's pass rule.
+- [x] Dashboard: per-section trend charts with the threshold line, weak spots, readiness, and exam-date countdown.
 - **Tests**: pass rules (B1 50% per module; B2 60% per module); readiness calculation.
 
 ## Phase 7 — Bundled test packs (≈1 week + 1 week review)
 
 > **Status:** Tooling implemented and the app lists approved packs from `assets/packs/<level>/` in Practice as "Included test". No packs exist yet: still to generate with keys (`tool/generate_pack.dart`), review by a human and approve. B2/C1/A2/C2 specs are pending the reference downloads.
-- [ ] `tool/generate_pack.dart`: runs the same pipeline with the developer's key and the `reference/` samples as style input.
-- [ ] `tool/review_pack.dart`:
+- [x] `tool/generate_pack.dart`: runs the same pipeline with the developer's key and the `reference/` samples as style input.
+- [x] `tool/review_pack.dart`:
   - prints each test for human QA (answer keys, level fit, naturalness)
   - checks for long verbatim overlaps with `reference/`
   - writes approved tests only
@@ -113,7 +113,7 @@ certyfikatpolski.pl blocks automated access. The files still to download, with t
 > **Status:** Implemented: About and privacy screen, accessibility pass (tooltips, 1.3x text scale checked), split-per-ABI APKs in the release workflow, site update. Still open: human check of the PL/UK/BE/RU strings, Windows MSIX and Linux packaging, and everything under "Testing status" in the README.
 - [ ] Human check of the PL, UK, BE, and RU UI strings; accessibility pass (font scaling, screen reader labels).
 - [ ] Packaging: Android AAB/APK, Windows MSIX, Linux AppImage or Flatpak. The speech models are downloaded, not bundled, which keeps the APK small.
-- [ ] Privacy note (data goes only to the chosen AI provider).
+- [x] Privacy note (data goes only to the chosen AI provider).
 
 **Total: about 15–16 weeks for one developer.** The first usable build comes after Phase 2 (about 3.5 weeks). Speech is de-risked in Phase 1.
 
