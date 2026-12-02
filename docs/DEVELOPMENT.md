@@ -42,13 +42,15 @@ Release builds from the container are debug-signed unless `android/key.propertie
 
 Tiny real requests to the providers, to check that keys, default models and request formats work. Needs your own keys; nothing is stored, and keys never appear in the output.
 
+`dart run` builds the app's native audio library, so it needs a C compiler. On WSL without one, run it in the Docker shell (`./docker/build.sh shell`), and `export` the keys there; the container is removed on exit.
+
 ```
 ANTHROPIC_API_KEY=... OPENAI_API_KEY=... dart run tool/smoke_api.dart \
   [--provider claude|openai] [--model X] [--only name,name] \
   [--openai-models tts=..,stt=..,image=..,audio=..]
 ```
 
-Checks (a missing key SKIPs what needs it; exit code 1 if any FAIL): `connection` (list models), `json` (tiny schema), `tts` / `stt` (one short Polish sentence, round trip), `pronunciation-probe`, `examiner` (one warm-up turn), `grading` (two 2-sentence texts, both assessors), `vision` (a generated PNG with "Ala ma kota"), `module` (one real B1 grammar module with validation and self-check), `image` (only with `--only image`). `--model` is required with `--provider openai`; the Claude default is `claude-sonnet-5-5`.
+Checks (a missing key SKIPs what needs it; exit code 1 if any FAIL): `connection` (list models), `json` (tiny schema), `tts` / `stt` (one short Polish sentence, round trip), `pronunciation-probe`, `examiner` (one warm-up turn), `grading` (two 2-sentence texts, both assessors), `vision` (a generated PNG with "Ala ma kota"), `module` (one real B1 grammar module with validation and self-check), `image` (only with `--only image`). `--model` is required with `--provider openai`; the Claude default is `claude-opus-5-5` (the app's default).
 
 Cost: a few cents at most (the `module` check is the largest, 2 to 6 LLM calls); `image` is one generated image and optional.
 

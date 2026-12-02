@@ -182,7 +182,7 @@ Future<int> run(
   final provider = a.provider;
   final llmKey = provider == 'claude' ? claudeKey : openAiKey;
   final llmEnv = provider == 'claude' ? 'ANTHROPIC_API_KEY' : 'OPENAI_API_KEY';
-  final model = a.model ?? 'claude-sonnet-5-5';
+  final model = a.model ?? 'claude-opus-5-5';
   final ttsModel = a.openAiModels['tts'] ?? defaultTtsModel;
   final sttModel = a.openAiModels['stt'] ?? defaultSttModel;
   final imageModel = a.openAiModels['image'] ?? defaultImageModel;
