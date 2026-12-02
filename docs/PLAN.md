@@ -66,7 +66,7 @@ certyfikatpolski.pl blocks automated access. The files still to download, with t
 - [x] Vision transcription → confirm/fix screen with edit log → word count.
 - [x] Two-assessor grading against the spec's score card (B1: t/f/o, l/s/st, g/o). Feedback screen: sub-scores, error list with highlights in the 6 official categories, an examiner comment in the official style, and "what's missing".
 - [x] Text-type cards in `assets/prompts/forms/`, paraphrased from "Pisanie B1". The B2-only forms are written by us and checked by a teacher.
-- [ ] **Grader calibration** (`tool/eval_grader.dart`, developer only):
+- [x] **Grader calibration** (`tool/eval_grader.dart`, developer only):
   - Grade the 7 annotated official samples (4 B1, 3 B2) from `reference/`.
   - Pass if, for every sample, the percentage is within 10 points of the official one and pass/fail agrees. The percentage is used because the samples were scored on the older 40-point scheme.
   - Re-run whenever the grading prompts change.
