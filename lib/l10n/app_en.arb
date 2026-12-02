@@ -527,5 +527,14 @@
     }
   },
   "applyRecommended": "Use recommended models",
-  "close": "Close"
+  "close": "Close",
+  "oralExemptTitle": "Exempt from the oral part (documented hearing/speech impairment)",
+  "oralExemptHint": "From 2027-01-01 a candidate with a documented hearing or speech impairment may be exempt from the oral part; the result then comes from the written part alone. Turning this on removes speaking from the full exam, the progress charts and readiness. Oral practice stays available.",
+  "oralExemptNote": "Oral part: exempt",
+  "liveTranscription": "Live transcription",
+  "liveWhisper": "Whisper (offline)",
+  "liveSystem": "Android system",
+  "liveTranscriptionHint": "Android system: the phone's own recognizer transcribes your turn while you speak (Polish; offline when its language pack is installed, else it may use the network). No recording is kept for such turns.",
+  "oralRepeat": "I could not make that out. Please say it again.",
+  "systemRecognition": "Android system recognition"
 }

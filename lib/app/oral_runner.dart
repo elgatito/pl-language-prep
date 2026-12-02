@@ -18,6 +18,7 @@ import '../exam/listening_content.dart' show Segment;
 import '../exam/oral_content.dart';
 import '../exam/oral_session.dart';
 import '../speech/listening_audio.dart';
+import '../speech/live_stt.dart';
 import '../speech/model_download.dart';
 import '../speech/models.dart';
 import '../speech/openai_stt.dart';
@@ -45,6 +46,11 @@ abstract class OralAudio {
   /// Starts a 16 kHz mono WAV recording; false when the microphone is denied.
   Future<bool> record(String path);
   Future<void> stopRecording();
+
+  /// The transcript of the turn just recorded when the system recognizer
+  /// heard it live (no WAV exists then); null otherwise, or when it failed
+  /// (no match, network, busy): the caller then uses the WAV or asks again.
+  Future<String?> liveTranscript();
 
   /// Starts playing a recording (review).
   Future<void> play(String path);
@@ -83,6 +89,10 @@ class OralRunner extends ChangeNotifier {
   OralStatus status = OralStatus.idle;
   Object? error;
   bool micDenied = false;
+
+  /// The last turn produced nothing (live recognizer failed, no WAV): the
+  /// candidate is asked to say it again.
+  bool repeatNeeded = false;
   Future<void>? _loop;
   Completer<void>? _turnEnd;
   String? _recorded; // path relative to media
@@ -131,6 +141,7 @@ class OralRunner extends ChangeNotifier {
     if (status != OralStatus.yourTurn) return;
     final rel = p.join(attemptId, 'oral', 'turn_${session.turns.length}.wav');
     _recordedAt = session.secondsIn;
+    repeatNeeded = false;
     micDenied = !await audio.record(p.join(media.path, rel));
     if (micDenied) return notifyListeners();
     _recorded = rel;
@@ -197,17 +208,24 @@ class OralRunner extends ChangeNotifier {
     _set(OralStatus.yourTurn);
     await _turnEnd!.future;
     if (_disposed || _recorded == null) return;
+    final live = await audio.liveTranscript();
+    final hasWav = File(p.join(media.path, _recorded!)).existsSync();
+    if (live == null && !hasWav) {
+      // Nothing to fall back on: the loop comes back to this turn.
+      repeatNeeded = true;
+      return;
+    }
     session.add(
       OralTurn(
         phase: phase,
         examiner: false,
-        text: '',
+        text: live ?? '',
         seconds: _recordedAt,
-        audio: _recorded,
+        audio: hasWav ? _recorded : null,
       ),
     );
     await save();
-    await _transcribe(session.turns.length - 1);
+    if (live == null) await _transcribe(session.turns.length - 1);
   }
 
   Future<void> _transcribe(int i) async {
@@ -254,9 +272,17 @@ class OralRunner extends ChangeNotifier {
 
 /// Microphone, player and the profile's speech backend.
 class DeviceAudio implements OralAudio {
-  DeviceAudio(this._ref);
+  DeviceAudio(this._ref, {SystemRecognizer? recognizer})
+    : _recognizer = recognizer ?? ChannelRecognizer();
   final Ref _ref;
   final _rec = AudioRecorder();
+  final SystemRecognizer _recognizer;
+  // Live turns (Android system recognizer) record no WAV: the recognizer and
+  // our AudioRecord would compete for the one microphone (Android 10+ silences
+  // one of them; before that the second open fails). So a live turn has a
+  // transcript only, and a recognizer failure means "say it again".
+  LiveTurn? _live;
+  String? _liveText;
   Future<OralSpeechWorker>? _worker;
 
   // One worker per session: the voice and Whisper load once.
@@ -305,6 +331,16 @@ class DeviceAudio implements OralAudio {
   @override
   Future<bool> record(String path) async {
     if (!await _rec.hasPermission()) return false;
+    _liveText = null;
+    final prof = (await _ref.read(activeProfileProvider.future))!;
+    if (await useSystemStt(
+      selected: prof.systemLiveStt,
+      supported: _ref.read(systemSttSupportedProvider),
+      recognizer: _recognizer,
+    )) {
+      _live = LiveTurn.start(_recognizer);
+      return true;
+    }
     await File(path).parent.create(recursive: true);
     await _rec.start(
       await _ref.read(audioRouteProvider).recordConfig(),
@@ -314,7 +350,18 @@ class DeviceAudio implements OralAudio {
   }
 
   @override
-  Future<void> stopRecording() => _rec.stop();
+  Future<void> stopRecording() async {
+    final live = _live;
+    if (live == null) {
+      await _rec.stop();
+      return;
+    }
+    _live = null;
+    _liveText = await live.stop();
+  }
+
+  @override
+  Future<String?> liveTranscript() async => _liveText;
 
   @override
   Future<void> play(String path) => _ref.read(speakerProvider).play(path);

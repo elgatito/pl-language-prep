@@ -170,6 +170,36 @@ class $ProfileTable extends Profile with TableInfo<$ProfileTable, ProfileData> {
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _oralExemptMeta = const VerificationMeta(
+    'oralExempt',
+  );
+  @override
+  late final GeneratedColumn<bool> oralExempt = GeneratedColumn<bool>(
+    'oral_exempt',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("oral_exempt" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _systemLiveSttMeta = const VerificationMeta(
+    'systemLiveStt',
+  );
+  @override
+  late final GeneratedColumn<bool> systemLiveStt = GeneratedColumn<bool>(
+    'system_live_stt',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("system_live_stt" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -187,6 +217,8 @@ class $ProfileTable extends Profile with TableInfo<$ProfileTable, ProfileData> {
     openaiImageModel,
     offlineVoice,
     offlineWhisper,
+    oralExempt,
+    systemLiveStt,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -329,6 +361,21 @@ class $ProfileTable extends Profile with TableInfo<$ProfileTable, ProfileData> {
         ),
       );
     }
+    if (data.containsKey('oral_exempt')) {
+      context.handle(
+        _oralExemptMeta,
+        oralExempt.isAcceptableOrUnknown(data['oral_exempt']!, _oralExemptMeta),
+      );
+    }
+    if (data.containsKey('system_live_stt')) {
+      context.handle(
+        _systemLiveSttMeta,
+        systemLiveStt.isAcceptableOrUnknown(
+          data['system_live_stt']!,
+          _systemLiveSttMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -398,6 +445,14 @@ class $ProfileTable extends Profile with TableInfo<$ProfileTable, ProfileData> {
         DriftSqlType.string,
         data['${effectivePrefix}offline_whisper'],
       ),
+      oralExempt: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}oral_exempt'],
+      )!,
+      systemLiveStt: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}system_live_stt'],
+      )!,
     );
   }
 
@@ -423,6 +478,8 @@ class ProfileData extends DataClass implements Insertable<ProfileData> {
   final String? openaiImageModel;
   final String? offlineVoice;
   final String? offlineWhisper;
+  final bool oralExempt;
+  final bool systemLiveStt;
   const ProfileData({
     required this.id,
     required this.name,
@@ -439,6 +496,8 @@ class ProfileData extends DataClass implements Insertable<ProfileData> {
     this.openaiImageModel,
     this.offlineVoice,
     this.offlineWhisper,
+    required this.oralExempt,
+    required this.systemLiveStt,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -470,6 +529,8 @@ class ProfileData extends DataClass implements Insertable<ProfileData> {
     if (!nullToAbsent || offlineWhisper != null) {
       map['offline_whisper'] = Variable<String>(offlineWhisper);
     }
+    map['oral_exempt'] = Variable<bool>(oralExempt);
+    map['system_live_stt'] = Variable<bool>(systemLiveStt);
     return map;
   }
 
@@ -502,6 +563,8 @@ class ProfileData extends DataClass implements Insertable<ProfileData> {
       offlineWhisper: offlineWhisper == null && nullToAbsent
           ? const Value.absent()
           : Value(offlineWhisper),
+      oralExempt: Value(oralExempt),
+      systemLiveStt: Value(systemLiveStt),
     );
   }
 
@@ -526,6 +589,8 @@ class ProfileData extends DataClass implements Insertable<ProfileData> {
       openaiImageModel: serializer.fromJson<String?>(json['openaiImageModel']),
       offlineVoice: serializer.fromJson<String?>(json['offlineVoice']),
       offlineWhisper: serializer.fromJson<String?>(json['offlineWhisper']),
+      oralExempt: serializer.fromJson<bool>(json['oralExempt']),
+      systemLiveStt: serializer.fromJson<bool>(json['systemLiveStt']),
     );
   }
   @override
@@ -547,6 +612,8 @@ class ProfileData extends DataClass implements Insertable<ProfileData> {
       'openaiImageModel': serializer.toJson<String?>(openaiImageModel),
       'offlineVoice': serializer.toJson<String?>(offlineVoice),
       'offlineWhisper': serializer.toJson<String?>(offlineWhisper),
+      'oralExempt': serializer.toJson<bool>(oralExempt),
+      'systemLiveStt': serializer.toJson<bool>(systemLiveStt),
     };
   }
 
@@ -566,6 +633,8 @@ class ProfileData extends DataClass implements Insertable<ProfileData> {
     Value<String?> openaiImageModel = const Value.absent(),
     Value<String?> offlineVoice = const Value.absent(),
     Value<String?> offlineWhisper = const Value.absent(),
+    bool? oralExempt,
+    bool? systemLiveStt,
   }) => ProfileData(
     id: id ?? this.id,
     name: name ?? this.name,
@@ -590,6 +659,8 @@ class ProfileData extends DataClass implements Insertable<ProfileData> {
     offlineWhisper: offlineWhisper.present
         ? offlineWhisper.value
         : this.offlineWhisper,
+    oralExempt: oralExempt ?? this.oralExempt,
+    systemLiveStt: systemLiveStt ?? this.systemLiveStt,
   );
   ProfileData copyWithCompanion(ProfileCompanion data) {
     return ProfileData(
@@ -626,6 +697,12 @@ class ProfileData extends DataClass implements Insertable<ProfileData> {
       offlineWhisper: data.offlineWhisper.present
           ? data.offlineWhisper.value
           : this.offlineWhisper,
+      oralExempt: data.oralExempt.present
+          ? data.oralExempt.value
+          : this.oralExempt,
+      systemLiveStt: data.systemLiveStt.present
+          ? data.systemLiveStt.value
+          : this.systemLiveStt,
     );
   }
 
@@ -646,7 +723,9 @@ class ProfileData extends DataClass implements Insertable<ProfileData> {
           ..write('openaiSttModel: $openaiSttModel, ')
           ..write('openaiImageModel: $openaiImageModel, ')
           ..write('offlineVoice: $offlineVoice, ')
-          ..write('offlineWhisper: $offlineWhisper')
+          ..write('offlineWhisper: $offlineWhisper, ')
+          ..write('oralExempt: $oralExempt, ')
+          ..write('systemLiveStt: $systemLiveStt')
           ..write(')'))
         .toString();
   }
@@ -668,6 +747,8 @@ class ProfileData extends DataClass implements Insertable<ProfileData> {
     openaiImageModel,
     offlineVoice,
     offlineWhisper,
+    oralExempt,
+    systemLiveStt,
   );
   @override
   bool operator ==(Object other) =>
@@ -687,7 +768,9 @@ class ProfileData extends DataClass implements Insertable<ProfileData> {
           other.openaiSttModel == this.openaiSttModel &&
           other.openaiImageModel == this.openaiImageModel &&
           other.offlineVoice == this.offlineVoice &&
-          other.offlineWhisper == this.offlineWhisper);
+          other.offlineWhisper == this.offlineWhisper &&
+          other.oralExempt == this.oralExempt &&
+          other.systemLiveStt == this.systemLiveStt);
 }
 
 class ProfileCompanion extends UpdateCompanion<ProfileData> {
@@ -706,6 +789,8 @@ class ProfileCompanion extends UpdateCompanion<ProfileData> {
   final Value<String?> openaiImageModel;
   final Value<String?> offlineVoice;
   final Value<String?> offlineWhisper;
+  final Value<bool> oralExempt;
+  final Value<bool> systemLiveStt;
   final Value<int> rowid;
   const ProfileCompanion({
     this.id = const Value.absent(),
@@ -723,6 +808,8 @@ class ProfileCompanion extends UpdateCompanion<ProfileData> {
     this.openaiImageModel = const Value.absent(),
     this.offlineVoice = const Value.absent(),
     this.offlineWhisper = const Value.absent(),
+    this.oralExempt = const Value.absent(),
+    this.systemLiveStt = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   ProfileCompanion.insert({
@@ -741,6 +828,8 @@ class ProfileCompanion extends UpdateCompanion<ProfileData> {
     this.openaiImageModel = const Value.absent(),
     this.offlineVoice = const Value.absent(),
     this.offlineWhisper = const Value.absent(),
+    this.oralExempt = const Value.absent(),
+    this.systemLiveStt = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        name = Value(name),
@@ -767,6 +856,8 @@ class ProfileCompanion extends UpdateCompanion<ProfileData> {
     Expression<String>? openaiImageModel,
     Expression<String>? offlineVoice,
     Expression<String>? offlineWhisper,
+    Expression<bool>? oralExempt,
+    Expression<bool>? systemLiveStt,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -785,6 +876,8 @@ class ProfileCompanion extends UpdateCompanion<ProfileData> {
       if (openaiImageModel != null) 'openai_image_model': openaiImageModel,
       if (offlineVoice != null) 'offline_voice': offlineVoice,
       if (offlineWhisper != null) 'offline_whisper': offlineWhisper,
+      if (oralExempt != null) 'oral_exempt': oralExempt,
+      if (systemLiveStt != null) 'system_live_stt': systemLiveStt,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -805,6 +898,8 @@ class ProfileCompanion extends UpdateCompanion<ProfileData> {
     Value<String?>? openaiImageModel,
     Value<String?>? offlineVoice,
     Value<String?>? offlineWhisper,
+    Value<bool>? oralExempt,
+    Value<bool>? systemLiveStt,
     Value<int>? rowid,
   }) {
     return ProfileCompanion(
@@ -823,6 +918,8 @@ class ProfileCompanion extends UpdateCompanion<ProfileData> {
       openaiImageModel: openaiImageModel ?? this.openaiImageModel,
       offlineVoice: offlineVoice ?? this.offlineVoice,
       offlineWhisper: offlineWhisper ?? this.offlineWhisper,
+      oralExempt: oralExempt ?? this.oralExempt,
+      systemLiveStt: systemLiveStt ?? this.systemLiveStt,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -875,6 +972,12 @@ class ProfileCompanion extends UpdateCompanion<ProfileData> {
     if (offlineWhisper.present) {
       map['offline_whisper'] = Variable<String>(offlineWhisper.value);
     }
+    if (oralExempt.present) {
+      map['oral_exempt'] = Variable<bool>(oralExempt.value);
+    }
+    if (systemLiveStt.present) {
+      map['system_live_stt'] = Variable<bool>(systemLiveStt.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -899,6 +1002,8 @@ class ProfileCompanion extends UpdateCompanion<ProfileData> {
           ..write('openaiImageModel: $openaiImageModel, ')
           ..write('offlineVoice: $offlineVoice, ')
           ..write('offlineWhisper: $offlineWhisper, ')
+          ..write('oralExempt: $oralExempt, ')
+          ..write('systemLiveStt: $systemLiveStt, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -2480,6 +2585,8 @@ typedef $$ProfileTableCreateCompanionBuilder = ProfileCompanion Function({
   Value<String?> openaiImageModel,
   Value<String?> offlineVoice,
   Value<String?> offlineWhisper,
+  Value<bool> oralExempt,
+  Value<bool> systemLiveStt,
   Value<int> rowid,
 });
 typedef $$ProfileTableUpdateCompanionBuilder = ProfileCompanion Function({
@@ -2498,6 +2605,8 @@ typedef $$ProfileTableUpdateCompanionBuilder = ProfileCompanion Function({
   Value<String?> openaiImageModel,
   Value<String?> offlineVoice,
   Value<String?> offlineWhisper,
+  Value<bool> oralExempt,
+  Value<bool> systemLiveStt,
   Value<int> rowid,
 });
 
@@ -2582,6 +2691,16 @@ class $$ProfileTableFilterComposer
 
   ColumnFilters<String> get offlineWhisper => $composableBuilder(
     column: $table.offlineWhisper,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get oralExempt => $composableBuilder(
+    column: $table.oralExempt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get systemLiveStt => $composableBuilder(
+    column: $table.systemLiveStt,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -2669,6 +2788,16 @@ class $$ProfileTableOrderingComposer
     column: $table.offlineWhisper,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<bool> get oralExempt => $composableBuilder(
+    column: $table.oralExempt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get systemLiveStt => $composableBuilder(
+    column: $table.systemLiveStt,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$ProfileTableAnnotationComposer
@@ -2742,6 +2871,16 @@ class $$ProfileTableAnnotationComposer
     column: $table.offlineWhisper,
     builder: (column) => column,
   );
+
+  GeneratedColumn<bool> get oralExempt => $composableBuilder(
+    column: $table.oralExempt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get systemLiveStt => $composableBuilder(
+    column: $table.systemLiveStt,
+    builder: (column) => column,
+  );
 }
 
 class $$ProfileTableTableManager
@@ -2790,6 +2929,8 @@ class $$ProfileTableTableManager
                 Value<String?> openaiImageModel = const Value.absent(),
                 Value<String?> offlineVoice = const Value.absent(),
                 Value<String?> offlineWhisper = const Value.absent(),
+                Value<bool> oralExempt = const Value.absent(),
+                Value<bool> systemLiveStt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ProfileCompanion(
                 id: id,
@@ -2807,6 +2948,8 @@ class $$ProfileTableTableManager
                 openaiImageModel: openaiImageModel,
                 offlineVoice: offlineVoice,
                 offlineWhisper: offlineWhisper,
+                oralExempt: oralExempt,
+                systemLiveStt: systemLiveStt,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -2826,6 +2969,8 @@ class $$ProfileTableTableManager
                 Value<String?> openaiImageModel = const Value.absent(),
                 Value<String?> offlineVoice = const Value.absent(),
                 Value<String?> offlineWhisper = const Value.absent(),
+                Value<bool> oralExempt = const Value.absent(),
+                Value<bool> systemLiveStt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ProfileCompanion.insert(
                 id: id,
@@ -2843,6 +2988,8 @@ class $$ProfileTableTableManager
                 openaiImageModel: openaiImageModel,
                 offlineVoice: offlineVoice,
                 offlineWhisper: offlineWhisper,
+                oralExempt: oralExempt,
+                systemLiveStt: systemLiveStt,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

@@ -8,6 +8,13 @@ import 'spec.dart';
 
 const sections = ['listening', 'reading', 'grammar', 'writing', 'speaking'];
 
+/// The sections that count for a candidate; one exempt from the oral part
+/// has no speaking trend, weak spot or readiness.
+List<String> sectionsFor({required bool oralExempt}) => [
+  for (final s in sections)
+    if (!(oralExempt && s == 'speaking')) s,
+];
+
 class SectionScore {
   SectionScore(this.section, this.at, this.score, this.max);
   final String section;

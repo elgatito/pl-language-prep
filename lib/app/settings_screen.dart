@@ -15,6 +15,7 @@ import 'layout.dart';
 import 'levels.dart';
 import 'model_settings.dart';
 import 'models_section.dart';
+import '../speech/live_stt.dart';
 import '../speech/models.dart';
 
 class SettingsScreen extends ConsumerWidget {
@@ -110,6 +111,14 @@ class SettingsScreen extends ConsumerWidget {
                         ),
                       ),
               ),
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(l10n.oralExemptTitle),
+                subtitle: Text(l10n.oralExemptHint),
+                value: p.oralExempt,
+                onChanged: (v) =>
+                    _save(ref, ProfileCompanion(oralExempt: Value(v))),
+              ),
             ],
           ),
           SectionCard(
@@ -181,6 +190,27 @@ class SettingsScreen extends ConsumerWidget {
                 onSelectionChanged: (s) =>
                     _save(ref, ProfileCompanion(speechBackend: Value(s.first))),
               ),
+              if (ref.watch(systemSttSupportedProvider)) ...[
+                Text(
+                  l10n.liveTranscription,
+                  style: Theme.of(context).textTheme.labelLarge,
+                ),
+                SegmentedButton<bool>(
+                  segments: [
+                    ButtonSegment(value: false, label: Text(l10n.liveWhisper)),
+                    ButtonSegment(value: true, label: Text(l10n.liveSystem)),
+                  ],
+                  selected: {p.systemLiveStt},
+                  onSelectionChanged: (s) => _save(
+                    ref,
+                    ProfileCompanion(systemLiveStt: Value(s.first)),
+                  ),
+                ),
+                Text(
+                  l10n.liveTranscriptionHint,
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+              ],
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
                 title: Text(l10n.generatePhotos),

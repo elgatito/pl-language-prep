@@ -374,7 +374,11 @@ class _TestCard extends ConsumerWidget {
       jsonDecode(test.contentJson) as Json,
     );
     final modules = presentModules(spec, content);
-    final hasOral = oralOf(test.contentJson) != null;
+    // Exempt candidates take the full written exam; oral practice stays on
+    // the test card.
+    final hasOral =
+        oralOf(test.contentJson) != null &&
+        !(ref.read(activeProfileProvider).value?.oralExempt ?? false);
     // Without its recordings the listening module cannot run, so neither can
     // the full exam; reading and grammar practice still can.
     final l = listeningOf(test.contentJson);

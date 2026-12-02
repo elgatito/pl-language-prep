@@ -339,5 +339,14 @@
     }
   },
   "applyRecommended": "Użyj zalecanych modeli",
-  "close": "Zamknij"
+  "close": "Zamknij",
+  "oralExemptTitle": "Zwolnienie z części ustnej (udokumentowana wada słuchu lub mowy)",
+  "oralExemptHint": "Od 1 stycznia 2027 osoba z udokumentowaną wadą słuchu lub mowy może być zwolniona z części ustnej; wynik wynika wtedy tylko z części pisemnej. Po włączeniu mówienie znika z pełnego egzaminu, wykresów postępów i gotowości. Ćwiczenie części ustnej nadal jest dostępne.",
+  "oralExemptNote": "Część ustna: zwolnienie",
+  "liveTranscription": "Transkrypcja na żywo",
+  "liveWhisper": "Whisper (offline)",
+  "liveSystem": "System Android",
+  "liveTranscriptionHint": "System Android: własny rozpoznawacz telefonu zapisuje Twoją wypowiedź w trakcie mówienia (polski; offline, gdy zainstalowano pakiet językowy, inaczej może użyć sieci). Dla takich wypowiedzi nie zapisuje się nagrania.",
+  "oralRepeat": "Nie zrozumiałem. Proszę powtórzyć.",
+  "systemRecognition": "Rozpoznawanie systemu Android"
 }

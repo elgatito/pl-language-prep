@@ -5,7 +5,7 @@ import 'dart:io';
 
 part 'database.g.dart';
 
-const profileSchemaVersion = 4;
+const profileSchemaVersion = 5;
 
 class Profile extends Table {
   TextColumn get id => text()();
@@ -25,6 +25,12 @@ class Profile extends Table {
   TextColumn get openaiImageModel => text().nullable()();
   TextColumn get offlineVoice => text().nullable()(); // speech model id
   TextColumn get offlineWhisper => text().nullable()(); // speech model id
+  // Documented hearing/speech impairment: the oral part is waived (Dz.U. 2026
+  // poz. 676 art. 11h ust. 7, from 2027-01-01).
+  BoolColumn get oralExempt => boolean().withDefault(const Constant(false))();
+  // Android only: live oral turns go to the system recognizer, not Whisper.
+  BoolColumn get systemLiveStt =>
+      boolean().withDefault(const Constant(false))();
 
   @override
   Set<Column> get primaryKey => {id};
@@ -105,6 +111,10 @@ class ProfileDatabase extends _$ProfileDatabase {
         ]) {
           await m.addColumn(profile, c);
         }
+      }
+      if (from < 5) {
+        await m.addColumn(profile, profile.oralExempt);
+        await m.addColumn(profile, profile.systemLiveStt);
       }
     },
   );

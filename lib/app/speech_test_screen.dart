@@ -9,6 +9,7 @@ import 'package:record/record.dart';
 
 import '../audio/audio.dart';
 import '../l10n/app_localizations.dart';
+import '../speech/live_stt.dart';
 import '../speech/model_download.dart';
 import '../speech/models.dart';
 import '../speech/offline_speech.dart';
@@ -30,7 +31,10 @@ class _SpeechTestScreenState extends ConsumerState<SpeechTestScreen> {
   Directory? _tmp;
   String? _voice, _whisper;
   bool _recording = false, _busy = false;
-  int? _synthMs, _sttMs;
+  int? _synthMs, _sttMs, _systemMs;
+  LiveTurn? _system; // listening while non-null
+  String? _systemText;
+  final _recognizer = ChannelRecognizer();
   String? _transcript;
   String? _image;
 
@@ -51,6 +55,7 @@ class _SpeechTestScreenState extends ConsumerState<SpeechTestScreen> {
 
   @override
   void dispose() {
+    _system?.cancel();
     _recorder.dispose();
     _text.dispose();
     super.dispose();
@@ -120,6 +125,30 @@ class _SpeechTestScreenState extends ConsumerState<SpeechTestScreen> {
       if (mounted) _toast('$e');
     }
     if (mounted) setState(() => _busy = false);
+  }
+
+  // Android's own recognizer; the time runs from "stop" to the transcript,
+  // like the Whisper row, so the two engines compare directly.
+  Future<void> _toggleSystem() async {
+    final l10n = AppLocalizations.of(context);
+    final turn = _system;
+    if (turn == null) {
+      if (!await _recorder.hasPermission()) return _toast(l10n.micDenied);
+      setState(() => _system = LiveTurn.start(_recognizer));
+      return;
+    }
+    setState(() {
+      _system = null;
+      _busy = true;
+    });
+    final sw = Stopwatch()..start();
+    final text = await turn.stop();
+    if (!mounted) return;
+    setState(() {
+      _systemText = text ?? l10n.oralRepeat;
+      _systemMs = sw.elapsedMilliseconds;
+      _busy = false;
+    });
   }
 
   Future<void> _pickImage() async {
@@ -244,7 +273,9 @@ class _SpeechTestScreenState extends ConsumerState<SpeechTestScreen> {
                 children: [
                   FilledButton.icon(
                     icon: Icon(_recording ? Icons.stop : Icons.mic_none),
-                    onPressed: (_busy || _whisper == null) && !_recording
+                    onPressed:
+                        (_busy || _whisper == null || _system != null) &&
+                            !_recording
                         ? null
                         : _toggleRecord,
                     label: Text(_recording ? l10n.stopRecording : l10n.record),
@@ -270,6 +301,43 @@ class _SpeechTestScreenState extends ConsumerState<SpeechTestScreen> {
                 ),
             ],
           ),
+          if (ref.watch(systemSttSupportedProvider))
+            SectionCard(
+              title: l10n.systemRecognition,
+              children: [
+                Row(
+                  children: [
+                    FilledButton.icon(
+                      icon: Icon(_system != null ? Icons.stop : Icons.mic_none),
+                      onPressed: _busy || _recording ? null : _toggleSystem,
+                      label: Text(
+                        _system != null ? l10n.stopRecording : l10n.record,
+                      ),
+                    ),
+                    const SizedBox(width: 16),
+                    if (_systemMs != null)
+                      Flexible(
+                        child: Text(
+                          l10n.recognitionTime(_systemMs!),
+                          style: muted,
+                        ),
+                      ),
+                  ],
+                ),
+                if (_systemText != null)
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: Theme.of(context)
+                          .colorScheme
+                          .surfaceContainerHighest,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: SelectableText(_systemText!),
+                  ),
+              ],
+            ),
           SectionCard(
             title: l10n.sectionImage,
             children: [

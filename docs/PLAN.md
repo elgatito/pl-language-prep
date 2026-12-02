@@ -27,7 +27,7 @@ certyfikatpolski.pl blocks automated access. The files still to download, with t
   - Polish Piper TTS (gosia, darkman; int8): are both voices understandable at B1/B2 listening speed?
   - Whisper tiny/base/small: word error rate on 5 recorded learner answers, and latency for a 30 s utterance.
   - Pass criteria: examiner turn starts ≤4 s on Android; the transcript is usable for grading.
-  - If the Android latency fails: use the platform `SpeechRecognizer` for live turns.
+  - If the Android latency fails: use the platform `SpeechRecognizer` for live turns. Built as a per-profile option (Settings > Speech > Live transcription, Android only; `lib/speech/live_stt.dart` + `MainActivity.kt`) so one device session can compare both engines in the speech test screen.
   - Desktop baseline (16-core WSL2, warm, int8, 2 threads):
     - TTS: ~2.3× faster than real time.
     - Whisper tiny: ~10× faster than real time, poor accuracy.

@@ -88,4 +88,20 @@ void main() {
     expect(thresholdOf(b2, 'speaking'), 0.6);
     expect(thresholdOf(load('B1'), 'listening'), 0.5);
   });
+
+  test('an oral-exempt candidate has no speaking section or readiness', () {
+    expect(sectionsFor(oralExempt: false), sections);
+    final exempt = sectionsFor(oralExempt: true);
+    expect(exempt, ['listening', 'reading', 'grammar', 'writing']);
+    // A failing speaking history does not drag the overall status down.
+    final status = {
+      for (final s in exempt) s: Readiness.ready,
+      'speaking': Readiness.notReady,
+    };
+    expect(
+      overallReadiness([for (final s in exempt) status[s]!]),
+      Readiness.ready,
+    );
+    expect(overallReadiness(status.values), Readiness.notReady);
+  });
 }

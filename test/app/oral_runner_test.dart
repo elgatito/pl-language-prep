@@ -79,6 +79,45 @@ void main() {
     expect(asked.first, (OralPhase.warmup, 0, 60));
   });
 
+  test('live system transcript is the turn text; Whisper is not used', () async {
+    audio.live = ['to jest na żywo'];
+    audio.failTranscribe = true; // would throw if Whisper ran
+    await runner.draw(1);
+    await runner.endPrep();
+    await speak();
+    await until(() => session.turns.length >= 3);
+    expect(session.turns[1].text, 'to jest na żywo');
+    expect(session.turns[1].audio, isNull);
+    expect(runner.status, isNot(OralStatus.error));
+  });
+
+  test('live failure with a WAV falls back to Whisper', () async {
+    audio
+      ..live = [null]
+      ..alsoRecord = true;
+    await runner.draw(1);
+    await runner.endPrep();
+    await speak();
+    await until(() => session.turns.length >= 3);
+    expect(session.turns[1].text, 'odpowiedź 0');
+    expect(session.turns[1].audio, isNotNull);
+  });
+
+  test('live failure without a WAV asks to repeat, then takes the retry', () async {
+    audio.live = [null, 'drugi raz'];
+    await runner.draw(1);
+    await runner.endPrep();
+    await speak();
+    await until(() => runner.repeatNeeded);
+    expect(session.turns.where((t) => !t.examiner), isEmpty);
+    expect(runner.status, OralStatus.yourTurn);
+    await runner.startSpeaking();
+    expect(runner.repeatNeeded, isFalse);
+    await runner.stopSpeaking();
+    await until(() => session.turns.length >= 3);
+    expect(session.turns[1].text, 'drugi raz');
+  });
+
   test('the examiner closes at the deadline and the next phase starts', () async {
     await runner.draw(0);
     await runner.endPrep();

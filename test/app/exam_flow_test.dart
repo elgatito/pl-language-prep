@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -22,6 +23,7 @@ import 'package:pl_test_prep/storage/database.dart';
 import 'package:pl_test_prep/storage/profile_store.dart';
 import 'package:pl_test_prep/storage/providers.dart';
 
+import '../ai/oral_test.dart' show validOral;
 import '../exam/fixture.dart';
 
 /// Records what the exam would play instead of using the audio plugin.
@@ -62,11 +64,18 @@ void main() {
     WidgetTester tester, {
     ListeningContent? listening,
     bool audioFiles = true,
+    Json? oral,
+    bool exempt = false,
   }) => tester.runAsync(() async {
     profileId = await store.create(name: 'Anna', nativeLang: 'en');
     await store.setActive(profileId);
     db = await store.open(profileId);
-    await insertFixtureTest(db, listening: listening);
+    await insertFixtureTest(db, listening: listening, oral: oral);
+    if (exempt) {
+      await (db.update(db.profile)).write(
+        const ProfileCompanion(oralExempt: Value(true)),
+      );
+    }
     if (listening != null && audioFiles) {
       await writeFixtureAudio(
         Directory(p.join(store.profileDir(profileId).path, 'media')),
@@ -381,6 +390,32 @@ void main() {
     expect(find.text('Speech test'), findsOneWidget);
     await close(tester);
   });
+
+  Json oralWithPhotos() {
+    final j = validOral();
+    for (final (i, s) in (j['sets'] as List).indexed) {
+      s['photo']['imagePath'] = 'asset:assets/photos/p0${i + 1}.jpg';
+    }
+    return j;
+  }
+
+  for (final exempt in [false, true]) {
+    testWidgets('full exam with oral is offered unless exempt (exempt=$exempt)', (
+      tester,
+    ) async {
+      await prepare(tester, oral: oralWithPhotos(), exempt: exempt);
+      await show(tester, const PracticeScreen());
+      expect(find.text('Oral exam'), findsOneWidget); // oral practice stays
+      await tester.tap(find.text('Start test'));
+      await settle(tester);
+      expect(find.text('Full written exam'), findsOneWidget);
+      expect(
+        find.text('Full exam (written + oral)'),
+        exempt ? findsNothing : findsOneWidget,
+      );
+      await close(tester);
+    });
+  }
 
   testWidgets('an included test is offered once and copied into the profile', (
     tester,

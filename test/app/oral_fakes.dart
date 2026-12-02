@@ -8,6 +8,14 @@ class FakeOralAudio implements OralAudio {
   int recorded = 0;
   bool failTranscribe = false;
 
+  /// Live mode: the system recognizer's text per turn (null = it failed) and
+  /// no WAV is written; null list = Whisper-only mode.
+  List<String?>? live;
+  int liveTurns = 0;
+
+  /// Live mode that also leaves a WAV (a platform with concurrent capture).
+  bool alsoRecord = false;
+
   @override
   Future<void> close() async {}
 
@@ -16,6 +24,7 @@ class FakeOralAudio implements OralAudio {
 
   @override
   Future<bool> record(String path) async {
+    if (live != null && !alsoRecord) return true;
     await File(path).parent.create(recursive: true);
     await File(path).writeAsBytes([recorded++]);
     return true;
@@ -23,6 +32,10 @@ class FakeOralAudio implements OralAudio {
 
   @override
   Future<void> stopRecording() async {}
+
+  @override
+  Future<String?> liveTranscript() async =>
+      live == null ? null : live![liveTurns++ % live!.length];
 
   @override
   Future<void> play(String path) async {}

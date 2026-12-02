@@ -119,4 +119,51 @@ void main() {
     final r = combineExam(withThresholds(0.5, 0.7), w, oral(24));
     expect(r.verdicts.where((v) => !v.passed).map((v) => v.id), ['speaking']);
   });
+
+  group('oral exempt (from 2027-01-01)', () {
+    test('each_module: written parts alone decide, nothing pending', () {
+      final w = written([...ok, ('writing', 15.0)]);
+      for (final oralPart in [null, oral(0), oral(0, graded: false)]) {
+        final r = combineExam(b1, w, oralPart, oralExempt: true);
+        expect(r.outcome, Outcome.positive);
+        expect(r.verdicts.map((v) => v.id), [
+          'listening',
+          'reading',
+          'grammar',
+          'writing',
+        ]);
+        expect(r.pending, isEmpty);
+        expect(r.oralExempt, isTrue);
+      }
+      // Not exempt: the same inputs wait for the oral part.
+      expect(combineExam(b1, w, null).outcome, Outcome.pending);
+    });
+
+    test('each_module: a failed written part still fails', () {
+      final w = written([...ok, ('writing', 14.0)]);
+      expect(
+        combineExam(b1, w, null, oralExempt: true).outcome,
+        Outcome.negative,
+      );
+    });
+
+    test('aggregate: only the written group is judged', () {
+      final w = written([
+        ('listening', 5.0),
+        ('reading', 25.0),
+        ('writing', 20.0),
+      ]);
+      final r = combineExam(a2, w, null, oralExempt: true);
+      expect(r.verdicts.map((v) => v.id), ['written']);
+      expect(r.outcome, Outcome.positive);
+      expect(r.pending, isEmpty);
+    });
+
+    test('an ungraded writing task still keeps the exam pending', () {
+      final w = written([...ok], writing: 'pending');
+      final r = combineExam(b1, w, null, oralExempt: true);
+      expect(r.outcome, Outcome.pending);
+      expect(r.pending.map((p) => p.id), ['writing']);
+    });
+  });
 }

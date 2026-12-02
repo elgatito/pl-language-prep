@@ -40,17 +40,23 @@ class ResultsScreen extends ConsumerWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final threshold = b.spec.written.threshold;
-    // A full exam is judged together with its oral attempt (day 2).
-    final oralAttempt = b.attempt.mode == 'full_exam'
+    final exempt = ref.watch(activeProfileProvider).value?.oralExempt ?? false;
+    // A full exam is judged together with its oral attempt (day 2); for a
+    // candidate exempt from the oral part the full written exam is the exam.
+    final isExam =
+        b.attempt.mode == 'full_exam' ||
+        (exempt && b.attempt.mode == 'full_written');
+    final oralAttempt = isExam && !exempt
         ? ref.watch(linkedOralProvider(attemptId))
         : null;
-    final exam = b.attempt.mode == 'full_exam'
+    final exam = isExam
         ? combineExam(
             b.spec,
             result,
             oralAttempt?.resultJson == null
                 ? null
                 : jsonDecode(oralAttempt!.resultJson!) as Json,
+            oralExempt: exempt,
           )
         : null;
     final oralPending = exam?.pending.where((p) => p.id == 'speaking');
@@ -61,7 +67,7 @@ class ResultsScreen extends ConsumerWidget {
             !(m.id == 'writing' && result['writing'] != null))
           m.id,
       // The full exam shows its oral part above.
-      if (b.attempt.mode != 'full_exam') 'speaking',
+      if (!isExam && !exempt) 'speaking',
     ];
     return Scaffold(
       appBar: AppBar(
@@ -234,6 +240,15 @@ class _Banner extends StatelessWidget {
                 letterSpacing: 1,
               ),
             ),
+            if (exam.oralExempt) ...[
+              const SizedBox(height: 8),
+              Text(
+                l10n.oralExemptNote,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: scheme.onSurfaceVariant,
+                ),
+              ),
+            ],
             if (exam.pending.isNotEmpty) ...[
               const SizedBox(height: 8),
               Text(

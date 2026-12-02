@@ -94,7 +94,7 @@ void main() {
     expect(Directory('${root.path}/import-staging').listSync(), isEmpty);
   });
 
-  test('imports a schema v1 profile and migrates it to v4', () async {
+  test('imports a schema v1 profile and migrates it to v5', () async {
     final v1 = File('${root.path}/v1.db');
     sqlite.sqlite3.open(v1.path)
       ..execute('''
@@ -121,10 +121,12 @@ void main() {
     expect(await db.select(db.attempt).get(), isEmpty);
     expect(await db.select(db.savedExample).get(), isEmpty);
     final version = await db.customSelect('PRAGMA user_version').getSingle();
-    expect(version.data.values.first, 4);
+    expect(version.data.values.first, 5);
     final row = await db.select(db.profile).getSingle();
     expect(row.openaiTtsModel, isNull);
     expect(row.offlineWhisper, isNull);
+    expect(row.oralExempt, isFalse);
+    expect(row.systemLiveStt, isFalse);
     expect(row.ttsModel, 'gpt-4o-mini-tts');
   });
 

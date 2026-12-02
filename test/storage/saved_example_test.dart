@@ -15,6 +15,7 @@ const _modelColumns = [
   'offline_voice',
   'offline_whisper',
 ];
+const _v5Columns = ['oral_exempt', 'system_live_stt'];
 
 SavedExampleCompanion example(String id, String taskRef) =>
     SavedExampleCompanion.insert(
@@ -91,7 +92,7 @@ void main() {
       // Turn it back into a v2 file.
       final raw = sqlite.sqlite3.open(file.path)
         ..execute('DROP TABLE saved_example');
-      for (final c in _modelColumns) {
+      for (final c in [..._modelColumns, ..._v5Columns]) {
         raw.execute('ALTER TABLE profile DROP COLUMN $c');
       }
       raw
@@ -103,7 +104,7 @@ void main() {
       expect((await db.select(db.test).get()).single.id, 't1');
       expect(await db.select(db.savedExample).get(), isEmpty);
       final v = await db.customSelect('PRAGMA user_version').getSingle();
-      expect(v.data.values.first, 4);
+      expect(v.data.values.first, 5);
     },
   );
 
@@ -127,7 +128,7 @@ void main() {
         );
     await db.close();
     final raw = sqlite.sqlite3.open(file.path);
-    for (final c in _modelColumns) {
+    for (final c in [..._modelColumns, ..._v5Columns]) {
       raw.execute('ALTER TABLE profile DROP COLUMN $c');
     }
     raw
@@ -140,6 +141,8 @@ void main() {
     expect(row.name, 'Ola');
     expect(row.openaiSttModel, isNull);
     expect(row.sttModel, 'gpt-transcribe');
+    expect(row.oralExempt, isFalse);
+    expect(row.systemLiveStt, isFalse);
     expect(row.oralVoice, 'vits-piper-pl_PL-gosia-medium-int8');
     await (db.update(db.profile)).write(
       const ProfileCompanion(offlineWhisper: Value('sherpa-onnx-whisper-tiny')),
@@ -148,5 +151,46 @@ void main() {
       (await db.select(db.profile).getSingle()).oralWhisper,
       'sherpa-onnx-whisper-tiny',
     );
+  });
+
+  test('a v4 profile database gains the oral/live flags, off', () async {
+    final dir = Directory.systemTemp.createTempSync('v4');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    final file = File('${dir.path}/profile.db');
+    var db = ProfileDatabase(file);
+    await db.into(db.profile).insert(
+          ProfileCompanion.insert(
+            id: 'p',
+            name: 'Ola',
+            nativeLang: 'pl',
+            targetLevel: 'B1',
+            provider: 'claude',
+            model: 'm',
+            speechBackend: 'offline',
+            generatePhotos: false,
+            createdAt: DateTime(2026),
+          ),
+        );
+    await db.close();
+    sqlite.sqlite3.open(file.path)
+      ..execute('ALTER TABLE profile DROP COLUMN oral_exempt')
+      ..execute('ALTER TABLE profile DROP COLUMN system_live_stt')
+      ..execute('PRAGMA user_version = 4')
+      ..close();
+
+    db = ProfileDatabase(file);
+    addTearDown(db.close);
+    var row = await db.select(db.profile).getSingle();
+    expect(row.name, 'Ola');
+    expect(row.oralExempt, isFalse);
+    expect(row.systemLiveStt, isFalse);
+    await db.update(db.profile).write(
+      const ProfileCompanion(
+        oralExempt: Value(true),
+        systemLiveStt: Value(true),
+      ),
+    );
+    row = await db.select(db.profile).getSingle();
+    expect(row.oralExempt && row.systemLiveStt, isTrue); // persisted
   });
 }

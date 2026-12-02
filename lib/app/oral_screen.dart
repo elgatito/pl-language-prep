@@ -587,6 +587,7 @@ class _OralScreenState extends ConsumerState<OralScreen> {
             ),
           ),
           if (r.micDenied) Text(l10n.micDenied),
+          if (r.repeatNeeded) Text(l10n.oralRepeat),
           if (st == OralStatus.error)
             FilledButton(onPressed: r.begin, child: Text(l10n.oralRetry))
           else

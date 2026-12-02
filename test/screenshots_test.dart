@@ -48,6 +48,7 @@ import 'package:pl_test_prep/exam/oral_content.dart';
 import 'package:pl_test_prep/exam/oral_session.dart';
 
 import 'ai/oral_test.dart' show validOral;
+import 'package:pl_test_prep/speech/live_stt.dart';
 import 'app/oral_fakes.dart';
 import 'exam/fixture.dart';
 
@@ -725,6 +726,19 @@ Future<void> _seed(String screen, ProfileDatabase db, Directory media) async {
         },
         state: {'writtenAttemptId': 'a1'},
       );
+    case 'exam-result-exempt':
+      await rawAttempt(db, 'a1', 'full_written', DateTime(2026, 3, 2), {
+        'modules': [
+          for (final (id, sc) in [
+            ('listening', 22.0),
+            ('reading', 18.0),
+            ('grammar', 20.0),
+            ('writing', 17.0),
+          ])
+            {'id': id, 'score': sc, 'max': 30.0},
+        ],
+        'writing': {'status': 'graded'},
+      });
     case 'writing-sets' || 'writing-progress':
       _at(0);
       final s = ExamSession.start(
@@ -886,6 +900,7 @@ const _b1 = {
   'history',
   'exam-result-pass',
   'exam-result-fail',
+  'exam-result-exempt',
   'writing-sets',
   'writing-progress',
   'writing-capture',
@@ -958,6 +973,7 @@ void main() {
     'history': const HistoryScreen(),
     'exam-result-pass': const ResultsScreen(attemptId: 'a1'),
     'exam-result-fail': const ResultsScreen(attemptId: 'a1'),
+    'exam-result-exempt': const ResultsScreen(attemptId: 'a1'),
     'writing-sets': ExamScreen(attemptId: 'a1', now: _clock),
     'writing-progress': ExamScreen(attemptId: 'a1', now: _clock),
     'writing-capture': const WritingScreen(attemptId: 'a1'),
@@ -975,6 +991,8 @@ void main() {
     'profiles': const ProfilesScreen(),
     'settings': const SettingsScreen(),
     'settings-advanced': const SettingsScreen(),
+    'settings-exempt': const SettingsScreen(),
+    'settings-live': const SettingsScreen(),
     'speech': const SpeechTestScreen(),
     'home-en': const HomeScreen(),
     'settings-en': const SettingsScreen(),
@@ -1040,6 +1058,8 @@ void main() {
               await (db.update(db.profile)).write(
                 ProfileCompanion(
                   examDate: Value(DateTime.now().add(const Duration(days: 42))),
+                  oralExempt: Value(name.contains('exempt')),
+                  systemLiveStt: Value(name == 'settings-live'),
                 ),
               );
             });
@@ -1063,6 +1083,8 @@ void main() {
                         ? ['claude-opus-5-5', 'claude-sonnet-5-5', 'claude-haiku-5-5', 'claude-opus-4-1', 'claude-3-7-sonnet-latest']
                         : ['gpt-6.2-sol', 'gpt-6.2-astra', 'gpt-6.1-terra', 'gpt-4o-mini-tts', 'tts-1', 'gpt-transcribe', 'gpt-4o-transcribe', 'whisper-1', 'gpt-image-1', 'gpt-image-2.6-flare', 'text-embedding-3-small', 'gpt-realtime'],
                   ),
+                if (name == 'settings-live')
+                  systemSttSupportedProvider.overrideWithValue(true),
                 audioBackendProvider.overrideWithValue(_Devices()),
                 listeningOutProvider.overrideWithValue(_NoSound()),
                 oralAudioProvider.overrideWithValue(FakeOralAudio()),
@@ -1105,10 +1127,13 @@ void main() {
             'writing-feedback-errors': 'Помилки',
             'oral-feedback-transcript': 'Запис розмови',
             'settings': 'Звук',
+            'settings-live': 'Транскрипція наживо',
             if (name.startsWith('models')) name: 'Моделі',
           }[name];
           if (scrollTo != null) {
-            if (name == 'settings' || name.startsWith('models')) {
+            if (name == 'settings' ||
+                name == 'settings-live' ||
+                name.startsWith('models')) {
               // The list is lazy: the Audio card is not built until scrolled to.
               await tester.scrollUntilVisible(
                 find.text(scrollTo),

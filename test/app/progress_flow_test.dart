@@ -3,11 +3,16 @@ import 'dart:io';
 
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pl_test_prep/app/dashboard.dart';
+import 'package:pl_test_prep/audio/audio.dart';
+import 'package:pl_test_prep/storage/app_settings.dart' show AudioDevice;
 import 'package:pl_test_prep/app/results_screen.dart';
+import 'package:pl_test_prep/app/settings_screen.dart';
+import 'package:pl_test_prep/speech/live_stt.dart';
 import 'package:pl_test_prep/exam/session.dart';
 import 'package:pl_test_prep/l10n/app_localizations.dart';
 import 'package:pl_test_prep/storage/database.dart';
@@ -15,6 +20,15 @@ import 'package:pl_test_prep/storage/profile_store.dart';
 import 'package:pl_test_prep/storage/providers.dart';
 
 import '../exam/fixture.dart';
+
+class _NoDevices implements AudioBackend {
+  @override
+  bool get canChooseOutput => false;
+  @override
+  Future<List<AudioDevice>> inputs() async => const [];
+  @override
+  Future<List<AudioDevice>> outputs() async => const [];
+}
 
 void main() {
   late ProfileStore store;
@@ -69,7 +83,11 @@ void main() {
     ],
   };
 
-  Future<void> show(WidgetTester tester, Widget home) async {
+  Future<void> show(
+    WidgetTester tester,
+    Widget home, {
+    List<Override> overrides = const [],
+  }) async {
     if (home is Dashboard) {
       home = Scaffold(body: SingleChildScrollView(child: home));
     }
@@ -78,7 +96,11 @@ void main() {
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [profileStoreProvider.overrideWithValue(store)],
+        overrides: [
+          profileStoreProvider.overrideWithValue(store),
+          audioBackendProvider.overrideWithValue(_NoDevices()),
+          ...overrides,
+        ],
         child: MaterialApp(
           locale: const Locale('en'),
           supportedLocales: AppLocalizations.supportedLocales,
@@ -285,6 +307,70 @@ void main() {
     final r = jsonDecode(row!.resultJson!) as Map;
     expect(r['disputed'], ['grammar/0/0']);
     expect(((r['modules'] as List).single as Map)['max'], lessThan(7.5));
+    await close(tester);
+  });
+
+  Future<void> exempt(WidgetTester tester) => tester.runAsync(
+    () => (db.update(
+      db.profile,
+    )).write(const ProfileCompanion(oralExempt: Value(true))),
+  );
+
+  testWidgets('exempt from the oral part: no speaking on the dashboard', (
+    tester,
+  ) async {
+    await prepare(tester);
+    await exempt(tester);
+    await attempt(tester, 'a1', 'section', 1, mod('listening', 24));
+    await show(tester, const Dashboard());
+    expect(find.text('Mówienie: No data'), findsNothing);
+    expect(find.text('Rozumienie ze słuchu: Ready'), findsOneWidget);
+    expect(find.text('No attempts yet'), findsNWidgets(3)); // not 4
+    await close(tester);
+  });
+
+  testWidgets('exempt: the full written exam is judged alone, with a note', (
+    tester,
+  ) async {
+    await prepare(tester);
+    await exempt(tester);
+    await attempt(tester, 'w1', 'full_written', 1, {
+      'modules': [
+        for (final id in ['listening', 'reading', 'grammar', 'writing'])
+          {'id': id, 'score': 20.0, 'max': 30.0},
+      ],
+      'writing': {'status': 'graded'},
+    });
+    await show(tester, const ResultsScreen(attemptId: 'w1'));
+    expect(find.text('POZYTYWNY'), findsOneWidget);
+    expect(find.text('Oral part: exempt'), findsOneWidget);
+    expect(find.text('Take the oral part'), findsNothing);
+    await close(tester);
+  });
+
+  testWidgets('settings: the exemption persists; live transcription is '
+      'Android only', (tester) async {
+    await prepare(tester);
+    await show(tester, const SettingsScreen());
+    expect(find.text('Live transcription'), findsNothing);
+    final toggle = find.byType(SwitchListTile).first;
+    await tester.ensureVisible(toggle);
+    await tester.tap(toggle);
+    await tester.pump();
+    final row = await tester.runAsync(() => db.select(db.profile).getSingle());
+    expect(row!.oralExempt, isTrue);
+    await tester.pumpWidget(const SizedBox());
+
+    await show(
+      tester,
+      const SettingsScreen(),
+      overrides: [systemSttSupportedProvider.overrideWithValue(true)],
+    );
+    expect(find.text('Live transcription'), findsOneWidget);
+    await tester.tap(find.text('Android system'));
+    await tester.pump();
+    final after = await tester.runAsync(() => db.select(db.profile).getSingle());
+    expect(after!.systemLiveStt, isTrue);
     await close(tester);
   });
 }

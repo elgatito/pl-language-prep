@@ -204,7 +204,7 @@ abstract class SpeechClient {
   - STT uses multilingual Whisper (the size is picked in the Phase 1 spike, for latency against accuracy).
   - The models are downloaded on first run from pinned URLs, each with a pinned SHA-256. A download that fails the hash check is deleted.
   - Models are stored app-wide, not per profile, so they are not in exports.
-- **On Android**, if Whisper misses the 4 s turn target (SPEC F6), the platform `SpeechRecognizer` (Polish, on-device) is used for examiner turns. Whisper stays in use for the final transcript that gets graded.
+- **On Android**, if Whisper misses the 4 s turn target (SPEC F6), the platform `SpeechRecognizer` (Polish, on-device) can be selected per profile for the candidate's turns (MethodChannel `pl.prep/live_stt`, pl-PL, offline preferred, no partial results). No WAV is recorded for such a turn (one microphone, two consumers); its transcript is the one graded. On a recognizer error the turn falls back to Whisper if a WAV exists, else the candidate is asked to repeat.
 - **OpenAI (optional)**: TTS and transcription have better quality. It can be used for speech even when Claude does the text.
 - Pronunciation is assessed only by an audio-capable OpenAI model (SPEC F6).
 

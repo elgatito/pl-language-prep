@@ -42,6 +42,7 @@ class Dashboard extends ConsumerWidget {
     final spec = ref.watch(specsProvider).value?[p?.targetLevel];
     if (p == null || spec == null) return const SizedBox.shrink();
     final all = ref.watch(sectionScoresProvider);
+    final sections = sectionsFor(oralExempt: p.oralExempt);
     final series = {for (final s in sections) s: seriesOf(all, s)};
     final status = {
       for (final s in sections)

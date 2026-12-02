@@ -15,7 +15,12 @@ class PendingPart {
 }
 
 class ExamResult {
-  ExamResult(this.outcome, this.verdicts, this.pending);
+  ExamResult(
+    this.outcome,
+    this.verdicts,
+    this.pending, {
+    this.oralExempt = false,
+  });
 
   /// Negative as soon as one known unit fails, positive only when nothing is
   /// pending, else pending.
@@ -25,11 +30,21 @@ class ExamResult {
   /// "aggregate". Units with a pending part are left out.
   final List<Verdict> verdicts;
   final List<PendingPart> pending;
+
+  /// The oral part is waived (documented impairment): only the written parts
+  /// were judged.
+  final bool oralExempt;
 }
 
 /// [written] is the written attempt's resultJson; [oral] the oral attempt's,
-/// null when that attempt was not finished.
-ExamResult combineExam(ExamSpec spec, Json written, Json? oral) {
+/// null when that attempt was not finished. With [oralExempt] the oral attempt
+/// is ignored and nothing waits for it (SPEC §1, from 2027-01-01).
+ExamResult combineExam(
+  ExamSpec spec,
+  Json written,
+  Json? oral, {
+  bool oralExempt = false,
+}) {
   final parts = <Part>[
     for (final m in written['modules'] as List)
       Part(
@@ -43,7 +58,9 @@ ExamResult combineExam(ExamSpec spec, Json written, Json? oral) {
   if (written['writing'] case final Map w when w['status'] != 'graded') {
     pending.add(PendingPart('writing', notTaken: false));
   }
-  if (oral?['oral'] case final Map o) {
+  if (oralExempt) {
+    // no oral part, no oral verdict
+  } else if (oral?['oral'] case final Map o) {
     if (o['status'] == 'graded') {
       parts.add(
         Part(
@@ -84,5 +101,6 @@ ExamResult combineExam(ExamSpec spec, Json written, Json? oral) {
         : Outcome.pending,
     verdicts,
     pending,
+    oralExempt: oralExempt,
   );
 }

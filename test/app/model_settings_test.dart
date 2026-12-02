@@ -22,6 +22,8 @@ ProfileData profile({
   speechBackend: 'offline',
   generatePhotos: false,
   createdAt: DateTime(2026),
+  oralExempt: false,
+  systemLiveStt: false,
   openaiTtsModel: tts,
   openaiSttModel: stt,
   openaiImageModel: image,
