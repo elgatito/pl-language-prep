@@ -17,7 +17,12 @@ Goal: prepare a learner for the Polish state certificate exam (*Państwowy egzam
 > - **B1 module minutes, tasks, and points**: the official exam paper of June 2021 (`reference/arkusz-2021-06-B1.pdf`). **This source wins over everything else for B1.**
 > - **Other levels' module minutes**: the Uniwersytet Łódzki exam centre. Its B1 figures differ from the 2021 paper, so treat them as approximate until a real paper for that level is available.
 > - Older official materials ("Pisanie B1/B2", "Mówienie B1", the NAWA guide) describe the forms and requirements well, but **their point schemes are older than the 2021 paper**. Details in §1.3–1.5.
-> - A 2026 amendment (Dz.U. 2026 poz. 676) redefines the age groups as "up to 16" and "over 16". Implementing regulations may change the format too.
+> - **Regulation in force:** Dz.U. 2025 poz. 217 (14 Feb 2025, in force since 22 Feb 2025). It was checked on 2026-12-02 and confirms the written and oral time limits per level, the pass rules in §1.1 (§23), and a break of **at least 10 minutes** between modules (§17). Scoring keys and criteria are not in the regulation; they arrive in sealed envelopes for each session. So the oral points split stays unverified.
+> - **From 1 Jan 2027 (Dz.U. 2026 poz. 676):**
+>   - Age groups become "16 or over" (A1–C2) and "under 16" (A1–B2).
+>   - The result is given as a percentage in a certificate supplement.
+>   - Candidates with a documented hearing or speech impairment can be exempt from the oral part; the result then comes from the written part alone.
+>   - Modules, durations, points and thresholds move to a new regulation. It was not yet published on 2026-12-02 (a draft is reported). Re-check before the 2027 sessions; until then the 2025 values above stand.
 >
 > All values below live in data files, not code, so a fix is a JSON edit.
 

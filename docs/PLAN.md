@@ -13,7 +13,7 @@ certyfikatpolski.pl blocks automated access. The files still to download, with t
 - [ ] **"Mówienie B2"**, and an **oral score card** for either level. Needed for the split of the 40 oral points.
 - [ ] Optional: 1–2 more B1 papers from other years, to check whether the 2021 task structure is stable or varies between sessions.
 - [x] Fill `assets/specs/b1.json` from SPEC §1.3–1.5, and `b2.json` once its paper is available.
-- [ ] Check whether the 2026 amendment's implementing regulation changed the format.
+- [x] Check the 2026 amendment (done 2026-12-02): no confirmed change to modules, points or thresholds yet. The new regulation (from 2027-01-01) is unpublished, so re-check before the 2027 sessions (SPEC §1 sources).
 - [x] Write the B1/B2 style notes (done as Dart constants in `lib/ai/prompts.dart` and `lib/ai/writing_forms.dart`, so the pure-Dart tools can use them): text lengths, task types, register, topic inventory. Paraphrase only; do not copy test content.
 
 ## Phase 1 — Skeleton + speech spike (≈1.5 weeks) — code done 2026-11-30, device checks pending
