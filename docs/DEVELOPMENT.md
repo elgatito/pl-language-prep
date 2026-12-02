@@ -55,3 +55,23 @@ Checks (a missing key SKIPs what needs it; exit code 1 if any FAIL): `connection
 Cost: a few cents at most (the `module` check is the largest, 2 to 6 LLM calls); `image` is one generated image and optional.
 
 **Please report the `pronunciation-probe` result back to the developer** (the HTTP status, the error text and the line `text-only output with audio input: SUPPORTED / NOT SUPPORTED`). It settles the open question in SPEC F6 about audio-based pronunciation grading.
+
+## Grader calibration
+
+`tool/eval_grader.dart` checks that the writing grader (`gradeWriting`) scores like the examiners. It grades the 7 annotated official samples (4 B1, 3 B2, scored on the older 40-point scheme), converts both our total and the official one to a percentage, and compares them. It passes (exit code 0) only if, for every sample, our percentage is within 10 points of the official one **and** pass/fail agrees (B1 at 50 %, B2 at 60 %). Otherwise it exits 1; usage errors exit 64.
+
+**The sample texts are copyrighted and must never be committed.** They live only in the git-ignored `reference/grader_samples.json` (JSON: per sample the level, both task instructions with target words, the two candidate texts without the examiners' error marks, the official total and scale, the verbal grade and official pass/fail). `reference/` is ignored by git; check with `git check-ignore reference/grader_samples.json`. Without the file the tool stops with a message.
+
+B2 has no complete spec yet, so B2 samples are graded with the B1 score card (the result is a percentage, so the scale does not matter), the B2 length tolerance (10 %) and the 60 % pass line. The output says so.
+
+```
+ANTHROPIC_API_KEY=... dart run tool/eval_grader.dart \
+  [--samples reference/grader_samples.json] [--provider claude|openai] \
+  [--model X] [--runs 1]
+```
+
+Like the smoke test, it needs a C compiler for `dart run`; use `./docker/build.sh shell` on WSL. Keys come from the environment (`OPENAI_API_KEY` with `--provider openai`, which needs `--model`) and never appear in the output. The default Claude model is the app's. The table shows per sample the official %, ours %, the delta, whether pass/fail agrees and the verdict. Graders are not deterministic: `--runs N` repeats each sample and reports the mean (used for the verdict) and the spread (max minus min).
+
+Cost: 2 assessor calls per sample per run, so 7 samples x 1 run = 14 calls (each a few thousand tokens in, one medium-effort JSON answer out); `--runs 3` is 42 calls. Roughly a dollar or less with a large model; check your provider's prices.
+
+Re-run it whenever the grading prompts (`lib/ai/writing_grading.dart`, `lib/ai/writing_forms.dart`) or the score card change, and note the result in the commit or PR.
