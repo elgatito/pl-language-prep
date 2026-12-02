@@ -37,3 +37,19 @@ Release builds from the container are debug-signed unless `android/key.propertie
 
 - Easiest: on a Windows host with Flutter installed and USB debugging enabled on the phone, `flutter run -d <device>`.
 - From the container: install the APK with the host's `adb`, or enable Wireless debugging on the phone, pair with `adb pair <ip>:<port>` and `adb connect <ip>:<port>` inside `./docker/build.sh shell` (adb is in the image). Docker's default bridge network can reach the phone on your LAN, but USB devices are not visible in the container, and from WSL2 the phone may be unreachable unless WSL networking is mirrored; in that case use the Windows host's adb.
+
+## Real-API smoke test
+
+Tiny real requests to the providers, to check that keys, default models and request formats work. Needs your own keys; nothing is stored, and keys never appear in the output.
+
+```
+ANTHROPIC_API_KEY=... OPENAI_API_KEY=... dart run tool/smoke_api.dart \
+  [--provider claude|openai] [--model X] [--only name,name] \
+  [--openai-models tts=..,stt=..,image=..,audio=..]
+```
+
+Checks (a missing key SKIPs what needs it; exit code 1 if any FAIL): `connection` (list models), `json` (tiny schema), `tts` / `stt` (one short Polish sentence, round trip), `pronunciation-probe`, `examiner` (one warm-up turn), `grading` (two 2-sentence texts, both assessors), `vision` (a generated PNG with "Ala ma kota"), `module` (one real B1 grammar module with validation and self-check), `image` (only with `--only image`). `--model` is required with `--provider openai`; the Claude default is `claude-sonnet-5-5`.
+
+Cost: a few cents at most (the `module` check is the largest, 2 to 6 LLM calls); `image` is one generated image and optional.
+
+**Please report the `pronunciation-probe` result back to the developer** (the HTTP status, the error text and the line `text-only output with audio input: SUPPORTED / NOT SUPPORTED`). It settles the open question in SPEC F6 about audio-based pronunciation grading.
