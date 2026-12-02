@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Usage: ./docker/build.sh image|test|analyze|linux|apk|shell
+# Usage: ./docker/build.sh image|test|analyze|linux|appimage|apk|shell
 set -euo pipefail
 
 IMAGE=pl-test-prep-dev:3.50.1
@@ -25,7 +25,8 @@ case $cmd in
   test)    run bash -c 'flutter pub get && flutter test' ;;
   analyze) run bash -c 'flutter pub get && flutter analyze' ;;
   linux)   run bash -c 'flutter pub get && flutter build linux --release' ;;
+  appimage) run bash -c 'flutter pub get && flutter build linux --release && mkdir -p build/dist && linux/packaging/build-appimage.sh build/linux/x64/release/bundle build/dist/pl-test-prep-dev-linux-x86_64.AppImage' ;;
   apk)     run bash -c 'flutter pub get && flutter build apk --release && flutter build apk --release --split-per-abi' ;;
   shell)   run bash ;;
-  *) echo "usage: $0 image|test|analyze|linux|apk|shell" >&2; exit 2 ;;
+  *) echo "usage: $0 image|test|analyze|linux|appimage|apk|shell" >&2; exit 2 ;;
 esac

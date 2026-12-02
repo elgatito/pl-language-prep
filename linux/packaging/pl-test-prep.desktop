@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=PL Test Preparation
+Comment=Prepare for the Polish language certificate exam (B1/B2)
+Exec=pl_test_prep
+Icon=pl-test-prep
+Categories=Education;
+Terminal=false

@@ -75,13 +75,38 @@ jobs:
           foreach ($d in 'msvcp140.dll','vcruntime140.dll','vcruntime140_1.dll') {
             Copy-Item -LiteralPath "C:\Windows\System32\$d" -Destination build/windows/x64/runner/Release -ErrorAction Stop
           }
+      # An MSIX only installs if signed with a certificate the user trusts, so without the secrets it is skipped (the zip still ships).
+      - name: MSIX installer
+        shell: pwsh
+        env:
+          CERT_BASE64: ${{ secrets.WINDOWS_CERT_BASE64 }}
+          CERT_PASSWORD: ${{ secrets.WINDOWS_CERT_PASSWORD }}
+        run: |
+          if (-not $env:CERT_BASE64 -or -not $env:CERT_PASSWORD) {
+            Write-Output "::warning::WINDOWS_CERT_BASE64 / WINDOWS_CERT_PASSWORD are missing: no MSIX installer is built (an unsigned MSIX cannot be installed). Only the zip is released."
+            exit 0
+          }
+          $v = $env:VERSION.TrimStart('v')
+          $pfx = Join-Path $env:RUNNER_TEMP 'sign.pfx'
+          try {
+            [IO.File]::WriteAllBytes($pfx, [Convert]::FromBase64String($env:CERT_BASE64))
+            dart run msix:create --build-windows false --install-certificate false `
+              --certificate-path $pfx --certificate-password $env:CERT_PASSWORD `
+              --version "$v.0" --output-path "$PWD" --output-name "pl-test-prep-$v-windows-x64"
+            $code = $LASTEXITCODE
+          } finally {
+            Remove-Item $pfx -ErrorAction SilentlyContinue
+          }
+          if ($code -ne 0) { exit 1 }
       - name: Zip
         shell: pwsh
         run: Compress-Archive -Path build/windows/x64/runner/Release/* -DestinationPath "pl-test-prep-$($env:VERSION.TrimStart('v'))-windows-x64.zip"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: windows
-          path: pl-test-prep-*-windows-x64.zip
+          path: |
+            pl-test-prep-*-windows-x64.zip
+            pl-test-prep-*-windows-x64.msix
 
   linux:
     runs-on: ubuntu-latest
@@ -90,7 +115,7 @@ jobs:
       # gtk3: Flutter embedder; libsecret: flutter_secure_storage_linux; clang/cmake/ninja also build flutter_soloud's native code (build hook)
       - run: |
           sudo apt-get update
-          sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev libsecret-1-dev
+          sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev libsecret-1-dev file
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
         with:
           flutter-version: 3.50.1
@@ -98,10 +123,14 @@ jobs:
       - run: flutter pub get
       - run: flutter build linux --release --build-name="${VERSION#v}" --build-number="${{ github.run_number }}"
       - run: tar -czf "pl-test-prep-${VERSION#v}-linux-x64.tar.gz" -C build/linux/x64/release bundle
+      # Needs `file` (installed above); the script pins appimagetool by version and sha256.
+      - run: linux/packaging/build-appimage.sh build/linux/x64/release/bundle "pl-test-prep-${VERSION#v}-linux-x86_64.AppImage"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: linux
-          path: pl-test-prep-*-linux-x64.tar.gz
+          path: |
+            pl-test-prep-*-linux-x64.tar.gz
+            pl-test-prep-*-linux-x86_64.AppImage
 
   release:
     needs: [android, windows, linux]
